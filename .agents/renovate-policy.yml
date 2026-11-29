@@ -168,6 +168,7 @@ packages:
     - husky
     - lint-staged
     - eslint-config-prettier
+    - "@axe-core/playwright"
     - "@types/*"
     - "@multipliers-dev/renovate-workflow"
   # runtime: dependencies under workspace_roots not matched above → runtime_dependency
