@@ -2,7 +2,7 @@ import type { Article } from "@/domain/article";
 
 /**
  * Curated DEV.to inventory synced from sibling hub
- * `editorial-workflow/docs/dev.to/published/` (22 posts; portfolio lists full corpus).
+ * `editorial-workflow/docs/dev.to/published/` (23 posts; portfolio lists full corpus).
  * Titles/URLs from frontmatter; summaries compressed from openings — no invented claims.
  * `featured` marks a small curated subset (three reports today) used where
  * project-tied highlights matter; it is independent of homepage routing copy.
@@ -76,6 +76,16 @@ export const articles: Article[] = [
     year: 2026,
     tags: ["ai", "agents", "webdev"],
     url: "https://dev.to/michaeltruong/the-retrieval-pipeline-worked-the-product-question-remained-80c",
+    line: "taste",
+  },
+  {
+    slug: "why-i-built-my-own-networking-card",
+    title: "Why I built my own networking card",
+    summary:
+      "At a meetup I was underprepared to share contact details; I built a personal Home Screen networking card instead of relying on a saved QR image.",
+    year: 2026,
+    tags: ["ai", "webdev", "programming"],
+    url: "https://dev.to/michaeltruong/why-i-built-my-own-networking-card-3jja",
     line: "taste",
   },
   // Evals & Verification (4)
@@ -287,7 +297,7 @@ export const articlesPageFeaturedRetrospective = {
   railLabel: "Start here · Six-month retrospective",
   title: "TEAM Portability: Six Months of Rebuilding How I Work with AI",
   description:
-    "How 21 field reports became a framework for engineering with AI, and what six months of experimentation changed about the way I work.",
+    "How 22 field reports became a framework for engineering with AI, and what six months of experimentation changed about the way I work.",
   ctaLabel: "Read retrospective",
   url: "https://dev.to/michaeltruong/team-portability-six-months-of-rebuilding-how-i-work-with-ai-eo1",
 } as const;
