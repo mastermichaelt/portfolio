@@ -48,6 +48,7 @@ export const PUBLISHED_ARTICLE_HUB_FILES = {
     "the-agent-host-didnt-have-the-lifecycle-boundaries-i-assumed.md",
   "ai-made-translation-cheap-localization-still-needed-human-judgment":
     "ai-made-translation-cheap-localization-still-needed-human-judgment.md",
+  "why-i-built-my-own-networking-card": "why-i-built-my-own-networking-card.md",
 };
 
 export const PUBLISHED_ARTICLES_DIR = path.join(FIXTURES_DIR, "published");
