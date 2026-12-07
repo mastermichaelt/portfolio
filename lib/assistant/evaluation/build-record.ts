@@ -1,6 +1,6 @@
-import type { AssistantGenerationResponse } from "@/scripts/assistant/generation/response-schema.mjs";
-import { classifyGenerationFailure } from "@/scripts/assistant/generation/classify-generation-failure.mjs";
-import { countAttributions } from "@/scripts/assistant/generation/response-schema.mjs";
+import type { AssistantGenerationResponse } from "@/lib/assistant/generation/response-schema";
+import { classifyGenerationFailure } from "@/lib/assistant/generation/classify-generation-failure";
+import { countAttributions } from "@/lib/assistant/generation/response-schema";
 
 import { extractEvidenceRefs } from "./extract-evidence-refs";
 

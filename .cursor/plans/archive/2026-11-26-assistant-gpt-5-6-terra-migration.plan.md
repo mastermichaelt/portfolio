@@ -202,7 +202,7 @@ The questions come from [`tests/fixtures/assistant-generation/eval-cases.json`](
   - completion tokens near 2048
   - generation latency in the tens of seconds, at odds with the Codenames `none` results
 
-**Optional, free:** `node scripts/assistant/generation/eval.mjs` (deterministic mock-response scorers) to show the eval harness is unaffected.
+**Optional, free:** `npm run assistant:generation:eval` (deterministic mock-response scorers) to show the eval harness is unaffected.
 
 **Acceptance:** standard checks green; the three smoke calls meet the pass criteria, or any material deviation is reported in the PR; `terra-migration` marked `completed` in frontmatter.
 

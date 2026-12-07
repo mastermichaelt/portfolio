@@ -330,7 +330,7 @@ Verify in PostHog: filter `analytics_environment = assistant_generation_tooling`
 | `ASSISTANT_GENERATION_MAX_QUESTION_LENGTH`     | `4000`          | Question validation                                                                 |
 | `ASSISTANT_GENERATION_MAX_RESPONSE_JSON_CHARS` | `24000`         | Reject overlong model JSON                                                          |
 
-Implementation entrypoint today: `scripts/assistant/generation/run-generation.mjs` via `lib/assistant/api/handle-generate-post.ts` (HTTP adapter). Phase 2 `generation-services` moves orchestration to `lib/assistant/generation/**`; operational `assistant:answer` retires in `cli-retirement`.
+Canonical generation implementation: `lib/assistant/generation/**` (orchestration, validation, telemetry). `lib/assistant/api/handle-generate-post.ts` is the HTTP adapter; it calls `runRagGeneration` from `lib/` (no shell-out). `scripts/assistant/generation/*.mjs` are thin re-exports for plain-Node operator tooling (`assistant:answer` until `cli-retirement`).
 
 ### 10. Generation API (`POST /api/assistant/generate`)
 
@@ -450,16 +450,17 @@ After [career-inventory snapshots](../../tests/fixtures/assistant-okf/career-inv
 
 ## Commands
 
-| Command                         | Purpose                                                               |
-| ------------------------------- | --------------------------------------------------------------------- |
-| `npm run assistant:db:migrate`  | Apply Drizzle Kit migrations via `DATABASE_URL` (Strategy A)          |
-| `npm run assistant:db:baseline` | One-time legacy database adoption into `drizzle.__drizzle_migrations` |
-| `npm run assistant:db:verify`   | Schema + connectivity verification                                    |
-| `npm run assistant:db:generate` | Generate SQL from `db/schema.ts` (Drizzle Kit)                        |
-| `npm run assistant:db:studio`   | Optional Drizzle Studio (local schema inspection)                     |
-| `npm run assistant:ingest`      | OKF build → derive → embed → upsert → delete stale                    |
-| `npm run assistant:retrieve`    | Embed question + pgvector search (inspect retrieval)                  |
-| `npm run assistant:answer`      | Shared RAG generation service (CLI adapter)                           |
-| `POST /api/assistant/generate`  | Same service via App Router (production visitor API)                  |
+| Command                             | Purpose                                                               |
+| ----------------------------------- | --------------------------------------------------------------------- |
+| `npm run assistant:db:migrate`      | Apply Drizzle Kit migrations via `DATABASE_URL` (Strategy A)          |
+| `npm run assistant:db:baseline`     | One-time legacy database adoption into `drizzle.__drizzle_migrations` |
+| `npm run assistant:db:verify`       | Schema + connectivity verification                                    |
+| `npm run assistant:db:generate`     | Generate SQL from `db/schema.ts` (Drizzle Kit)                        |
+| `npm run assistant:db:studio`       | Optional Drizzle Studio (local schema inspection)                     |
+| `npm run assistant:ingest`          | OKF build → derive → embed → upsert → delete stale                    |
+| `npm run assistant:retrieve`        | Embed question + pgvector search (inspect retrieval)                  |
+| `npm run assistant:generation:eval` | Frozen-packet generation eval harness (no live inference)             |
+| `npm run assistant:answer`          | Shared RAG generation service (CLI adapter)                           |
+| `POST /api/assistant/generate`      | Same service via App Router (production visitor API)                  |
 
 Database commands are provider-neutral: they work against local Docker Postgres or hosted Neon depending solely on `DATABASE_URL`.

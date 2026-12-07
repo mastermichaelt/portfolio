@@ -1,26 +1,26 @@
 import type { Pool } from "pg";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { resetEnvFileLoader } from "@/scripts/assistant/db/load-env.mjs";
-import { assembleEvidencePacket } from "@/scripts/assistant/generation/evidence-packet.mjs";
+import { resetEnvFileLoader } from "@/lib/assistant/env/load-env";
+import { assembleEvidencePacket } from "@/lib/assistant/generation/evidence-packet";
 import {
   GenerationParseError,
   GenerationValidationError,
-} from "@/scripts/assistant/generation/errors.mjs";
+} from "@/lib/assistant/generation/errors";
 import {
   createChatRequestDeadline,
   requestChatCompletionJson,
-} from "@/scripts/assistant/generation/openai-chat.mjs";
-import { classifyGenerationFailure } from "@/scripts/assistant/generation/classify-generation-failure.mjs";
+} from "@/lib/assistant/providers/llm";
+import { classifyGenerationFailure } from "@/lib/assistant/generation/classify-generation-failure";
 import {
   createGenerationTelemetry,
   createNoOpGenerationTelemetry,
   findForbiddenGenerationTelemetryPropertyKeys,
-} from "@/scripts/assistant/generation/generation-telemetry.mjs";
-import { runRagGeneration } from "@/scripts/assistant/generation/run-generation.mjs";
-import { validateAndNormalizeQuestion } from "@/scripts/assistant/generation/validate-query.mjs";
+} from "@/lib/assistant/generation/generation-telemetry";
+import { runRagGeneration } from "@/lib/assistant/generation/run-generation";
+import { validateAndNormalizeQuestion } from "@/lib/assistant/generation/validate-query";
 import { parseAnswerArgs } from "@/scripts/assistant/answer.mjs";
-import { buildGenerationMessages } from "@/scripts/assistant/generation/prompt-templates.mjs";
+import { buildGenerationMessages } from "@/lib/assistant/generation/prompt-templates";
 
 function hit(rank: number, unitId: string, conceptId: string, text: string) {
   return {
@@ -282,7 +282,10 @@ describe("generation telemetry delivery", () => {
     const telemetry = createGenerationTelemetry({
       executionContext: "api",
       fetch: vi.fn(async () => new Response("ok", { status: 200 })),
-      onCapture: (event, properties) => {
+      onCapture: (
+        event: string,
+        properties: Record<string, string | number | boolean>,
+      ) => {
         captured.push({ event, properties });
       },
     });

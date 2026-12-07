@@ -1,16 +1,17 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { EvidenceBudgetExceeded } from "@/scripts/assistant/generation/errors.mjs";
+import type { EvidencePacketEntry } from "@/lib/assistant/generation/evidence-packet";
+import { EvidenceBudgetExceeded } from "@/lib/assistant/generation/errors";
 import {
   collectApprovedEvidenceUrls,
   extractHttpUrlsFromText,
-} from "@/scripts/assistant/generation/approved-urls.mjs";
+} from "@/lib/assistant/generation/approved-urls";
 import {
   assembleEvidencePacket,
   characterCostForRetrievalText,
   dedupeCandidatesWithinConcept,
-} from "@/scripts/assistant/generation/evidence-packet.mjs";
-import { buildGenerationMessages } from "@/scripts/assistant/generation/prompt-templates.mjs";
+} from "@/lib/assistant/generation/evidence-packet";
+import { buildGenerationMessages } from "@/lib/assistant/generation/prompt-templates";
 import {
   assertAssistantGenerationResponse,
   buildPublicGenerationResponse,
@@ -18,12 +19,12 @@ import {
   deriveCitationsFromClaims,
   parseAssistantGenerationResponse,
   parseAssistantModelGenerationResponse,
-} from "@/scripts/assistant/generation/response-schema.mjs";
-import { validateStructuralModelResponse } from "@/scripts/assistant/generation/validate-response.mjs";
+} from "@/lib/assistant/generation/response-schema";
+import { validateStructuralModelResponse } from "@/lib/assistant/generation/validate-response";
 import {
   validateCitationIntegrity,
   validateCitationIntegrityForParsedResponse,
-} from "@/scripts/assistant/generation/validate-response.mjs";
+} from "@/lib/assistant/generation/validate-response";
 
 function hit(
   rank: number,
@@ -83,7 +84,7 @@ describe("assistant generation evidence assembly", () => {
     });
 
     expect(packet.assembly_mode).toBe("top_k_only");
-    expect(packet.entries.map((e) => e.unit_id)).toEqual([
+    expect(packet.entries.map((e: EvidencePacketEntry) => e.unit_id)).toEqual([
       "unit/a#intro",
       "unit/b#intro",
     ]);
@@ -118,7 +119,7 @@ describe("assistant generation evidence assembly", () => {
 
     expect(fetchParentUnits).toHaveBeenCalledTimes(1);
     expect(fetchParentUnits).toHaveBeenCalledWith("concept-a");
-    expect(packet.entries.map((e) => e.unit_id)).toEqual([
+    expect(packet.entries.map((e: EvidencePacketEntry) => e.unit_id)).toEqual([
       "unit/concept-a#s1",
       "unit/concept-a#s2",
     ]);
@@ -191,10 +192,9 @@ describe("assistant generation evidence assembly", () => {
     });
 
     expect(packet.entries).toHaveLength(2);
-    expect(packet.entries.map((e) => e.okf_concept_id)).toEqual([
-      "concept-a",
-      "concept-b",
-    ]);
+    expect(
+      packet.entries.map((e: EvidencePacketEntry) => e.okf_concept_id),
+    ).toEqual(["concept-a", "concept-b"]);
   });
 
   it("preserves distinct matched unit_id values that share a content_hash", async () => {
@@ -209,7 +209,7 @@ describe("assistant generation evidence assembly", () => {
       characterBudget: 10_000,
     });
 
-    expect(packet.entries.map((e) => e.unit_id)).toEqual([
+    expect(packet.entries.map((e: EvidencePacketEntry) => e.unit_id)).toEqual([
       "unit/x#a",
       "unit/x#b",
     ]);
@@ -275,7 +275,7 @@ describe("assistant generation evidence assembly", () => {
       fetchParentUnits,
     });
 
-    expect(packet.entries.map((e) => e.unit_id)).toEqual([
+    expect(packet.entries.map((e: EvidencePacketEntry) => e.unit_id)).toEqual([
       "unit/x#a",
       "unit/x#b",
     ]);
@@ -303,7 +303,7 @@ describe("assistant generation evidence assembly", () => {
     });
 
     expect(packet.truncated).toBe(true);
-    expect(packet.entries.map((e) => e.unit_id)).toEqual([
+    expect(packet.entries.map((e: EvidencePacketEntry) => e.unit_id)).toEqual([
       "unit/p#0",
       "unit/p#1",
     ]);
@@ -342,10 +342,9 @@ describe("assistant generation evidence assembly", () => {
       fetchParentUnits,
     });
 
-    expect(packet.entries.map((e) => e.okf_concept_id)).toEqual([
-      "first",
-      "second",
-    ]);
+    expect(
+      packet.entries.map((e: EvidencePacketEntry) => e.okf_concept_id),
+    ).toEqual(["first", "second"]);
   });
 });
 

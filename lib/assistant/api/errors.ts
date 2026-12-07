@@ -3,8 +3,8 @@ import {
   GenerationParseError,
   GenerationValidationError,
   QueryValidationError,
-} from "@/scripts/assistant/generation/errors.mjs";
-import { classifyGenerationFailure } from "@/scripts/assistant/generation/classify-generation-failure.mjs";
+} from "@/lib/assistant/generation/errors";
+import { classifyGenerationFailure } from "@/lib/assistant/generation/classify-generation-failure";
 
 export type AssistantApiErrorCode =
   | "method_not_allowed"

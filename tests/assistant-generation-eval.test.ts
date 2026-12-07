@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import type { EvidencePacket } from "@/scripts/assistant/generation/evidence-packet.mjs";
+import type { EvidencePacket } from "@/lib/assistant/generation/evidence-packet";
 import {
   compareAssemblyModePackets,
   evaluateGenerationCase,
@@ -13,9 +13,9 @@ import {
   scoreAttributionAccuracy,
   scoreCitationSupport,
   scoreGenerationSemantics,
-} from "@/scripts/assistant/generation/eval.mjs";
-import { runRagGeneration } from "@/scripts/assistant/generation/run-generation.mjs";
-import { validateGenerationResponse } from "@/scripts/assistant/generation/validate-response.mjs";
+} from "@/lib/assistant/generation/eval";
+import { runRagGeneration } from "@/lib/assistant/generation/run-generation";
+import { validateGenerationResponse } from "@/lib/assistant/generation/validate-response";
 
 type EvalCase = {
   id: string;
@@ -129,13 +129,13 @@ describe("assistant generation eval fixture cases", () => {
           ...case_,
           mock_model_response:
             case_.mock_model_response as EvalCase["mock_model_response"] &
-              import("@/scripts/assistant/generation/response-schema.mjs").AssistantModelGenerationResponse,
+              import("@/lib/assistant/generation/response-schema").AssistantModelGenerationResponse,
         },
         packet,
       );
 
       const integrity = validateGenerationResponse(
-        case_.mock_model_response as import("@/scripts/assistant/generation/response-schema.mjs").AssistantModelGenerationResponse,
+        case_.mock_model_response as import("@/lib/assistant/generation/response-schema").AssistantModelGenerationResponse,
         packet,
       );
 
@@ -144,9 +144,9 @@ describe("assistant generation eval fixture cases", () => {
       }
 
       const semantics = scoreGenerationSemantics(
-        case_.mock_model_response as import("@/scripts/assistant/generation/response-schema.mjs").AssistantModelGenerationResponse,
+        case_.mock_model_response as import("@/lib/assistant/generation/response-schema").AssistantModelGenerationResponse,
         packet,
-        case_.expectations as import("@/scripts/assistant/generation/eval.mjs").GenerationEvalSemanticExpectations,
+        case_.expectations as import("@/lib/assistant/generation/eval").GenerationEvalSemanticExpectations,
       );
 
       if (case_.expect_semantic_pass !== undefined) {
@@ -165,7 +165,7 @@ describe("assistant generation eval fixture cases", () => {
 describe("assistant generation assembly mode comparison", () => {
   it("compares no_retrieval, top_k_only, and full_parent frozen packets", () => {
     const comparison = loadEvalFixture().assembly_comparison;
-    /** @type {Record<import("@/scripts/assistant/generation/eval.mjs").GenerationEvalAssemblyMode, EvidencePacket>} */
+    /** @type {Record<import("@/lib/assistant/generation/eval").GenerationEvalAssemblyMode, EvidencePacket>} */
     const packetsByMode = {} as Record<
       (typeof GENERATION_EVAL_ASSEMBLY_MODES)[number],
       EvidencePacket

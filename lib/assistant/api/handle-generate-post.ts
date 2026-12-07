@@ -1,11 +1,11 @@
-import { createPool } from "@/scripts/assistant/db/client.mjs";
-import { QueryValidationError } from "@/scripts/assistant/generation/errors.mjs";
-import { resolveGenerationConfig } from "@/scripts/assistant/generation/generation-config.mjs";
+import { createPool } from "@/db/client";
+import { QueryValidationError } from "@/lib/assistant/generation/errors";
+import { resolveGenerationConfig } from "@/lib/assistant/generation/generation-config";
 import {
   readGenerationFailureDiagnostics,
   runRagGeneration,
-} from "@/scripts/assistant/generation/run-generation.mjs";
-import { validateAndNormalizeQuestion } from "@/scripts/assistant/generation/validate-query.mjs";
+} from "@/lib/assistant/generation/run-generation";
+import { validateAndNormalizeQuestion } from "@/lib/assistant/generation/validate-query";
 import type { Pool } from "pg";
 
 import { resolveClientKeyFromHeaders } from "./client-key";
@@ -37,7 +37,7 @@ export type AssistantGenerateRequestBody = {
 
 export type HandleAssistantGenerateDeps = {
   runRagGeneration: typeof runRagGeneration;
-  createPool: (databaseUrl?: string) => Pool;
+  createPool: (databaseUrl: string) => Pool;
   resolvePublicEnabled: typeof resolveAssistantPublicEnabled;
   resolveConfig: typeof resolveAssistantApiConfig;
   checkRateLimit: typeof checkAssistantApiRateLimit;
@@ -188,7 +188,15 @@ export async function handleAssistantGeneratePost(
   const evaluationState = { persisted: false };
 
   try {
-    pool = deps.createPool();
+    const databaseUrl = process.env.DATABASE_URL?.trim();
+    if (!databaseUrl) {
+      return jsonError(
+        503,
+        "service_unavailable",
+        "The assistant is temporarily unavailable. Please try again later.",
+      );
+    }
+    pool = deps.createPool(databaseUrl);
 
     const rateLimit = await deps.checkRateLimit(pool, clientKey, config);
     if (!rateLimit.allowed) {

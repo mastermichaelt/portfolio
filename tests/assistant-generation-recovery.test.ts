@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { assembleEvidencePacket } from "@/scripts/assistant/generation/evidence-packet.mjs";
-import { classifyGenerationFailure } from "@/scripts/assistant/generation/classify-generation-failure.mjs";
+import { assembleEvidencePacket } from "@/lib/assistant/generation/evidence-packet";
+import { classifyGenerationFailure } from "@/lib/assistant/generation/classify-generation-failure";
 import {
   GenerationParseError,
   GenerationValidationError,
-} from "@/scripts/assistant/generation/errors.mjs";
+} from "@/lib/assistant/generation/errors";
 import {
   buildSafeAbstentionModel,
   normalizeCitationsForPacket,
@@ -13,26 +13,26 @@ import {
   stripHttpUrlsFromClaimText,
   tryDeterministicRecovery,
   tryGracefulDegradation,
-} from "@/scripts/assistant/generation/recover-generation-response.mjs";
-import { parseAssistantModelGenerationResponse } from "@/scripts/assistant/generation/response-schema.mjs";
+} from "@/lib/assistant/generation/recover-generation-response";
+import { parseAssistantModelGenerationResponse } from "@/lib/assistant/generation/response-schema";
 import {
   accumulateChatCompletionUsage,
   readGenerationFailureDiagnostics,
   runRagGeneration,
-} from "@/scripts/assistant/generation/run-generation.mjs";
-import { validateGenerationResponse } from "@/scripts/assistant/generation/validate-response.mjs";
+} from "@/lib/assistant/generation/run-generation";
+import { validateGenerationResponse } from "@/lib/assistant/generation/validate-response";
 import {
   categorizeValidationError,
   inferValidationStage,
-} from "@/scripts/assistant/generation/validation-issues.mjs";
+} from "@/lib/assistant/generation/validation-issues";
 import { buildPublicUsageFromDiagnostics } from "@/lib/assistant/api/public-envelope";
-import { checkApproximatePromptTokenBudget } from "@/scripts/assistant/generation/generation-config.mjs";
+import { checkApproximatePromptTokenBudget } from "@/lib/assistant/generation/generation-config";
 import {
   ASSISTANT_GENERATION_SYSTEM_INSTRUCTIONS,
   buildGenerationMessages,
   buildGenerationRetryUserMessage,
   buildGenerationRetryUserMessageWithinBudget,
-} from "@/scripts/assistant/generation/prompt-templates.mjs";
+} from "@/lib/assistant/generation/prompt-templates";
 
 function hit(rank: number, unitId: string, conceptId: string, text: string) {
   return {
@@ -1172,7 +1172,7 @@ describe("corrective retry prompt budget", () => {
           900,
         ).ok,
       ).toBe(true);
-      expect(result.user.length).toBeLessThan(
+      expect(result.user!.length).toBeLessThan(
         buildGenerationRetryUserMessage(baseUser, errors).length,
       );
     }

@@ -1,4 +1,7 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const TEST_DATABASE_URL =
+  "postgresql://assistant_api_test:secret@127.0.0.1:5432/assistant_api_test";
 
 import { resolveClientKeyFromHeaders } from "@/lib/assistant/api/client-key";
 import {
@@ -72,6 +75,14 @@ function createDeps(overrides: {
 }
 
 describe("assistant generation API handler", () => {
+  beforeEach(() => {
+    vi.stubEnv("DATABASE_URL", TEST_DATABASE_URL);
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
   it("returns 503 without opening a pool when public generation is disabled", async () => {
     const deps = createDeps({});
     deps.resolvePublicEnabled = () => false;
@@ -181,7 +192,27 @@ describe("assistant generation API handler", () => {
       pool: deps.pool,
     });
     expect(deps.createPool).toHaveBeenCalledTimes(1);
+    expect(deps.createPool).toHaveBeenCalledWith(TEST_DATABASE_URL);
     expect(deps.pool.end).toHaveBeenCalledTimes(1);
+  });
+
+  it("returns 503 when DATABASE_URL is unset without calling createPool", async () => {
+    vi.unstubAllEnvs();
+    delete process.env.DATABASE_URL;
+    const deps = createDeps({});
+
+    const response = await handleAssistantGeneratePost(
+      new Request("http://localhost/api/assistant/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question: "Hi" }),
+      }),
+      deps,
+    );
+
+    expect(response.status).toBe(503);
+    expect(deps.createPool).not.toHaveBeenCalled();
+    vi.stubEnv("DATABASE_URL", TEST_DATABASE_URL);
   });
 
   it("passes the same pool to rate limiting and generation", async () => {
@@ -231,7 +262,7 @@ describe("assistant generation API handler", () => {
     const deps = createDeps({
       runRagGeneration: vi.fn(async () => {
         const { GenerationValidationError } =
-          await import("@/scripts/assistant/generation/errors.mjs");
+          await import("@/lib/assistant/generation/errors");
         throw new GenerationValidationError("Model response failed validation");
       }),
     });
@@ -546,8 +577,7 @@ describe("assistant generation API handler", () => {
   it("imports runRagGeneration from the shared service module", async () => {
     const mod = await import("@/lib/assistant/api/handle-generate-post");
     expect(mod.handleAssistantGeneratePost).toBeDefined();
-    const service =
-      await import("@/scripts/assistant/generation/run-generation.mjs");
+    const service = await import("@/lib/assistant/generation/run-generation");
     expect(service.runRagGeneration).toBeTypeOf("function");
   });
 

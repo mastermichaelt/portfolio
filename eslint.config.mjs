@@ -8,6 +8,18 @@ const eslintConfig = defineConfig([
   ...nextTs,
   prettier,
   // Override default ignores of eslint-config-next.
+  {
+    files: [
+      "lib/assistant/generation/**/*.ts",
+      "lib/assistant/providers/**/*.ts",
+      "lib/assistant/env/load-env.ts",
+      "lib/assistant/env/database-url.ts",
+    ],
+    rules: {
+      // generation-services port; zod-structural removes @ts-nocheck from these paths.
+      "@typescript-eslint/ban-ts-comment": "off",
+    },
+  },
   globalIgnores([
     // Default ignores of eslint-config-next:
     ".next/**",

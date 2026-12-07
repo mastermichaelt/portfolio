@@ -1,7 +1,10 @@
 "use client";
 
 import type { AssistantPublicAnswer } from "@/lib/assistant/api/public-envelope";
-import { ATTRIBUTION_LABELS } from "@/lib/assistant/ui/attribution-copy";
+import {
+  ATTRIBUTION_LABELS,
+  type ClaimAttribution,
+} from "@/lib/assistant/ui/attribution-copy";
 import { SafeClaimText } from "@/lib/assistant/ui/SafeClaimText";
 
 import { AssistantCitationLinks } from "./AssistantCitationLinks";
@@ -30,7 +33,7 @@ export function AssistantClaimBlock({
     <article className={attributionClass(claim.attribution)}>
       <p className="assistant-claim-meta">
         <span className="assistant-claim-label">
-          {ATTRIBUTION_LABELS[claim.attribution]}
+          {ATTRIBUTION_LABELS[claim.attribution as ClaimAttribution]}
         </span>
         {showQualifier ? (
           <span className="assistant-claim-qualifier">

@@ -9,7 +9,7 @@ import {
   resolveCitationDisplayForEntry,
 } from "@/lib/assistant/api/citation-display";
 import { buildPublicAnswer } from "@/lib/assistant/api/public-envelope";
-import type { AssistantGenerationResponse } from "@/scripts/assistant/generation/response-schema.mjs";
+import type { AssistantGenerationResponse } from "@/lib/assistant/generation/response-schema";
 
 function loadPacketFixture(name: string) {
   const file = path.join(

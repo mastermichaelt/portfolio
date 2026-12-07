@@ -75,13 +75,13 @@ app/ pages → PortfolioRepository → content/ modules
 
 **Current implementation (assistant — shipped on `main`).**
 
-| Capability                         | Evidence                                                                                                                                      |
-| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Grounded RAG generation**        | Shared service under `scripts/assistant/generation/*` (orchestration, evidence packet, validation, diagnostics)                               |
-| **`POST /api/assistant/generate`** | `app/api/assistant/generate/route.ts`, `lib/assistant/api/handle-generate-post.ts`                                                            |
-| **Visitor `/assistant` UI**        | Conversational transcript + composer (`AssistantExperience` and related components)                                                           |
-| **Evaluation observability**       | `assistant_generation_evaluations`, fail-open API persist, review/cleanup CLIs — [evaluation-observability.md](./evaluation-observability.md) |
-| **Retrieval index**                | Drizzle + pgvector (`lib/assistant/db/*`, `db/schema.ts`); operator `okf:build`, `assistant:derive`, `assistant:ingest`, `assistant:retrieve` |
+| Capability                         | Evidence                                                                                                                                                                    |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Grounded RAG generation**        | Shared service under `lib/assistant/generation/**` (orchestration, evidence packet, validation, diagnostics); thin `scripts/assistant/generation/*.mjs` re-exports for CLIs |
+| **`POST /api/assistant/generate`** | `app/api/assistant/generate/route.ts`, `lib/assistant/api/handle-generate-post.ts`                                                                                          |
+| **Visitor `/assistant` UI**        | Conversational transcript + composer (`AssistantExperience` and related components)                                                                                         |
+| **Evaluation observability**       | `assistant_generation_evaluations`, fail-open API persist, review/cleanup CLIs — [evaluation-observability.md](./evaluation-observability.md)                               |
+| **Retrieval index**                | Drizzle + pgvector (`lib/assistant/db/*`, `db/schema.ts`); operator `okf:build`, `assistant:derive`, `assistant:ingest`, `assistant:retrieve`                               |
 
 Design background for the generation contract: [rag-generation-direction.md](./rag-generation-direction.md). Historical milestone: [archived grounded RAG plan](../../.cursor/plans/archive/2026-10-08-assistant-grounded-rag-generation.plan.md).
 
