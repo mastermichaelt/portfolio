@@ -100,12 +100,12 @@ Use for operator sign-off; expand in PR / gitignored notes as needed.
 ### Conversational UI
 
 - [ ] `/assistant` transcript, composer, citations, abstention copy, mobile sticky composer
-- [ ] Maintenance mode **off** — full experience restored
+- [ ] Public generation **enabled** (`ASSISTANT_PUBLIC_ENABLED` unset or `true` per [maintenance-mode.md](../../docs/assistant/maintenance-mode.md)) — full visitor experience
 - [ ] Evaluation disclosure copy correct
 
 ### Production configuration
 
-- [ ] Vercel `DATABASE_URL`, OpenAI key, maintenance flag **off** / public enabled
+- [ ] Vercel `DATABASE_URL`, OpenAI key, `ASSISTANT_PUBLIC_ENABLED` **enabled** for production reopen
 - [ ] `ASSISTANT_EVALUATION_ENABLED` as intended
 - [ ] Smoke on production URL after deploy
 
@@ -117,17 +117,17 @@ Use for operator sign-off; expand in PR / gitignored notes as needed.
 
 **Rationale:**
 
-- Re-enable must be a documented config toggle after maintenance mode, not an ad hoc deploy step.
+- Re-enable must be a documented **operator path** using the Phase 0 reversible gate ([maintenance-mode.md](../../docs/assistant/maintenance-mode.md)), not an ad hoc deploy step.
 
 **Agent instruction:** Do not merge. Stop after opening the PR.
 
-**Goal:** Code/docs PR that makes re-enable a **config toggle** (inverse of Phase 0), removes or bypasses maintenance UI when enabled, and documents the checklist above in repo docs (e.g. `docs/assistant/production-reopening.md`).
+**Goal:** Code/docs PR that documents **public re-enable** after operational acceptance: unset or `true` `ASSISTANT_PUBLIC_ENABLED`, operator checklist, and how maintenance UI/API behavior maps to env (gate already shipped in Phase 0 — this slice does **not** reimplement disable semantics).
 
-**Acceptance:** Flag off → maintenance; flag on → full assistant; tests cover both.
+**Acceptance:** Docs and tests reference `ASSISTANT_PUBLIC_ENABLED=false` → public disabled; unset/`true` → public enabled; reopening checklist wired in repo docs (e.g. `docs/assistant/production-reopening.md`).
 
 **Verification:** CI green; manual toggle locally.
 
-**Rollback:** Set maintenance flag on in Vercel without revert.
+**Rollback:** Set `ASSISTANT_PUBLIC_ENABLED=false` in Vercel without revert.
 
 **Complexity:** **S**
 
@@ -164,9 +164,9 @@ Outstanding work from archived plans owns **exactly one** successor below. Do no
 
 **Prerequisites (roadmap + grounded plan — all required before production Phase A):**
 
-- **Phase 0:** Maintenance mode **shipped** (public generation off per Phase 0 exit criteria).
+- **Phase 0:** Reversible maintenance gate **shipped** on `main` ([PR #109](https://github.com/mastermichaelt/portfolio/pull/109)) — unset env allows public generation; **operator policy** may keep `ASSISTANT_PUBLIC_ENABLED=false` through Phases 2–4 (not a missing gate).
 - **Phase 1:** [Phase 1 exit criteria](./archive/2026-10-29-assistant-01-quality-observability.plan.md#phase-1-exit-criteria) met on `main` (2026-10-30) — observability confirmed; **[PR #107](https://github.com/mastermichaelt/portfolio/pull/107) merged**; recovery and evidence-integrity tests pass.
-- **Phase 2:** TypeScript consolidation complete on `main` (including Zod structural validation per child plan).
+- **Phase 2:** TypeScript consolidation **and layering enforcement** complete on `main` (Zod, permanent tier-1 deny of imports resolving under `scripts/**`, negative guard suite).
 - **Phase 3:** Conversational UI **verification pass** against live API ([03-conversational-ui](./2026-10-29-assistant-03-conversational-ui.plan.md)).
 - Drizzle foundation + queries on `main`; migration cutover gate satisfied (`drizzle-migration-cutover` cancelled — Strategy A).
 - `generation-api`, `/assistant` UI, and conversational UX on `main`.
@@ -195,7 +195,7 @@ Outstanding work from archived plans owns **exactly one** successor below. Do no
 
 ### Phase B — Local and deployed E2E acceptance
 
-**Prerequisites:** Phase A signed off; maintenance off when testing public surface.
+**Prerequisites:** Phase A signed off; for public-surface testing, operator sets **`ASSISTANT_PUBLIC_ENABLED` enabled** (unset or `true`) on the target environment — same gate as production reopen.
 
 - **Local / staging:** Assembly-mode spot checks; resource bounds; citation-support and attribution checks (Vitest + targeted manual runs as needed).
 - **Deployed:** Multi-turn `/assistant` smoke; citations; abstention; usage footer; rate limits; errors; mobile layout; latency/cost sanity.
@@ -247,7 +247,7 @@ Topology: start from latest origin/main; branch represents only this slice; PR b
 
 Prerequisites: Phases 0–3 complete on main per roadmap (Phase 0 maintenance shipped; Phase 1 exit including #107 merged; Phase 2 consolidation; Phase 3 UI verification pass).
 
-Deliverables: documented reopening checklist; config path to disable maintenance; tests. Mark reopening-checklist completed in plan frontmatter in this PR.
+Deliverables: documented reopening checklist; operator path to **re-enable** public generation (`ASSISTANT_PUBLIC_ENABLED` unset/`true`, link maintenance-mode.md); tests for enabled vs disabled env. Mark reopening-checklist completed in plan frontmatter in this PR.
 
 Verification: npm run lint, typecheck, test, build.
 ```

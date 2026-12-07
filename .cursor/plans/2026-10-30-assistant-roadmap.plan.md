@@ -186,7 +186,7 @@ Detail: [archive/01-quality-observability — generation-recovery-pr107](./archi
 | **Implementation** | [2026-10-30-assistant-04-production-reopening.plan.md](./2026-10-30-assistant-04-production-reopening.plan.md)                                                                                         |
 | **Entry criteria** | Phases 0–2 complete; Phase 3 verification pass.                                                                                                                                                        |
 | **Dependencies**   | All prior phases; operator sign-off for re-enable.                                                                                                                                                     |
-| **Exit criteria**  | Reopening checklist complete; maintenance off; operational acceptance pass; production smoke passed.                                                                                                   |
+| **Exit criteria**  | Reopening checklist complete; public generation **re-enabled** via `ASSISTANT_PUBLIC_ENABLED` after operator approval; operational acceptance pass; production smoke passed.                           |
 
 **Owns transferred acceptance:** grounded `operational-acceptance`; grounded `plan-closure` doc updates; quality observability production verification.
 

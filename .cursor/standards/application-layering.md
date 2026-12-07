@@ -52,19 +52,26 @@ Enforcement ships **before** further migration bodies — not after the next inv
 | **Scope**        | `app/**` and `lib/**` must not import modules that **resolve under `scripts/**`** (product inversion). Detection must be **syntax-independent**: `@/scripts/...`, relative paths (`../scripts/...`, `../../scripts/assistant/...`), re-exports (`export … from '…'`), `import type`, and dynamic `import()` that static analysis can see |
 | **Mechanism**    | Prefer **ESLint** `import/no-restricted-paths` (with resolver-aware paths) **or** a small verifier that resolves specifiers to repo paths (TypeScript AST or equivalent). Example filename `scripts/verify-application-layering.mjs` is illustrative only — choose tooling that meets scope + baseline rules below                       |
 | **CI**           | Wired through `npm test` / existing CI test job                                                                                                                                                                                                                                                                                          |
-| **Migration**    | Machine-readable **baseline** of existing forbidden edges on `main`; CI fails on **new** edges; each migration PR **shrinks** the baseline; see **Trusted baseline** below                                                                                                                                                               |
+| **Migration**    | Machine-readable **baseline** of existing forbidden edges on `main`; CI enforces **trusted non-expansion** and **exact correspondence** with computed edges; each migration PR **shrinks** the baseline when imports are removed; see **Trusted baseline** below                                                                         |
 | **Steady state** | After Phase 2 `architecture-verification`: **empty** baseline — permanent deny, no standing exceptions                                                                                                                                                                                                                                   |
 
 #### Trusted baseline (not self-authorising)
 
-The baseline file in a PR is **not** the source of truth by itself.
+The baseline file in a PR is **not** the source of truth by itself. During the migration window (non-empty baseline), CI applies **both** checks:
 
-- **Compute** the current forbidden edge set from `app/**` and `lib/**` sources (resolved paths under `scripts/**`).
-- **Compare** that set to the baseline committed on the **integration branch** (`main` at merge-base for PR CI, or the parent commit for local checks).
-- **Fail** if the computed set is not a **subset** of the trusted baseline (any **new** edge), or if the PR changes the baseline file to **add** edges without an explicit, reviewed exception (expected: **none** during Phase 2).
-- **Allow** only **shrink-only** baseline updates: removed edges must correspond to real import removals in the same PR.
+1. **Trusted non-expansion** — load the baseline at **merge-base with `main`**. **Fail** if the computed forbidden edge set is **not a subset** of that trusted baseline (any **new** edge vs integration branch), or if the PR adds baseline rows that were not on merge-base without an explicit reviewed exception (expected: **none** during Phase 2).
+2. **Exact correspondence** — **Fail** if the baseline file in the PR **does not exactly equal** the computed forbidden edge set (same elements, canonical ordering). Stale allowlist rows (import removed, baseline not trimmed) and baseline rows without a matching import both fail.
 
-Negative tests must prove that widening the baseline in a branch **does not** satisfy CI when imports still violate the trusted baseline.
+**Shrink-only updates:** When a migration PR removes forbidden imports, it must remove the same edges from the baseline file in **the same PR** so correspondence stays exact. After **architecture-verification**, the baseline is **empty** and check (2) reduces to “computed set is empty.”
+
+**Negative verification (required in Phase 2 `module-boundaries`):**
+
+| Case                           | Expect                                                                                                                                                                                                                                                                 |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Unauthorized expansion**     | Computed edge not on merge-base baseline → **reject**                                                                                                                                                                                                                  |
+| **Stale baseline entry**       | Import removed but baseline still lists the edge → **reject** (correspondence fails)                                                                                                                                                                                   |
+| **Reintroduced dependency**    | Import restored to a consumer while baseline was shrunk in a prior merge — computed edge present; must **not** pass by widening baseline alone without fixing imports; merge-base baseline must still catch net-new edges relative to integration branch per check (1) |
+| **Baseline widened in branch** | Extra row in branch baseline without merge-base authorization → **reject**                                                                                                                                                                                             |
 
 **Out of tier 1 scope:** banning all `.mjs` under `scripts/` or all shell usage.
 
@@ -87,7 +94,7 @@ Negative tests must prove that widening the baseline in a branch **does not** sa
 
 ## Negative verification
 
-Guardrails must be **self-testing**. Phase 2 `module-boundaries` adds a suite (e.g. `tests/application-layering-guard.test.ts`) that demonstrates prohibited imports (including **relative** specifiers where applicable), unauthorized baseline expansion against a **trusted** baseline, and new generation paths are **rejected**, while plain-Node DB CLIs and legitimate `tests/**` imports still pass. See Phase 2 plan § Drift prevention.
+Guardrails must be **self-testing**. Phase 2 `module-boundaries` adds a suite (e.g. `tests/application-layering-guard.test.ts`) covering the negative cases in **Trusted baseline** above, plus new generation **files**, while plain-Node DB CLIs and legitimate `tests/**` imports still pass. See Phase 2 plan § Drift prevention.
 
 ## Agent pointer
 

@@ -193,24 +193,24 @@ Ingestion **sync** stays `lib/assistant/db/ingest-sync.ts`; chunking/derive rema
 
 ## 3. Existing → target mapping
 
-| Current                                                                                                | Target                                                                               | Action                                                                                                |
-| ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
-| `scripts/assistant/generation/run-generation.mjs`                                                      | `lib/assistant/generation/run-generation.ts`                                         | **Migrate** (port #107 recovery with behavior parity)                                                 |
-| `prompt-templates.mjs`, `openai-chat.mjs`                                                              | `lib/assistant/generation/prompt.ts`, `providers/llm.ts`                             | **Migrate**                                                                                           |
-| `response-schema.mjs`                                                                                  | `response-schema.ts` + `structural-schema.ts` (Zod)                                  | **Migrate / split** in `zod-structural`                                                               |
-| `validate-response.mjs`                                                                                | `validate-response.ts`                                                               | **Migrate**; structural checks delegate to Zod                                                        |
-| `repair-model-response.mjs`, `recover-generation-response.mjs`                                         | `recovery.ts`                                                                        | **Migrate** after #107 on `main`                                                                      |
-| `evidence-packet.mjs`, `approved-urls.mjs`, `generation-config.mjs`, `errors.mjs`, telemetry, classify | `lib/assistant/generation/*`                                                         | **Migrate** with orchestration                                                                        |
-| `embeddings/*.mjs`, `openai-request-headers.mjs`                                                       | `lib/assistant/providers/*`                                                          | **Migrate** in `evaluation-and-supporting`                                                            |
-| `ingest/vector-format.mjs`, `retrieval/unit-schema.mjs`                                                | `lib/assistant/ingest/vector-format.ts` or `db/` helpers; `retrieval/unit-schema.ts` | **Migrate**                                                                                           |
-| `lib/assistant/db/search.ts` etc.                                                                      | Same                                                                                 | **No change** (remove `.mjs` re-exports when safe)                                                    |
-| `lib/assistant/evaluation/*`                                                                           | Same                                                                                 | **Rewire imports** to `lib/` shared modules; **do not** fold evaluation into generation orchestration |
-| `lib/assistant/api/handle-generate-post.ts`                                                            | Same                                                                                 | **Rewire** to `lib/assistant/generation` only                                                         |
-| `scripts/assistant/answer.mjs`                                                                         | —                                                                                    | **Retire** (`cli-retirement`)                                                                         |
-| `scripts/assistant/retrieve.mjs`                                                                       | Thin CLI                                                                             | **Keep**; call `lib` search + embed                                                                   |
-| `scripts/assistant/ingest.mjs`, `okf/**`, `retrieval/derive-units.mjs`                                 | Operational                                                                          | **Keep** entry points; import TS services where useful                                                |
-| `scripts/assistant/db/{migrate,verify,baseline}.mjs`                                                   | Plain Node                                                                           | **Keep** `.mjs`                                                                                       |
-| `generation/eval.mjs`, `retrieve/eval.mjs`                                                             | Test/dev harness                                                                     | **Move** imports to `lib` or keep as test-only utilities; not `package.json` scripts                  |
+| Current                                                                                                | Target                                                                               | Action                                                                                                                                                                                |
+| ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `scripts/assistant/generation/run-generation.mjs`                                                      | `lib/assistant/generation/run-generation.ts`                                         | **Migrate** (port #107 recovery with behavior parity)                                                                                                                                 |
+| `prompt-templates.mjs`, `openai-chat.mjs`                                                              | `lib/assistant/generation/prompt.ts`, `providers/llm.ts`                             | **Migrate**                                                                                                                                                                           |
+| `response-schema.mjs`                                                                                  | `response-schema.ts` + `structural-schema.ts` (Zod)                                  | **Migrate / split** in `zod-structural`                                                                                                                                               |
+| `validate-response.mjs`                                                                                | `validate-response.ts`                                                               | **Migrate**; structural checks delegate to Zod                                                                                                                                        |
+| `repair-model-response.mjs`, `recover-generation-response.mjs`                                         | `recovery.ts`                                                                        | **Migrate** after #107 on `main`                                                                                                                                                      |
+| `evidence-packet.mjs`, `approved-urls.mjs`, `generation-config.mjs`, `errors.mjs`, telemetry, classify | `lib/assistant/generation/*`                                                         | **Migrate** with orchestration                                                                                                                                                        |
+| `embeddings/*.mjs`, `openai-request-headers.mjs`                                                       | `lib/assistant/providers/*`                                                          | **Migrate** in `evaluation-and-supporting`                                                                                                                                            |
+| `ingest/vector-format.mjs`, `retrieval/unit-schema.mjs`                                                | `lib/assistant/ingest/vector-format.ts` or `db/` helpers; `retrieval/unit-schema.ts` | **Migrate**                                                                                                                                                                           |
+| `lib/assistant/db/search.ts`, `ingest-sync.ts`                                                         | Same TS modules                                                                      | **`evaluation-and-supporting`** — remove tier-1 `scripts/**` imports per §1 inventory                                                                                                 |
+| `lib/assistant/evaluation/*`                                                                           | Same                                                                                 | **`generation-services`** rewires `build-record` generation imports; other evaluation modules unchanged in orchestration                                                              |
+| `lib/assistant/api/handle-generate-post.ts`                                                            | Same                                                                                 | **`generation-services`** — `lib/assistant/generation/**` + `createPool` from `@/db/client.ts` with explicit `DATABASE_URL` at HTTP call site (not `scripts/assistant/db/client.mjs`) |
+| `scripts/assistant/answer.mjs`                                                                         | —                                                                                    | **Retire** (`cli-retirement`)                                                                                                                                                         |
+| `scripts/assistant/retrieve.mjs`                                                                       | Thin CLI                                                                             | **Keep**; call `lib` search + embed                                                                                                                                                   |
+| `scripts/assistant/ingest.mjs`, `okf/**`, `retrieval/derive-units.mjs`                                 | Operational                                                                          | **Keep** entry points; import TS services where useful                                                                                                                                |
+| `scripts/assistant/db/{migrate,verify,baseline}.mjs`                                                   | Plain Node                                                                           | **Keep** `.mjs`                                                                                                                                                                       |
+| `generation/eval.mjs`, `retrieve/eval.mjs`                                                             | Test/dev harness                                                                     | **Move** imports to `lib` or keep as test-only utilities; not `package.json` scripts                                                                                                  |
 
 ---
 
@@ -284,24 +284,26 @@ Ingestion **sync** stays `lib/assistant/db/ingest-sync.ts`; chunking/derive rema
 
 Repo-wide rules: [application-layering.md](../standards/application-layering.md) (tier 1 + legitimate exceptions). Assistant-specific (tier 2):
 
-| Mechanism                       | Detail                                                                                                                                                                                                                                                                                                                                                 |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Shrinking baseline (tier 1)** | Baseline of forbidden edges: `app/` + `lib/` imports that **resolve under `scripts/**`** (not only `@/` — include relative specifiers, re-exports, and other statically detectable forms). **Shrink-only** during migration; **trusted-baseline** compare (not self-authorising — see [application-layering.md](../standards/application-layering.md)) |
-| **Permanent verifier**          | Slice F → **zero-allowlist** tier 1; verifier **stays** in `npm test` / CI                                                                                                                                                                                                                                                                             |
-| **Freeze legacy tree (tier 2)** | After `module-boundaries` merges: no **new files** under `scripts/assistant/generation/**` except deletes or time-boxed re-export shims. **Does not** block growth inside existing legacy files — review + agent discipline until migration retires them (no extra static analysis)                                                                    |
-| **npm scripts**                 | No new `assistant:*` orchestration scripts; thin wrappers over `lib/assistant/**` (`assistant:answer` retired in `cli-retirement`)                                                                                                                                                                                                                     |
+| Mechanism                       | Detail                                                                                                                                                                                                                                                                                                                                              |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Shrinking baseline (tier 1)** | Baseline of forbidden edges: `app/` + `lib/` imports that **resolve under `scripts/**`** (syntax-independent). **Trusted non-expansion** vs merge-base `main` **and** **exact correspondence** baseline ↔ computed on every PR ([application-layering.md](../standards/application-layering.md)); shrink baseline in the same PR as import removals |
+| **Permanent verifier**          | Slice F → **zero-allowlist** tier 1; verifier **stays** in `npm test` / CI                                                                                                                                                                                                                                                                          |
+| **Freeze legacy tree (tier 2)** | After `module-boundaries` merges: no **new files** under `scripts/assistant/generation/**` except deletes or time-boxed re-export shims. **Does not** block growth inside existing legacy files — review + agent discipline until migration retires them (no extra static analysis)                                                                 |
+| **npm scripts**                 | No new `assistant:*` orchestration scripts; thin wrappers over `lib/assistant/**` (`assistant:answer` retired in `cli-retirement`)                                                                                                                                                                                                                  |
 
 ### Negative verification of guardrails (required)
 
 Guardrails must be **self-tested** in slice A (`tests/application-layering-guard.test.ts` or equivalent):
 
-| Case                                  | Expect                                                                                                                                       |
-| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Prohibited import (tier 1)**        | Synthetic edge (e.g. relative or `@/` specifier resolving to `scripts/**`) not on trusted baseline → verifier **non-zero exit**              |
-| **Unauthorized baseline expansion**   | PR edits baseline to add edges while trusted `main` baseline forbids them → **rejects** (computed set must be subset of merge-base baseline) |
-| **New legacy orchestration (tier 2)** | New **file** under `scripts/assistant/generation/` not on generation-tree allowlist → **rejects**                                            |
-| **Legitimate ops (positive)**         | Plain-Node DB CLI smoke / `tests/assistant-db-cli.test.ts` still **pass**                                                                    |
-| **Legitimate tests (positive)**       | OKF / CLI contract tests importing `scripts/**` still **pass** — tier 1 **ignores `tests/**`**                                               |
+| Case                                  | Expect                                                                                                                                                |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Prohibited import (tier 1)**        | Synthetic edge (e.g. relative or `@/` specifier resolving to `scripts/**`) not on merge-base baseline → verifier **non-zero exit**                    |
+| **Unauthorized baseline expansion**   | PR baseline adds rows vs merge-base without authorization → **rejects**                                                                               |
+| **Stale baseline entry**              | Forbidden import removed in sources but baseline row remains → **rejects** (exact correspondence)                                                     |
+| **Reintroduced dependency**           | Forbidden import restored while baseline was shrunk on `main` → **rejects** unless handled as new edge vs merge-base (no “grandfather via stale row”) |
+| **New legacy orchestration (tier 2)** | New **file** under `scripts/assistant/generation/` not on generation-tree allowlist → **rejects**                                                     |
+| **Legitimate ops (positive)**         | Plain-Node DB CLI smoke / `tests/assistant-db-cli.test.ts` still **pass**                                                                             |
+| **Legitimate tests (positive)**       | OKF / CLI contract tests importing `scripts/**` still **pass** — tier 1 **ignores `tests/**`**                                                        |
 
 **`architecture-verification`:** Re-run negative suite after allowlist emptied; assert any `lib/assistant/**` import resolving to `scripts/assistant/**` fails (any specifier form).
 
@@ -349,7 +351,7 @@ Dependency order: **A → B → C → D → E → F → plan-closure**.
 
 1. Document dependency rules (this plan §2–3; [application-layering.md](../standards/application-layering.md)).
 2. **Inventory** every production import from `app/**` and `lib/**` that resolves under `scripts/**` (seed from §1 table; capture specifier + resolved path). Classify CLI entry vs shared implementation; **every edge must map to an owning migration slice** (no orphan baseline rows).
-3. **Tier 1:** baseline + verifier — prefer **ESLint** `import/no-restricted-paths` or a **TypeScript**-friendly resolver/AST check under `npm run typecheck` / `npm test`. A plain `.mjs` line scanner is optional. Wired through CI; **syntax-independent** detection; **trusted-baseline** compare per [application-layering.md](../standards/application-layering.md); **shrink-only** baseline updates.
+3. **Tier 1:** baseline + verifier — prefer **ESLint** `import/no-restricted-paths` or a **TypeScript**-friendly resolver/AST check under `npm run typecheck` / `npm test`. A plain `.mjs` line scanner is optional. Wired through CI; **syntax-independent** detection; **merge-base non-expansion** + **exact baseline ↔ computed correspondence** per [application-layering.md](../standards/application-layering.md).
 4. **Tier 2:** generation-tree inventory / **new-file** freeze under `scripts/assistant/generation/**` (existing files: migration review, not new static analysis).
 5. **Negative verification suite** (§8); positive controls for DB CLI and `tests/**` imports.
 6. **`AGENTS.md`** + doc reconciliation (§8); mark **`layering-alignment`** completed in frontmatter.
@@ -357,12 +359,12 @@ Dependency order: **A → B → C → D → E → F → plan-closure**.
 | Stage      | Enforcement                                                                                             |
 | ---------- | ------------------------------------------------------------------------------------------------------- |
 | Slice A    | Tier 1 + tier 2 active; baseline inventory; negative suite green                                        |
-| Slices B–E | Migrate modules; **shrink** tier-1 baseline each PR                                                     |
+| Slices B–E | Migrate modules; **shrink** tier-1 baseline each PR (baseline must match computed edges exactly)        |
 | Slice F    | **Zero-allowlist** tier 1; verifier **permanent**; no `app/` / `lib/` imports resolving to `scripts/**` |
 
 **Implementation preference:** lightweight static check or ESLint — **not** a dependency-analysis framework.
 
-**Acceptance:** Guard runs in CI; unauthorized baseline expansion fails; generation-tree freeze enforced; docs + AGENTS updated; inventory counts in PR description.
+**Acceptance:** Guard runs in CI with both baseline checks; negative suite covers stale entries and reintroduced edges; generation-tree freeze enforced; docs + AGENTS updated; inventory counts in PR description.
 
 **Verification:** `npm test` (including negative guard cases); document baseline edge count and CLI entry vs shared impl counts.
 
@@ -398,9 +400,9 @@ Dependency order: **A → B → C → D → E → F → plan-closure**.
 
 **Prerequisites:** `module-boundaries` merged; **PR #107 merged to `main`**.
 
-**Goal:** Move `runRagGeneration` and **generation-scoped** dependencies to `lib/assistant/generation/**` (not embeddings — those belong in `providers/` per §2). Port **Terra** request defaults from merged `main`. Rewire **all §1 production edges owned by this slice** (`handle-generate-post`, `api/errors`, `citation-display`, `public-envelope`, `evaluation/build-record`): generation modules from `lib/assistant/generation/**`; **`createPool` from `@/db/client.ts`** (remove `scripts/assistant/db/client.mjs` from the HTTP path). No `lib/` or `app/` imports resolving under `scripts/**` for rows assigned to **`generation-services`** in the inventory table. **Shrink** tier-1 baseline by those edges.
+**Goal:** Move `runRagGeneration` and **generation-scoped** dependencies to `lib/assistant/generation/**` (not embeddings — those belong in `providers/` per §2). Port **Terra** request defaults from merged `main`. Rewire **all §1 production edges owned by this slice** (`handle-generate-post`, `api/errors`, `citation-display`, `public-envelope`, `evaluation/build-record`): generation modules from `lib/assistant/generation/**`; **`createPool` from `@/db/client.ts`** (remove `scripts/assistant/db/client.mjs` from the HTTP path). At the HTTP call site, pass **`DATABASE_URL` explicitly** to `createPool(connectionString)` — do not rely on scripts `loadEnvFiles()` / `getDatabaseUrl()` side effects inside `client.mjs` (same contract as [`db/client.ts`](../../db/client.ts)). Other `lib/**` rows in §1 (`ingest-sync`, `search`) remain on `scripts/**` until **`evaluation-and-supporting`**. No `lib/` or `app/` imports resolving under `scripts/**` for rows assigned to **`generation-services`** in the inventory table. **Shrink** tier-1 baseline by those edges in the **same PR** (exact correspondence).
 
-**Acceptance:** `npm run build`; `assistant-generation-*` + API tests pass; behavior parity with pre-migration + #107 recovery.
+**Acceptance:** `npm run build`; `assistant-generation-*` + API tests pass; behavior parity with pre-migration + #107 recovery; tier-1 baseline rows for this slice removed and match computed edges.
 
 **Verification:** `npm test -- tests/assistant-generation-*.ts tests/assistant-generation-api.test.ts`; `npm run build`.
 
@@ -440,7 +442,7 @@ Dependency order: **A → B → C → D → E → F → plan-closure**.
 
 **Prerequisites:** `generation-services` merged (prefer after `zod-structural` if types colocated).
 
-**Goal:** Migrate **`lib/assistant/providers/`** (embeddings, shared HTTP headers) and remaining shared types (`unit-schema`, vector format); rewire **`db/ingest-sync.ts`** and **`db/search.ts`** per §1 inventory (rows owned by this slice). **Evaluation modules stay independently callable.** No remaining `lib/` imports resolving under `scripts/assistant/embeddings/**`, `ingest/vector-format.mjs`, or `retrieval/unit-schema.mjs`. **Shrink** tier-1 baseline by those edges.
+**Goal:** Migrate **`lib/assistant/providers/`** (embeddings, shared HTTP headers) and remaining shared types (`unit-schema`, vector format); rewire **`db/ingest-sync.ts`** and **`db/search.ts`** per §1 inventory (rows owned by this slice). **Evaluation modules stay independently callable.** No remaining `lib/` imports resolving under `scripts/assistant/embeddings/**`, `ingest/vector-format.mjs`, or `retrieval/unit-schema.mjs`. **Shrink** tier-1 baseline by those edges in the **same PR** (exact correspondence).
 
 **Acceptance:** Ingest/retrieve/evaluation tests pass; no production imports from generation scripts.
 
@@ -523,7 +525,7 @@ Phase 2 is **complete** when:
 9. `npm run lint`, `typecheck`, `test`, `build` pass.
 10. **Proactive tier 1:** zero `app/` + `lib/` imports resolving to `scripts/**`; verifier **permanent** in CI (empty allowlist); detection covers relative/re-export forms per standard.
 11. **Tier 2:** no legacy orchestration **files** under `scripts/assistant/generation/` (migration complete); new-file freeze satisfied for migration window.
-12. **Negative verification suite** in CI (prohibited import, **trusted** baseline expansion rejection, new generation **file** path cases).
+12. **Negative verification suite** in CI (prohibited import, merge-base expansion rejection, **stale baseline**, **reintroduced dependency**, new generation **file** path cases).
 13. `AGENTS.md` + assistant docs aligned; [application-layering.md](../standards/application-layering.md) cited in architecture docs.
 
 ---
@@ -538,7 +540,8 @@ Phase 2 is **complete** when:
 | CLI strip-types regressions           | Keep plain-Node DB scripts untouched; test operational scripts in PR E                                                                                     |
 | Accidental prompt/retrieval change    | Migration invariants; separate PRs for quality experiments                                                                                                 |
 | Drift during migration pause          | Tier 1 + tier 2 land in slice A before generation-services; trusted baseline + new-file freeze; review existing generation `.mjs` for orchestration growth |
-| Baseline widened in same PR as code   | Verifier compares computed edges to merge-base baseline; subset-only updates; negative tests for expansion                                                 |
+| Baseline widened in same PR as code   | Merge-base non-expansion + exact correspondence; negative tests for expansion, stale rows, reintroduced imports                                            |
+| Stale allowlist after migration slice | Import removed without matching baseline shrink in same PR → CI fails correspondence check                                                                 |
 
 ---
 
@@ -576,7 +579,7 @@ Authority: Open PR only — implement and open the PR; do not merge.
 
 Topology: start from latest origin/main; branch represents only this slice; PR base must be main.
 
-Deliverables: tier-1 repo-wide rule (syntax-independent resolution to scripts/**; trusted-baseline compare); tier-2 new-file generation-tree freeze; shrinking baseline; negative verification suite (§8); AGENTS.md + doc reconciliation (§8). Prefer TypeScript or ESLint for the verifier. Mark module-boundaries and layering-alignment completed in plan frontmatter in this PR.
+Deliverables: tier-1 repo-wide rule (syntax-independent resolution to scripts/**; merge-base non-expansion + exact baseline ↔ computed correspondence); tier-2 new-file generation-tree freeze; negative verification suite (§8, including stale baseline + reintroduced dependency); AGENTS.md + doc reconciliation (§8). Prefer TypeScript or ESLint for the verifier. Mark module-boundaries and layering-alignment completed in plan frontmatter in this PR.
 
 Verification: npm test (negative guard cases + positive controls); document baseline edge count and inventory (CLI entry vs shared impl).
 ```
@@ -608,7 +611,7 @@ Authority: Open PR only — implement and open the PR; do not merge.
 
 Topology: start from latest origin/main; branch represents only this slice; PR base must be main.
 
-Deliverables: lib/assistant/generation/* with runRagGeneration; handle-generate-post and tests import lib only; port Phase 1 recovery and Terra defaults from merged main. Shrink tier-1 baseline. Mark generation-services completed in plan frontmatter in this PR.
+Deliverables: lib/assistant/generation/* with runRagGeneration; rewire only §1 rows owned by generation-services (HTTP handler + api/* + build-record generation imports); createPool from @/db/client.ts with explicit DATABASE_URL at call site; port Phase 1 recovery and Terra from merged main. Other lib/db rows stay on scripts until evaluation-and-supporting. Production-path tests for generation/API import from lib; other tests may still import scripts. Shrink tier-1 baseline for removed edges in same PR. Mark generation-services completed in plan frontmatter in this PR.
 
 Verification: npm test (assistant-generation-*); npm run build.
 ```
@@ -672,7 +675,7 @@ Authority: Open PR only — implement and open the PR; do not merge.
 
 Topology: start from latest origin/main; branch represents only this slice; PR base must be main.
 
-Deliverables: permanent zero-allowlist tier 1 (verifier stays); re-run negative suite; docs/assistant architecture updates (TS-first generation); shim cleanup. Mark architecture-verification completed in plan frontmatter in this PR.
+Deliverables: permanent zero-allowlist tier 1 (verifier stays); re-run full negative suite (stale baseline, reintroduced import, merge-base expansion); confirm §1 inventory empty; docs/assistant architecture updates (TS-first generation); shim cleanup. Mark architecture-verification completed in plan frontmatter in this PR.
 
 Verification: npm run lint, typecheck, test, build.
 ```
