@@ -16,7 +16,7 @@ const eslintConfig = defineConfig([
       "lib/assistant/env/database-url.ts",
     ],
     rules: {
-      // Behavior port from scripts; @ts-nocheck retires in zod-structural typing pass.
+      // generation-services port; zod-structural removes @ts-nocheck from these paths.
       "@typescript-eslint/ban-ts-comment": "off",
     },
   },

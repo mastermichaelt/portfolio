@@ -422,9 +422,9 @@ Dependency order: **A → B → C → D → E → F → plan-closure**.
 
 **Prerequisites:** `generation-services` merged.
 
-**Goal:** Add `zod` dependency; implement structural schemas; wire into parse/recovery path; keep evidence-integrity in `validate-response.ts`.
+**Goal:** Add `zod` dependency; implement structural schemas; wire into parse/recovery path; keep evidence-integrity in `validate-response.ts`. **Remove every temporary `@ts-nocheck`** introduced in **`generation-services`** across `lib/assistant/generation/**`, `lib/assistant/providers/**`, and `lib/assistant/env/{load-env,database-url}.ts` (replace with real types inferred from Zod where applicable); delete the matching `eslint.config.mjs` `ban-ts-comment` override once those files typecheck cleanly.
 
-**Acceptance:** Contract, repair, recovery, eval tests pass; no duplicate structural validation frameworks.
+**Acceptance:** Contract, repair, recovery, eval tests pass; no duplicate structural validation frameworks; zero `@ts-nocheck` in the modules above; `npm run typecheck` without generation-port lint exceptions.
 
 **Verification:** `npm test` (generation contract/recovery/repair/eval); `npm run typecheck`.
 
@@ -442,7 +442,9 @@ Dependency order: **A → B → C → D → E → F → plan-closure**.
 
 **Prerequisites:** `generation-services` merged (prefer after `zod-structural` if types colocated).
 
-**Goal:** Migrate **`lib/assistant/providers/`** (embeddings, shared HTTP headers) and remaining shared types (`unit-schema`, vector format); rewire **`db/ingest-sync.ts`** and **`db/search.ts`** per §1 inventory (rows owned by this slice). **Evaluation modules stay independently callable.** No remaining `lib/` imports resolving under `scripts/assistant/embeddings/**`, `ingest/vector-format.mjs`, or `retrieval/unit-schema.mjs`. **Shrink** tier-1 baseline by those edges in the **same PR** (exact correspondence).
+**Goal:** **`generation-services` already added `lib/assistant/providers/` and `lib/assistant/env/`** (brought forward for tier-1 non-expansion). This slice **does not re-implement** those modules — it **rewires** `db/ingest-sync.ts` and `db/search.ts` to import from `lib/`, **thin-re-exports** `scripts/assistant/embeddings/**` and `openai-request-headers.mjs` from `lib/` for plain-Node CLIs, and migrates remaining shared types (`unit-schema`, vector format) per §1. **Evaluation modules stay independently callable.** Clear the **six** remaining tier-1 baseline rows (`ingest-sync` + `search` → scripts). **Shrink** baseline in the **same PR** (exact correspondence).
+
+**Note:** Structural typing and `@ts-nocheck` removal for `lib/assistant/providers/**` belong to **`zod-structural`**, not this slice.
 
 **Acceptance:** Ingest/retrieve/evaluation tests pass; no production imports from generation scripts.
 
@@ -627,9 +629,9 @@ Authority: Open PR only — implement and open the PR; do not merge.
 
 Topology: start from latest origin/main; branch represents only this slice; PR base must be main.
 
-Deliverables: Zod structural schemas; evidence-integrity validators unchanged in behavior; recovery compatibility. Mark zod-structural completed in plan frontmatter in this PR.
+Deliverables: Zod structural schemas; evidence-integrity validators unchanged in behavior; recovery compatibility; remove all generation-services @ts-nocheck from lib/assistant/generation/**, lib/assistant/providers/**, and lib/assistant/env/{load-env,database-url}.ts; drop the eslint ban-ts-comment override for those paths. Mark zod-structural completed in plan frontmatter in this PR.
 
-Verification: npm test (assistant-generation-contract, recovery, repair, eval).
+Verification: npm test (assistant-generation-contract, recovery, repair, eval); npm run typecheck.
 ```
 
 ### evaluation-and-supporting
@@ -643,7 +645,7 @@ Authority: Open PR only — implement and open the PR; do not merge.
 
 Topology: start from latest origin/main; branch represents only this slice; PR base must be main.
 
-Deliverables: providers/embeddings TS; clear lib→scripts imports for production paths. Mark evaluation-and-supporting completed in plan frontmatter in this PR.
+Deliverables: rewire ingest-sync and search to lib/; thin-re-export scripts embeddings/headers from lib/providers (do not duplicate provider implementations); migrate unit-schema and vector-format; shrink tier-1 baseline from six rows to zero for this slice's inventory. Mark evaluation-and-supporting completed in plan frontmatter in this PR.
 
 Verification: npm test (assistant-ingest, assistant-retrieve, assistant-evaluation, embeddings).
 ```
