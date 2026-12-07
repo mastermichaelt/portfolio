@@ -10,7 +10,7 @@ todos:
     status: completed
   - id: generation-services
     content: "PR: migrate generation orchestration to lib/assistant/generation; API imports services only"
-    status: pending
+    status: completed
   - id: zod-structural
     content: "PR: Zod owns structural model JSON; preserve evidence-integrity validators and recovery"
     status: pending

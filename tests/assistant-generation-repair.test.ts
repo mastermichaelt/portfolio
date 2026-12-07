@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { repairAssistantModelGenerationJson } from "@/scripts/assistant/generation/repair-model-response.mjs";
-import { parseAssistantModelGenerationResponse } from "@/scripts/assistant/generation/response-schema.mjs";
-import { validateStructuralModelResponse } from "@/scripts/assistant/generation/validate-response.mjs";
+import { repairAssistantModelGenerationJson } from "@/lib/assistant/generation/repair-model-response";
+import { parseAssistantModelGenerationResponse } from "@/lib/assistant/generation/response-schema";
+import { validateStructuralModelResponse } from "@/lib/assistant/generation/validate-response";
 
 const emptyPacket = {
   assembly_mode: "top_k_only" as const,
@@ -33,8 +33,8 @@ describe("repairAssistantModelGenerationJson", () => {
     if (!parsed.ok) {
       return;
     }
-    expect(parsed.value.claims[0].attribution).toBe("uncertain");
-    expect(parsed.value.claims[0].citations).toBeUndefined();
+    expect(parsed.value!.claims[0].attribution).toBe("uncertain");
+    expect(parsed.value!.claims[0].citations).toBeUndefined();
 
     const validation = validateStructuralModelResponse(
       parsed.value,
@@ -60,7 +60,7 @@ describe("repairAssistantModelGenerationJson", () => {
     const parsed = parseAssistantModelGenerationResponse(repaired);
     expect(parsed.ok).toBe(true);
     if (parsed.ok) {
-      expect(parsed.value.claims[0].attribution).toBe("uncertain");
+      expect(parsed.value!.claims[0].attribution).toBe("uncertain");
     }
   });
 

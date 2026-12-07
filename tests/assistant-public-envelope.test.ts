@@ -4,8 +4,8 @@ import {
   buildPublicAnswer,
   buildPublicUsageFromDiagnostics,
 } from "@/lib/assistant/api/public-envelope";
-import { deriveCitationsFromClaims } from "@/scripts/assistant/generation/response-schema.mjs";
-import type { AssistantGenerationResponse } from "@/scripts/assistant/generation/response-schema.mjs";
+import { deriveCitationsFromClaims } from "@/lib/assistant/generation/response-schema";
+import type { AssistantGenerationResponse } from "@/lib/assistant/generation/response-schema";
 
 function pollutedResponse(
   overrides: Partial<AssistantGenerationResponse> = {},

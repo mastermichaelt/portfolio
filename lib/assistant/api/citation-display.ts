@@ -1,4 +1,4 @@
-import { normalizeEvidenceUrl } from "@/scripts/assistant/generation/approved-urls.mjs";
+import { normalizeEvidenceUrl } from "@/lib/assistant/generation/approved-urls";
 
 /** Evidence packet entry fields used for visitor citation display (server-trusted). */
 export type EvidenceEntryForCitationDisplay = {

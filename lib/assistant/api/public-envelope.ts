@@ -1,4 +1,4 @@
-import type { AssistantGenerationResponse } from "@/scripts/assistant/generation/response-schema.mjs";
+import type { AssistantGenerationResponse } from "@/lib/assistant/generation/response-schema";
 
 import {
   type CitationDisplayMetadata,

@@ -1,6 +1,6 @@
 import type { AssistantPublicAnswer } from "@/lib/assistant/api/public-envelope";
 
-type ClaimAttribution =
+export type ClaimAttribution =
   | "evidence_supported"
   | "evidence_inferred"
   | "general_knowledge"
