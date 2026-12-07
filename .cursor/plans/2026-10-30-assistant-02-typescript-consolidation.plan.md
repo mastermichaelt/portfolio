@@ -97,6 +97,23 @@ Plain-Node DB scripts **without** `@/` path loader (contract: `tests/assistant-d
 
 OKF corpus pipeline (`scripts/assistant/okf/**`) remains CLI-oriented; not in Next bundle. Phase 2 **does not** require moving producers to `lib/`.
 
+### Production tier-1 edges (`lib/**` → `scripts/**` on `origin/main`)
+
+`app/**` has **no** tier-1 edges today. Every forbidden production import below must leave the baseline in the **named slice** (syntax-independent — includes `@/`, relative paths, re-exports). `module-boundaries` seeds the machine-readable baseline from this inventory; **no edge without an owner**.
+
+| Consumer (`lib/`)             | Resolves under `scripts/assistant/`                                                                                       | Owning slice                    | Target after migration                                                                                         |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `api/handle-generate-post.ts` | `db/client.mjs` (`createPool`)                                                                                            | **`generation-services`**       | `@/db/client.ts` (Drizzle factory in `db/` — not operational plain-Node `client.mjs`)                          |
+| `api/handle-generate-post.ts` | `generation/errors.mjs`, `generation-config.mjs`, `run-generation.mjs`, `validate-query.mjs`                              | **`generation-services`**       | `lib/assistant/generation/*`                                                                                   |
+| `api/errors.ts`               | `generation/errors.mjs`, `classify-generation-failure.mjs`                                                                | **`generation-services`**       | `lib/assistant/generation/*`                                                                                   |
+| `api/citation-display.ts`     | `generation/approved-urls.mjs`                                                                                            | **`generation-services`**       | `lib/assistant/generation/*`                                                                                   |
+| `api/public-envelope.ts`      | `generation/response-schema.mjs` (type)                                                                                   | **`generation-services`**       | `lib/assistant/generation/response-schema.ts`                                                                  |
+| `evaluation/build-record.ts`  | `generation/response-schema.mjs`, `classify-generation-failure.mjs`                                                       | **`generation-services`**       | `lib/assistant/generation/*`                                                                                   |
+| `db/ingest-sync.ts`           | `embeddings/index-config.mjs`, `embeddings/embedding-config.mjs`, `ingest/vector-format.mjs`, `retrieval/unit-schema.mjs` | **`evaluation-and-supporting`** | `lib/assistant/providers/*`, `lib/assistant/ingest/vector-format.ts`, `lib/assistant/retrieval/unit-schema.ts` |
+| `db/search.ts`                | `embeddings/index-config.mjs`, `ingest/vector-format.mjs`                                                                 | **`evaluation-and-supporting`** | `lib/assistant/providers/*`, ingest helpers in `lib/`                                                          |
+
+**`architecture-verification`:** Confirm this table is **empty** (computed tier-1 edge set has zero `lib/` + `app/` → `scripts/**` entries). Any new edge discovered during migration gets a row here **before** the shrinking baseline is updated.
+
 ---
 
 ## 2. Target architecture
@@ -331,7 +348,7 @@ Dependency order: **A → B → C → D → E → F → plan-closure**.
 **Goal:**
 
 1. Document dependency rules (this plan §2–3; [application-layering.md](../standards/application-layering.md)).
-2. **Inventory** every production import from `app/**` and `lib/**` that resolves under `scripts/**` (today assistant-only; capture specifier + resolved path). Classify each as CLI entry vs shared implementation under `scripts/`.
+2. **Inventory** every production import from `app/**` and `lib/**` that resolves under `scripts/**` (seed from §1 table; capture specifier + resolved path). Classify CLI entry vs shared implementation; **every edge must map to an owning migration slice** (no orphan baseline rows).
 3. **Tier 1:** baseline + verifier — prefer **ESLint** `import/no-restricted-paths` or a **TypeScript**-friendly resolver/AST check under `npm run typecheck` / `npm test`. A plain `.mjs` line scanner is optional. Wired through CI; **syntax-independent** detection; **trusted-baseline** compare per [application-layering.md](../standards/application-layering.md); **shrink-only** baseline updates.
 4. **Tier 2:** generation-tree inventory / **new-file** freeze under `scripts/assistant/generation/**` (existing files: migration review, not new static analysis).
 5. **Negative verification suite** (§8); positive controls for DB CLI and `tests/**` imports.
@@ -381,7 +398,7 @@ Dependency order: **A → B → C → D → E → F → plan-closure**.
 
 **Prerequisites:** `module-boundaries` merged; **PR #107 merged to `main`**.
 
-**Goal:** Move `runRagGeneration` and **generation-scoped** dependencies to `lib/assistant/generation/**` (not embeddings — those belong in `providers/` per §2). Port **Terra** request defaults from merged `main`. Update `handle-generate-post.ts` and tests to import generation from `@/lib/assistant/generation/**` only (no `@/scripts/assistant/generation` from `lib/` or `app/`). **Shrink** tier-1 baseline.
+**Goal:** Move `runRagGeneration` and **generation-scoped** dependencies to `lib/assistant/generation/**` (not embeddings — those belong in `providers/` per §2). Port **Terra** request defaults from merged `main`. Rewire **all §1 production edges owned by this slice** (`handle-generate-post`, `api/errors`, `citation-display`, `public-envelope`, `evaluation/build-record`): generation modules from `lib/assistant/generation/**`; **`createPool` from `@/db/client.ts`** (remove `scripts/assistant/db/client.mjs` from the HTTP path). No `lib/` or `app/` imports resolving under `scripts/**` for rows assigned to **`generation-services`** in the inventory table. **Shrink** tier-1 baseline by those edges.
 
 **Acceptance:** `npm run build`; `assistant-generation-*` + API tests pass; behavior parity with pre-migration + #107 recovery.
 
@@ -423,7 +440,7 @@ Dependency order: **A → B → C → D → E → F → plan-closure**.
 
 **Prerequisites:** `generation-services` merged (prefer after `zod-structural` if types colocated).
 
-**Goal:** Migrate **`lib/assistant/providers/`** (embeddings, shared HTTP headers) and remaining shared types (`unit-schema`, vector format); rewire ingest/search/evaluation to providers + `lib/` only. **Evaluation modules stay independently callable.** **Shrink** import baseline.
+**Goal:** Migrate **`lib/assistant/providers/`** (embeddings, shared HTTP headers) and remaining shared types (`unit-schema`, vector format); rewire **`db/ingest-sync.ts`** and **`db/search.ts`** per §1 inventory (rows owned by this slice). **Evaluation modules stay independently callable.** No remaining `lib/` imports resolving under `scripts/assistant/embeddings/**`, `ingest/vector-format.mjs`, or `retrieval/unit-schema.mjs`. **Shrink** tier-1 baseline by those edges.
 
 **Acceptance:** Ingest/retrieve/evaluation tests pass; no production imports from generation scripts.
 
@@ -463,7 +480,7 @@ Dependency order: **A → B → C → D → E → F → plan-closure**.
 
 **Prerequisites:** Prior slices merged.
 
-**Goal:** Final audit — transition tier 1 to **permanent zero-allowlist** deny (`app/` + `lib/` imports resolving to `scripts/**`); **keep** verifier in CI; re-run negative verification suite including post-migration deny case; update `docs/assistant/architecture-direction.md` **current implementation** table to TS-first `lib/assistant/generation`; remove obsolete shims when unused.
+**Goal:** Final audit — transition tier 1 to **permanent zero-allowlist** deny (`app/` + `lib/` imports resolving to `scripts/**`); confirm §1 **production tier-1 edges** inventory is empty; **keep** verifier in CI; re-run negative verification suite including post-migration deny case; update `docs/assistant/architecture-direction.md` **current implementation** table to TS-first `lib/assistant/generation`; remove obsolete shims when unused.
 
 **Acceptance:** [Phase 2 exit criteria](#phase-2-exit-criteria) met.
 

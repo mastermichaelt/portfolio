@@ -31,7 +31,7 @@ isProject: false
 
 - **Phase 0 maintenance mode shipped** ([PR #109](https://github.com/mastermichaelt/portfolio/pull/109)) — reversible `ASSISTANT_PUBLIC_ENABLED` gate on `main`.
 - Phase 1 PR #107 merged on `main`.
-- Phase 2 TypeScript consolidation **and layering enforcement** complete (Zod, permanent tier-1 import deny, negative guard suite).
+- Phase 2 TypeScript consolidation **and layering enforcement** complete (Zod, permanent tier-1 deny of `app/` + `lib/` imports resolving under `scripts/**`, negative guard suite).
 - Phase 3 conversational UI verified against API (UI already on `main`; regression pass only unless API changed).
 
 **Maintenance and public-access timeline**
@@ -44,7 +44,7 @@ isProject: false
 
 **Relationship:** Grounded RAG **`operational-acceptance`** and milestone **`plan-closure`** obligations were **transferred** to this plan on 2026-10-30 (see [Transferred obligations](#transferred-obligations-historical-plans)). The historical plan is archived at [archive/2026-10-08-assistant-grounded-rag-generation.plan.md](./archive/2026-10-08-assistant-grounded-rag-generation.plan.md) — **not** an active execution authority.
 
-**Policy (Phase 4 scope):** While maintenance mode is active (post–Phase 0), public generation stays disabled until **`operational-acceptance`** completes and an operator explicitly approves re-enable in this phase.
+**Policy (Phase 4 scope):** Phase 0 ships a **reversible** gate ([maintenance-mode.md](../../docs/assistant/maintenance-mode.md)) — unset `ASSISTANT_PUBLIC_ENABLED` means **allowed** on `main`. Through Phases 2–4 entry, **operator policy** keeps public generation **off** via `ASSISTANT_PUBLIC_ENABLED=false` while consolidation and verification run. Phase 4 **`operational-acceptance`** plus explicit operator approval is the checklist to **re-enable** public generation (unset or `true`), not the first time the gate exists.
 
 ## Recommended execution authority
 
@@ -73,7 +73,7 @@ Use for operator sign-off; expand in PR / gitignored notes as needed.
 ### TypeScript and validation
 
 - [ ] Generation hot path imports `lib/assistant/generation/*` (TS)
-- [ ] Permanent tier-1 layering verifier passes (zero `app/` + `lib/` → `@/scripts/**` imports); negative guard suite green
+- [ ] Permanent tier-1 layering verifier passes (zero `app/` + `lib/` imports resolving under `scripts/**`, any specifier form per [application-layering.md](../standards/application-layering.md)); negative guard suite green
 - [ ] Zod structural validation active; recovery path from #107 still exercised in tests
 - [ ] Evidence-integrity tests green (`assistant-generation-contract`, recovery, eval fixtures)
 
