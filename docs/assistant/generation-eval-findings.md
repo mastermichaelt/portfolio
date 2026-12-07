@@ -1,6 +1,12 @@
 # Assistant generation eval findings
 
-Stub for operator-recorded results from the generation eval harness (`scripts/assistant/generation/eval.mjs`, `tests/assistant-generation-eval.test.ts`).
+Stub for operator-recorded results from the generation eval harness (`npm run assistant:generation:eval`, `tests/assistant-generation-eval.test.ts`).
+
+Operator smoke (frozen fixtures, no credentials):
+
+```bash
+npm run assistant:generation:eval
+```
 
 ## Deterministic CI
 

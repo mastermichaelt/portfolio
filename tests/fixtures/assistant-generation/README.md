@@ -1,6 +1,6 @@
 # Assistant generation eval fixtures
 
-Frozen **evidence packets** and **eval cases** for `tests/assistant-generation-eval.test.ts` and `scripts/assistant/generation/eval.mjs`. No live Neon or embeddings required for deterministic CI.
+Frozen **evidence packets** and **eval cases** for `tests/assistant-generation-eval.test.ts` and `npm run assistant:generation:eval`. No live Neon or embeddings required for deterministic CI.
 
 ## Layout
 
@@ -19,10 +19,10 @@ Retrieval-eval fixtures under `tests/fixtures/assistant-retrieval/` are unchange
 
 ## Scoring layers
 
-| Layer                                              | Where                                                                                        |
-| -------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Citation integrity + structural rules              | `validateGenerationResponse` (generation contract)                                           |
-| Citation support, attribution accuracy, abstention | `scripts/assistant/generation/eval.mjs` (deterministic heuristics from fixture expectations) |
+| Layer                                              | Where                                                                                    |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Citation integrity + structural rules              | `validateGenerationResponse` (generation contract)                                       |
+| Citation support, attribution accuracy, abstention | `npm run assistant:generation:eval` (deterministic heuristics from fixture expectations) |
 
 **Citation support** — per-claim rules only assert that fixture `required_evidence_substrings` appear in the **cited evidence passage text**. They do not prove the full claim is entailed by that evidence; list substrings a grounded answer should cite, and use operator review for broader correctness.
 

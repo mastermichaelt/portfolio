@@ -3,10 +3,6 @@
  * Generation eval harness — frozen packets, deterministic scorers (no LLM-as-judge).
  */
 
-import { realpathSync } from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-
 import type { EvidencePacket } from "./evidence-packet";
 import {
   parseAssistantModelGenerationResponse,
@@ -479,7 +475,7 @@ export function formatGenerationEvalFailureMessage(outcome) {
   return `failure_modes=${label}\n${JSON.stringify(diagnostics, null, 2)}`;
 }
 
-async function runEvalCli() {
+export async function runGenerationEvalCli() {
   const fs = await import("node:fs");
   const path = await import("node:path");
   const { fileURLToPath } = await import("node:url");
@@ -541,33 +537,4 @@ async function runEvalCli() {
   if (failed.length > 0) {
     process.exitCode = 1;
   }
-}
-
-/**
- * @param {string} filePath
- */
-function resolveRealPath(filePath) {
-  const resolved = path.resolve(filePath);
-  try {
-    return realpathSync(resolved);
-  } catch {
-    return resolved;
-  }
-}
-
-function isExecutedAsMain() {
-  const entry = process.argv[1];
-  if (!entry) {
-    return false;
-  }
-  return (
-    resolveRealPath(entry) === resolveRealPath(fileURLToPath(import.meta.url))
-  );
-}
-
-if (isExecutedAsMain()) {
-  runEvalCli().catch((error) => {
-    console.error(error);
-    process.exitCode = 1;
-  });
 }
