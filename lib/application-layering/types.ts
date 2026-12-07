@@ -32,10 +32,29 @@ export type Tier1VerifyResult =
       newVsMergeBase?: Tier1ForbiddenEdge[];
     };
 
+export type GenerationTreeViolationCode =
+  | "unexpected_files"
+  | "stale_allowlist_entries"
+  | "allowlist_expansion_vs_merge_base"
+  | "reintroduced_generation_files";
+
 export type GenerationTreeVerifyResult =
   | { ok: true }
   | {
       ok: false;
+      code: GenerationTreeViolationCode;
       message: string;
       unexpectedFiles?: string[];
+      staleAllowlistEntries?: string[];
+      allowlistExpansion?: string[];
+      reintroducedFiles?: string[];
     };
+
+export type RepoLayeringFailureCode =
+  | "git_unavailable"
+  | "branch_behind_integration"
+  | "integration_branch_unreachable"
+  | "trusted_tier1_unresolved"
+  | "trusted_generation_tree_unresolved"
+  | Tier1ViolationCode
+  | GenerationTreeViolationCode;

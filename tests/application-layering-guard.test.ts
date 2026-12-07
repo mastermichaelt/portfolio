@@ -1,20 +1,26 @@
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
-import { computeForbiddenTier1Edges } from "@/lib/application-layering/compute-forbidden-edges";
-import {
-  type RepoLayeringPaths,
-  verifyRepoApplicationLayering,
-} from "@/lib/application-layering/verify-repo";
 import {
   loadGenerationTreeAllowlist,
-  verifyGenerationTreeFreeze,
+  loadTier1Baseline,
+} from "@/lib/application-layering/baseline-parse";
+import { computeForbiddenTier1Edges } from "@/lib/application-layering/compute-forbidden-edges";
+import { verifyRepoApplicationLayering } from "@/lib/application-layering/verify-repo";
+import {
+  listGenerationTreeFiles,
+  verifyGenerationTreeBaseline,
 } from "@/lib/application-layering/verify-generation-tree";
 import {
-  loadTier1Baseline,
   summarizeTier1Inventory,
   verifyTier1Baseline,
 } from "@/lib/application-layering/verify-tier1";
@@ -23,12 +29,27 @@ import type { Tier1ForbiddenEdge } from "@/lib/application-layering/types";
 const repoRoot = resolve(fileURLToPath(new URL(".", import.meta.url)), "..");
 const fixtureWorkspace = join(repoRoot, "tests", ".layering-fixture-workspace");
 
+const tempRoots: string[] = [];
+
+afterEach(() => {
+  for (const tempRoot of tempRoots.splice(0)) {
+    rmSync(tempRoot, { recursive: true, force: true });
+  }
+});
+
+function makeTempRoot(prefix: string): string {
+  mkdirSync(fixtureWorkspace, { recursive: true });
+  const tempRoot = mkdtempSync(join(fixtureWorkspace, prefix));
+  tempRoots.push(tempRoot);
+  return tempRoot;
+}
+
 function writeMiniRepo(args: {
   root: string;
   libSource: string;
   tier1Baseline: Tier1ForbiddenEdge[];
   generationAllowlist?: string[];
-}): RepoLayeringPaths {
+}) {
   mkdirSync(join(args.root, "lib"), { recursive: true });
   mkdirSync(join(args.root, "baselines"), { recursive: true });
   writeFileSync(
@@ -36,7 +57,10 @@ function writeMiniRepo(args: {
     JSON.stringify(
       {
         compilerOptions: {
+          allowJs: true,
           paths: { "@/*": ["./*"] },
+          moduleResolution: "bundler",
+          baseUrl: ".",
         },
       },
       null,
@@ -67,46 +91,31 @@ function writeMiniRepo(args: {
 
 describe("application layering guard", () => {
   it("passes on the production repository (tier 1 + generation-tree freeze)", () => {
-    const baseline = loadTier1Baseline(
-      join(repoRoot, ".cursor/baselines/application-layering-tier1.json"),
+    const baselinePath = join(
+      repoRoot,
+      ".cursor/baselines/application-layering-tier1.json",
     );
+    const generationPath = join(
+      repoRoot,
+      ".cursor/baselines/application-layering-generation-tree.json",
+    );
+
+    const baseline = loadTier1Baseline(baselinePath);
     const computed = computeForbiddenTier1Edges(repoRoot);
     const inventory = summarizeTier1Inventory(baseline);
 
-    expect(inventory.total).toBe(17);
-    expect(inventory.operationalBridge).toBe(1);
-    expect(inventory.sharedImplementation).toBe(16);
-    expect(computed).toHaveLength(17);
+    expect(computed.length).toBe(baseline.length);
+    expect(inventory.total).toBe(computed.length);
 
-    const correspondence = verifyTier1Baseline({
-      computed,
-      baseline,
-      mergeBaseBaseline: baseline,
-    });
-    expect(correspondence.ok).toBe(true);
+    const generationAllowlist = loadGenerationTreeAllowlist(generationPath);
+    expect(generationAllowlist).toEqual(listGenerationTreeFiles(repoRoot));
 
-    const generationAllowlist = loadGenerationTreeAllowlist(
-      join(
-        repoRoot,
-        ".cursor/baselines/application-layering-generation-tree.json",
-      ),
-    );
-    expect(generationAllowlist).toHaveLength(17);
-    expect(
-      verifyGenerationTreeFreeze({ repoRoot, allowlist: generationAllowlist })
-        .ok,
-    ).toBe(true);
-
-    const repo = verifyRepoApplicationLayering({
-      repoRoot,
-      mergeBaseBaselineOverride: baseline,
-    });
-    expect(repo.ok).toBe(true);
+    const repo = verifyRepoApplicationLayering({ repoRoot });
+    expect(repo).toEqual({ ok: true });
   });
 
   it("rejects a prohibited tier-1 import not on the merge-base baseline", () => {
-    mkdirSync(fixtureWorkspace, { recursive: true });
-    const tempRoot = mkdtempSync(join(fixtureWorkspace, "prohibited-"));
+    const tempRoot = makeTempRoot("prohibited-");
     const mergeBase: Tier1ForbiddenEdge[] = [];
     const paths = writeMiniRepo({
       root: tempRoot,
@@ -133,7 +142,12 @@ describe("application layering guard", () => {
     const repo = verifyRepoApplicationLayering({
       repoRoot: tempRoot,
       paths,
-      mergeBaseBaselineOverride: mergeBase,
+      testOverrides: {
+        skipGit: true,
+        skipBranchFreshness: true,
+        trustedTier1Baseline: mergeBase,
+        trustedGenerationTreeAllowlist: [],
+      },
     });
     expect(repo.ok).toBe(false);
   });
@@ -187,12 +201,10 @@ describe("application layering guard", () => {
       owningSlice: "generation-services",
       kind: "shared-implementation",
     };
-    const computed = [edge];
-    const shrunkBaseline: Tier1ForbiddenEdge[] = [];
     const result = verifyTier1Baseline({
-      computed,
-      baseline: shrunkBaseline,
-      mergeBaseBaseline: shrunkBaseline,
+      computed: [edge],
+      baseline: [],
+      mergeBaseBaseline: [],
     });
     expect(result.ok).toBe(false);
     if (result.ok) {
@@ -202,8 +214,7 @@ describe("application layering guard", () => {
   });
 
   it("rejects new files under scripts/assistant/generation not on the allowlist", () => {
-    mkdirSync(fixtureWorkspace, { recursive: true });
-    const tempRoot = mkdtempSync(join(fixtureWorkspace, "generation-tree-"));
+    const tempRoot = makeTempRoot("generation-tree-");
     mkdirSync(join(tempRoot, "scripts/assistant/generation"), {
       recursive: true,
     });
@@ -212,17 +223,33 @@ describe("application layering guard", () => {
       "export {};\n",
     );
 
-    const result = verifyGenerationTreeFreeze({
+    const result = verifyGenerationTreeBaseline({
       repoRoot: tempRoot,
       allowlist: ["scripts/assistant/generation/run-generation.mjs"],
+      mergeBaseAllowlist: ["scripts/assistant/generation/run-generation.mjs"],
     });
     expect(result.ok).toBe(false);
     if (result.ok) {
       return;
     }
+    expect(result.code).toBe("unexpected_files");
     expect(result.unexpectedFiles).toContain(
       "scripts/assistant/generation/new-orchestration.mjs",
     );
+  });
+
+  it("treats a removed generation directory as empty on disk", () => {
+    const tempRoot = makeTempRoot("generation-tree-missing-dir-");
+    const result = verifyGenerationTreeBaseline({
+      repoRoot: tempRoot,
+      allowlist: ["scripts/assistant/generation/legacy.mjs"],
+      mergeBaseAllowlist: ["scripts/assistant/generation/legacy.mjs"],
+    });
+    expect(result.ok).toBe(false);
+    if (result.ok) {
+      return;
+    }
+    expect(result.code).toBe("stale_allowlist_entries");
   });
 
   it("keeps legitimate tests/** → scripts/** imports out of tier-1 scope", () => {

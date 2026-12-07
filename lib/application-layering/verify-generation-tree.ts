@@ -1,15 +1,26 @@
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
+import { gitListPaths } from "./git";
 import type { GenerationTreeVerifyResult } from "./types";
 
-export type GenerationTreeBaselineFile = {
-  version: 1;
-  allowlist: string[];
-};
+export function listGenerationTreeFilesAtGitRef(
+  repoRoot: string,
+  gitRef: string,
+  generationRoot = "scripts/assistant/generation",
+): string[] | null {
+  const listed = gitListPaths(repoRoot, gitRef, generationRoot);
+  if (listed === null) {
+    return null;
+  }
+  return listed.map((file) => file.replaceAll("\\", "/")).sort();
+}
 
 function listFilesRecursive(dir: string): string[] {
   const files: string[] = [];
+  if (!existsSync(dir)) {
+    return files;
+  }
   for (const entry of readdirSync(dir)) {
     const absolutePath = join(dir, entry);
     const stats = statSync(absolutePath);
@@ -22,46 +33,84 @@ function listFilesRecursive(dir: string): string[] {
   return files;
 }
 
-export function parseGenerationTreeBaseline(contents: string): string[] {
-  const parsed = JSON.parse(contents) as GenerationTreeBaselineFile;
-  if (parsed.version !== 1 || !Array.isArray(parsed.allowlist)) {
-    throw new Error(
-      "Invalid generation-tree baseline file shape (expected version 1).",
-    );
-  }
-  return [...parsed.allowlist].sort();
-}
-
-export function loadGenerationTreeAllowlist(path: string): string[] {
-  return parseGenerationTreeBaseline(readFileSync(path, "utf8"));
-}
-
 export function listGenerationTreeFiles(
   repoRoot: string,
   generationRoot = "scripts/assistant/generation",
 ): string[] {
   const absoluteRoot = join(repoRoot, generationRoot);
+  if (!existsSync(absoluteRoot)) {
+    return [];
+  }
   const files = listFilesRecursive(absoluteRoot);
   return files
     .map((file) => relative(repoRoot, file).replaceAll("\\", "/"))
     .sort();
 }
 
-export function verifyGenerationTreeFreeze(args: {
+export function verifyGenerationTreeBaseline(args: {
   repoRoot: string;
   allowlist: string[];
+  mergeBaseAllowlist: string[];
   generationRoot?: string;
 }): GenerationTreeVerifyResult {
-  const onDisk = listGenerationTreeFiles(args.repoRoot, args.generationRoot);
-  const allowlist = new Set(args.allowlist);
-  const unexpectedFiles = onDisk.filter((file) => !allowlist.has(file));
+  const generationRoot = args.generationRoot ?? "scripts/assistant/generation";
+  const onDisk = listGenerationTreeFiles(args.repoRoot, generationRoot);
+  const allowlist = [...args.allowlist].sort();
+  const mergeBaseAllowlist = new Set(args.mergeBaseAllowlist);
+
+  const allowlistSet = new Set(allowlist);
+  const onDiskSet = new Set(onDisk);
+
+  const unexpectedFiles = onDisk.filter((file) => !allowlistSet.has(file));
+  const staleAllowlistEntries = allowlist.filter(
+    (file) => !onDiskSet.has(file),
+  );
+  const allowlistExpansion = allowlist.filter(
+    (file) => !mergeBaseAllowlist.has(file),
+  );
+  const reintroducedFiles = onDisk.filter(
+    (file) => !mergeBaseAllowlist.has(file),
+  );
+
   if (unexpectedFiles.length > 0) {
     return {
       ok: false,
+      code: "unexpected_files",
       message:
         "New file(s) under scripts/assistant/generation are not on the generation-tree allowlist.",
       unexpectedFiles,
     };
   }
+
+  if (staleAllowlistEntries.length > 0) {
+    return {
+      ok: false,
+      code: "stale_allowlist_entries",
+      message:
+        "Generation-tree allowlist lists file(s) that are not present on disk.",
+      staleAllowlistEntries,
+    };
+  }
+
+  if (allowlistExpansion.length > 0) {
+    return {
+      ok: false,
+      code: "allowlist_expansion_vs_merge_base",
+      message:
+        "Generation-tree allowlist contains paths not authorized at merge-base.",
+      allowlistExpansion,
+    };
+  }
+
+  if (reintroducedFiles.length > 0) {
+    return {
+      ok: false,
+      code: "reintroduced_generation_files",
+      message:
+        "Generation-tree contains file(s) that were not present at merge-base.",
+      reintroducedFiles,
+    };
+  }
+
   return { ok: true };
 }

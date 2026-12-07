@@ -1,6 +1,11 @@
 import type { Tier1ForbiddenEdge } from "./types";
 
-export function tier1EdgeKey(edge: Tier1ForbiddenEdge): string {
+export type Tier1EdgeIdentity = Pick<
+  Tier1ForbiddenEdge,
+  "consumer" | "specifier" | "resolved"
+>;
+
+export function tier1EdgeKey(edge: Tier1EdgeIdentity): string {
   return `${edge.consumer}\0${edge.specifier}\0${edge.resolved}`;
 }
 
@@ -12,16 +17,20 @@ export function sortTier1Edges(
   );
 }
 
-export function tier1EdgesEqual(
-  left: Tier1ForbiddenEdge[],
-  right: Tier1ForbiddenEdge[],
+export function tier1EdgeIdentitiesEqual(
+  left: Tier1EdgeIdentity[],
+  right: Tier1EdgeIdentity[],
 ): boolean {
-  const a = sortTier1Edges(left);
-  const b = sortTier1Edges(right);
-  if (a.length !== b.length) {
+  if (left.length !== right.length) {
     return false;
   }
+  const a = [...left].sort((x, y) =>
+    tier1EdgeKey(x).localeCompare(tier1EdgeKey(y)),
+  );
+  const b = [...right].sort((x, y) =>
+    tier1EdgeKey(x).localeCompare(tier1EdgeKey(y)),
+  );
   return a.every(
-    (edge, index) => tier1EdgeKey(edge) === tier1EdgeKey(b[index]),
+    (edge, index) => tier1EdgeKey(edge) === tier1EdgeKey(b[index]!),
   );
 }

@@ -1,11 +1,22 @@
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { dirname, extname, join, relative, resolve } from "node:path";
+import { execSync } from "node:child_process";
+import {
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { extname, join, relative, resolve } from "node:path";
 
 import ts from "typescript";
 
-import type { Tier1ForbiddenEdge } from "./types";
 import { sortTier1Edges, tier1EdgeKey } from "./edge-key";
-import { stripTier1EdgeMetadata } from "./strip-edge";
+import { gitListPaths, gitShowBlob } from "./git";
+import { resolveModuleSpecifier, type ModuleReader } from "./resolve-module";
+import type { Tier1ForbiddenEdge } from "./types";
 
 const PRODUCTION_ROOTS = ["app", "lib"] as const;
 
@@ -17,64 +28,6 @@ const SOURCE_EXTENSIONS = new Set([
   ".jsx",
   ".mjs",
 ]);
-
-type PathAlias = { pattern: string; targets: string[] };
-
-function loadPathAliases(repoRoot: string): PathAlias[] {
-  const configPath = join(repoRoot, "tsconfig.json");
-  const raw = JSON.parse(readFileSync(configPath, "utf8")) as {
-    compilerOptions?: { paths?: Record<string, string[]> };
-  };
-  const paths = raw.compilerOptions?.paths ?? {};
-  const aliases: PathAlias[] = [];
-  for (const [pattern, targets] of Object.entries(paths)) {
-    aliases.push({ pattern, targets });
-  }
-  return aliases;
-}
-
-function matchPathAlias(
-  specifier: string,
-  aliases: PathAlias[],
-  repoRoot: string,
-): string | null {
-  for (const alias of aliases) {
-    const suffix = alias.pattern.endsWith("/*")
-      ? alias.pattern.slice(0, -2)
-      : null;
-    if (suffix && specifier.startsWith(`${suffix}/`)) {
-      const remainder = specifier.slice(suffix.length + 1);
-      const targetBase = alias.targets[0]?.replace(/\/\*$/, "");
-      if (!targetBase) {
-        continue;
-      }
-      return resolve(repoRoot, targetBase, remainder);
-    }
-    if (alias.pattern === specifier && alias.targets[0]) {
-      return resolve(repoRoot, alias.targets[0].replace(/\/\*$/, ""));
-    }
-  }
-  return null;
-}
-
-function resolveSpecifierToAbsolute(
-  specifier: string,
-  importerPath: string,
-  repoRoot: string,
-  aliases: PathAlias[],
-): string | null {
-  if (specifier.startsWith(".")) {
-    return resolve(dirname(importerPath), specifier);
-  }
-  if (specifier.startsWith("@/")) {
-    return resolve(repoRoot, specifier.slice(2));
-  }
-  const aliasResolved = matchPathAlias(specifier, aliases, repoRoot);
-  if (aliasResolved) {
-    return aliasResolved;
-  }
-  return null;
-}
 
 function normalizeRepoPath(repoRoot: string, absolutePath: string): string {
   const relativePath = relative(repoRoot, absolutePath).replaceAll("\\", "/");
@@ -119,10 +72,8 @@ function collectProductionSourceFiles(repoRoot: string): string[] {
   }
 }
 
-function moduleSpecifiersFromSource(
-  sourceFile: ts.SourceFile,
-): Array<{ specifier: string; isTypeOnly: boolean }> {
-  const specifiers: Array<{ specifier: string; isTypeOnly: boolean }> = [];
+function moduleSpecifiersFromSource(sourceFile: ts.SourceFile): string[] {
+  const specifiers: string[] = [];
 
   function visit(node: ts.Node): void {
     if (
@@ -130,29 +81,20 @@ function moduleSpecifiersFromSource(
       node.moduleSpecifier &&
       ts.isStringLiteral(node.moduleSpecifier)
     ) {
-      specifiers.push({
-        specifier: node.moduleSpecifier.text,
-        isTypeOnly: Boolean(node.importClause?.isTypeOnly),
-      });
+      specifiers.push(node.moduleSpecifier.text);
     } else if (
       ts.isExportDeclaration(node) &&
       node.moduleSpecifier &&
       ts.isStringLiteral(node.moduleSpecifier)
     ) {
-      specifiers.push({
-        specifier: node.moduleSpecifier.text,
-        isTypeOnly: false,
-      });
+      specifiers.push(node.moduleSpecifier.text);
     } else if (
       ts.isCallExpression(node) &&
       node.expression.kind === ts.SyntaxKind.ImportKeyword &&
       node.arguments.length === 1 &&
       ts.isStringLiteral(node.arguments[0])
     ) {
-      specifiers.push({
-        specifier: node.arguments[0].text,
-        isTypeOnly: false,
-      });
+      specifiers.push(node.arguments[0].text);
     }
     ts.forEachChild(node, visit);
   }
@@ -161,7 +103,7 @@ function moduleSpecifiersFromSource(
   return specifiers;
 }
 
-function parseTypeScriptSource(
+function parseSourceFile(
   filePath: string,
   content: string,
 ): ts.SourceFile | null {
@@ -179,46 +121,37 @@ function parseTypeScriptSource(
   );
 }
 
-export function computeForbiddenTier1Edges(
-  repoRoot: string,
-): Tier1ForbiddenEdge[] {
-  const aliases = loadPathAliases(repoRoot);
+function computeFromSources(args: {
+  repoRoot: string;
+  sources: Array<{ consumer: string; content: string }>;
+  readFile: ModuleReader;
+}): Tier1ForbiddenEdge[] {
   const edges: Tier1ForbiddenEdge[] = [];
 
-  for (const filePath of collectProductionSourceFiles(repoRoot)) {
-    const content = readFileSync(filePath, "utf8");
-    let sourceFile: ts.SourceFile | null = null;
-
-    if (/\.(tsx?|mts)$/.test(filePath)) {
-      sourceFile = parseTypeScriptSource(filePath, content);
-    } else if (/\.(jsx?|mjs)$/.test(filePath)) {
-      try {
-        sourceFile = parseTypeScriptSource(filePath, content);
-      } catch {
-        sourceFile = null;
-      }
-    }
-
+  for (const source of args.sources) {
+    const absolutePath = resolve(args.repoRoot, source.consumer);
+    const sourceFile = parseSourceFile(absolutePath, source.content);
     if (!sourceFile) {
       continue;
     }
 
-    const consumer = normalizeRepoPath(repoRoot, filePath);
-    for (const { specifier } of moduleSpecifiersFromSource(sourceFile)) {
-      const absolute = resolveSpecifierToAbsolute(
+    for (const specifier of moduleSpecifiersFromSource(sourceFile)) {
+      const resolvedAbsolute = resolveModuleSpecifier({
         specifier,
-        filePath,
-        repoRoot,
-        aliases,
-      );
-      if (!absolute || !resolvesUnderScripts(repoRoot, absolute)) {
+        containingFile: absolutePath,
+        repoRoot: args.repoRoot,
+        readFile: args.readFile,
+      });
+      if (
+        !resolvedAbsolute ||
+        !resolvesUnderScripts(args.repoRoot, resolvedAbsolute)
+      ) {
         continue;
       }
-      const resolved = normalizeRepoPath(repoRoot, absolute);
       edges.push({
-        consumer,
+        consumer: source.consumer,
         specifier,
-        resolved,
+        resolved: normalizeRepoPath(args.repoRoot, resolvedAbsolute),
         owningSlice: "unassigned",
         kind: "shared-implementation",
       });
@@ -227,15 +160,80 @@ export function computeForbiddenTier1Edges(
 
   const deduped = new Map<string, Tier1ForbiddenEdge>();
   for (const edge of edges) {
-    const key = tier1EdgeKey({
-      ...stripTier1EdgeMetadata(edge),
-      owningSlice: "",
-      kind: "shared-implementation",
-    });
+    const key = tier1EdgeKey(edge);
     if (!deduped.has(key)) {
       deduped.set(key, edge);
     }
   }
 
   return sortTier1Edges([...deduped.values()]);
+}
+
+export function computeForbiddenTier1Edges(
+  repoRoot: string,
+): Tier1ForbiddenEdge[] {
+  const readFile = (absolutePath: string) => {
+    if (!existsSync(absolutePath)) {
+      return undefined;
+    }
+    return readFileSync(absolutePath, "utf8");
+  };
+
+  const sources = collectProductionSourceFiles(repoRoot).map(
+    (absolutePath) => ({
+      consumer: normalizeRepoPath(repoRoot, absolutePath),
+      content: readFile(absolutePath) ?? "",
+    }),
+  );
+
+  return computeFromSources({ repoRoot, sources, readFile });
+}
+
+export function computeForbiddenTier1EdgesAtGitRef(
+  repoRoot: string,
+  gitRef: string,
+): Tier1ForbiddenEdge[] | null {
+  const tempRoot = mkdtempSync(join(tmpdir(), "layering-merge-base-"));
+  try {
+    const pathSpecs: string[] = [];
+    for (const root of PRODUCTION_ROOTS) {
+      const listed = gitListPaths(repoRoot, gitRef, root);
+      if (listed === null) {
+        return null;
+      }
+      if (listed.length > 0) {
+        pathSpecs.push(root);
+      }
+    }
+    const scriptsListed = gitListPaths(repoRoot, gitRef, "scripts");
+    if (scriptsListed === null) {
+      return null;
+    }
+    if (scriptsListed.length > 0) {
+      pathSpecs.push("scripts");
+    }
+    if (pathSpecs.length === 0) {
+      return [];
+    }
+
+    execSync(
+      `git archive "${gitRef}" -- ${pathSpecs.join(" ")} | tar -x -C "${tempRoot}"`,
+      {
+        cwd: repoRoot,
+        shell: "/bin/bash",
+        stdio: "pipe",
+      },
+    );
+
+    const tsconfig = gitShowBlob(repoRoot, gitRef, "tsconfig.json");
+    if (!tsconfig) {
+      return null;
+    }
+    writeFileSync(join(tempRoot, "tsconfig.json"), tsconfig);
+    return computeForbiddenTier1Edges(tempRoot);
+  } catch {
+    return null;
+  } finally {
+    rmSync(tempRoot, { recursive: true, force: true });
+  }
 }

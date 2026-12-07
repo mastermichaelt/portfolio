@@ -1,36 +1,9 @@
-import { readFileSync } from "node:fs";
-
-import { sortTier1Edges, tier1EdgeKey } from "./edge-key";
-import { stripTier1EdgeMetadata } from "./strip-edge";
-import type {
-  Tier1BaselineFile,
-  Tier1ForbiddenEdge,
-  Tier1VerifyResult,
-} from "./types";
-
-function edgeIdentitiesEqual(
-  left: Tier1ForbiddenEdge[],
-  right: Tier1ForbiddenEdge[],
-): boolean {
-  const normalizedLeft = sortTier1Edges(left).map(stripTier1EdgeMetadata);
-  const normalizedRight = sortTier1Edges(right).map(stripTier1EdgeMetadata);
-  if (normalizedLeft.length !== normalizedRight.length) {
-    return false;
-  }
-  return normalizedLeft.every(
-    (edge, index) =>
-      tier1EdgeKey({
-        ...edge,
-        owningSlice: "",
-        kind: "shared-implementation",
-      }) ===
-      tier1EdgeKey({
-        ...normalizedRight[index]!,
-        owningSlice: "",
-        kind: "shared-implementation",
-      }),
-  );
-}
+import {
+  tier1EdgeIdentitiesEqual,
+  tier1EdgeKey,
+  sortTier1Edges,
+} from "./edge-key";
+import type { Tier1ForbiddenEdge, Tier1VerifyResult } from "./types";
 
 function diffIdentities(
   computed: Tier1ForbiddenEdge[],
@@ -39,62 +12,17 @@ function diffIdentities(
   extraInBaseline: Tier1ForbiddenEdge[];
   missingInBaseline: Tier1ForbiddenEdge[];
 } {
-  const computedKeys = new Set(
-    sortTier1Edges(computed).map((edge) =>
-      tier1EdgeKey({
-        ...stripTier1EdgeMetadata(edge),
-        owningSlice: "",
-        kind: "shared-implementation",
-      }),
-    ),
-  );
-  const baselineKeys = new Set(
-    sortTier1Edges(baseline).map((edge) =>
-      tier1EdgeKey({
-        ...stripTier1EdgeMetadata(edge),
-        owningSlice: "",
-        kind: "shared-implementation",
-      }),
-    ),
-  );
+  const computedKeys = new Set(sortTier1Edges(computed).map(tier1EdgeKey));
+  const baselineKeys = new Set(sortTier1Edges(baseline).map(tier1EdgeKey));
 
   const extraInBaseline = sortTier1Edges(baseline).filter(
-    (edge) =>
-      !computedKeys.has(
-        tier1EdgeKey({
-          ...stripTier1EdgeMetadata(edge),
-          owningSlice: "",
-          kind: "shared-implementation",
-        }),
-      ),
+    (edge) => !computedKeys.has(tier1EdgeKey(edge)),
   );
   const missingInBaseline = sortTier1Edges(computed).filter(
-    (edge) =>
-      !baselineKeys.has(
-        tier1EdgeKey({
-          ...stripTier1EdgeMetadata(edge),
-          owningSlice: "",
-          kind: "shared-implementation",
-        }),
-      ),
+    (edge) => !baselineKeys.has(tier1EdgeKey(edge)),
   );
 
   return { extraInBaseline, missingInBaseline };
-}
-
-export function parseTier1BaselineFile(contents: string): Tier1BaselineFile {
-  const parsed = JSON.parse(contents) as Tier1BaselineFile;
-  if (parsed.version !== 1 || !Array.isArray(parsed.edges)) {
-    throw new Error("Invalid tier-1 baseline file shape (expected version 1).");
-  }
-  return {
-    version: 1,
-    edges: sortTier1Edges(parsed.edges),
-  };
-}
-
-export function loadTier1Baseline(path: string): Tier1ForbiddenEdge[] {
-  return parseTier1BaselineFile(readFileSync(path, "utf8")).edges;
 }
 
 export function verifyTier1Baseline(args: {
@@ -140,7 +68,7 @@ export function verifyTier1Baseline(args: {
     };
   }
 
-  if (!edgeIdentitiesEqual(computed, baseline)) {
+  if (!tier1EdgeIdentitiesEqual(computed, baseline)) {
     const { extraInBaseline, missingInBaseline } = diffIdentities(
       computed,
       baseline,
@@ -180,3 +108,12 @@ export function summarizeTier1Inventory(edges: Tier1ForbiddenEdge[]): {
     operationalBridge,
   };
 }
+
+export {
+  loadGenerationTreeAllowlist,
+  loadGenerationTreeAllowlistFromString,
+  loadTier1Baseline,
+  loadTier1BaselineFromString,
+  parseGenerationTreeBaseline,
+  parseTier1BaselineFile,
+} from "./baseline-parse";
