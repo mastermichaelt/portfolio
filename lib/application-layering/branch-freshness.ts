@@ -1,4 +1,5 @@
 import { isGitWorkTreeRoot, runGit } from "./git";
+import { resolveIntegrationRef } from "./integration-ref";
 
 export type BranchFreshnessResult =
   | { ok: true }
@@ -26,12 +27,22 @@ export function verifyBranchFreshness(args: {
   }
 
   const integrationBranch = args.integrationBranch ?? "main";
-  const remoteRef = `origin/${integrationBranch}`;
+  const integrationRef = resolveIntegrationRef(
+    args.repoRoot,
+    integrationBranch,
+  );
+  if (!integrationRef) {
+    return {
+      ok: false,
+      code: "integration_branch_unreachable",
+      message: `Cannot resolve origin/${integrationBranch}. Fetch the integration branch before running layering verification.`,
+    };
+  }
 
   const ancestor = runGit(args.repoRoot, [
     "merge-base",
     "--is-ancestor",
-    remoteRef,
+    integrationRef,
     "HEAD",
   ]);
   if (ancestor.ok) {
@@ -41,13 +52,13 @@ export function verifyBranchFreshness(args: {
   const behind = runGit(args.repoRoot, [
     "rev-list",
     "--count",
-    `HEAD..${remoteRef}`,
+    `HEAD..${integrationRef}`,
   ]);
   if (!behind.ok) {
     return {
       ok: false,
       code: "integration_branch_unreachable",
-      message: `Cannot compare HEAD with ${remoteRef}. Fetch ${integrationBranch} before running layering verification.`,
+      message: `Cannot compare HEAD with ${integrationRef}. Fetch ${integrationBranch} before running layering verification.`,
     };
   }
 
@@ -63,7 +74,7 @@ export function verifyBranchFreshness(args: {
   return {
     ok: false,
     code: "branch_behind_integration",
-    message: `HEAD is behind ${remoteRef} by ${commitsBehind} commit(s). Merge or rebase onto latest ${integrationBranch} before verifying layering.`,
+    message: `HEAD is behind ${integrationRef} by ${commitsBehind} commit(s). Merge or rebase onto latest ${integrationBranch} before verifying layering.`,
     commitsBehind,
   };
 }

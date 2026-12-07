@@ -1,6 +1,8 @@
 import { spawnSync } from "node:child_process";
 import { resolve } from "node:path";
 
+import { resolveIntegrationRef } from "./integration-ref";
+
 export type GitRunResult =
   | { ok: true; stdout: string }
   | { ok: false; stderr: string; status: number | null };
@@ -26,8 +28,16 @@ export function resolveMergeBaseWithIntegrationBranch(
 ):
   | { ok: true; sha: string }
   | { ok: false; stderr: string; status: number | null } {
-  const remoteRef = `origin/${integrationBranch}`;
-  const mergeBase = runGit(repoRoot, ["merge-base", "HEAD", remoteRef]);
+  const integrationRef = resolveIntegrationRef(repoRoot, integrationBranch);
+  if (!integrationRef) {
+    return {
+      ok: false,
+      stderr: `Integration ref for ${integrationBranch} is not available (fetch origin/${integrationBranch}).`,
+      status: 1,
+    };
+  }
+
+  const mergeBase = runGit(repoRoot, ["merge-base", "HEAD", integrationRef]);
   if (!mergeBase.ok) {
     return mergeBase;
   }
