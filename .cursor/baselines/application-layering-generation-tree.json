@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "allowlist": [
+    "scripts/assistant/generation/approved-urls.mjs",
+    "scripts/assistant/generation/classify-generation-failure.mjs",
+    "scripts/assistant/generation/errors.mjs",
+    "scripts/assistant/generation/eval.mjs",
+    "scripts/assistant/generation/evidence-packet.mjs",
+    "scripts/assistant/generation/fetch-parent-units.mjs",
+    "scripts/assistant/generation/generation-config.mjs",
+    "scripts/assistant/generation/generation-telemetry.mjs",
+    "scripts/assistant/generation/openai-chat.mjs",
+    "scripts/assistant/generation/prompt-templates.mjs",
+    "scripts/assistant/generation/recover-generation-response.mjs",
+    "scripts/assistant/generation/repair-model-response.mjs",
+    "scripts/assistant/generation/response-schema.mjs",
+    "scripts/assistant/generation/run-generation.mjs",
+    "scripts/assistant/generation/validate-query.mjs",
+    "scripts/assistant/generation/validate-response.mjs",
+    "scripts/assistant/generation/validation-issues.mjs"
+  ]
+}

@@ -46,6 +46,10 @@ Prefer the **most mature first-class interface** for each problem — use the to
 
 Brand and IA live in production routes (`app/`, `components/`, layered CSS under `app/styles/` via `app/globals.css`). Design-system guidance: [docs/design-system.md](docs/design-system.md). Architecture: [docs/architecture/overview.md](docs/architecture/overview.md).
 
+### Application layering (product vs scripts)
+
+Repository-wide dependency rules: [.cursor/standards/application-layering.md](.cursor/standards/application-layering.md). **Rule of thumb:** put product behavior in `lib/**` (TypeScript); wire `app/api/**` and `scripts/**` as thin entry points. Do **not** add `app/` or `lib/` imports that resolve under `scripts/**` except during the documented Phase 2 migration shrink path (baseline in `.cursor/baselines/application-layering-tier1.json`). CI enforces tier 1 (syntax-independent resolution, merge-base non-expansion, exact baseline ↔ computed correspondence) and tier 2 (no new files under `scripts/assistant/generation/**` outside the generation-tree allowlist). Tests may import `scripts/**` for CLI contracts; negative guard coverage lives in `tests/application-layering-guard.test.ts`.
+
 ### Commands
 
 ```bash

@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "edges": [
+    {
+      "consumer": "lib/assistant/api/citation-display.ts",
+      "specifier": "@/scripts/assistant/generation/approved-urls.mjs",
+      "resolved": "scripts/assistant/generation/approved-urls.mjs",
+      "owningSlice": "generation-services",
+      "kind": "shared-implementation"
+    },
+    {
+      "consumer": "lib/assistant/api/errors.ts",
+      "specifier": "@/scripts/assistant/generation/classify-generation-failure.mjs",
+      "resolved": "scripts/assistant/generation/classify-generation-failure.mjs",
+      "owningSlice": "generation-services",
+      "kind": "shared-implementation"
+    },
+    {
+      "consumer": "lib/assistant/api/errors.ts",
+      "specifier": "@/scripts/assistant/generation/errors.mjs",
+      "resolved": "scripts/assistant/generation/errors.mjs",
+      "owningSlice": "generation-services",
+      "kind": "shared-implementation"
+    },
+    {
+      "consumer": "lib/assistant/api/handle-generate-post.ts",
+      "specifier": "@/scripts/assistant/db/client.mjs",
+      "resolved": "scripts/assistant/db/client.mjs",
+      "owningSlice": "generation-services",
+      "kind": "operational-bridge"
+    },
+    {
+      "consumer": "lib/assistant/api/handle-generate-post.ts",
+      "specifier": "@/scripts/assistant/generation/errors.mjs",
+      "resolved": "scripts/assistant/generation/errors.mjs",
+      "owningSlice": "generation-services",
+      "kind": "shared-implementation"
+    },
+    {
+      "consumer": "lib/assistant/api/handle-generate-post.ts",
+      "specifier": "@/scripts/assistant/generation/generation-config.mjs",
+      "resolved": "scripts/assistant/generation/generation-config.mjs",
+      "owningSlice": "generation-services",
+      "kind": "shared-implementation"
+    },
+    {
+      "consumer": "lib/assistant/api/handle-generate-post.ts",
+      "specifier": "@/scripts/assistant/generation/run-generation.mjs",
+      "resolved": "scripts/assistant/generation/run-generation.mjs",
+      "owningSlice": "generation-services",
+      "kind": "shared-implementation"
+    },
+    {
+      "consumer": "lib/assistant/api/handle-generate-post.ts",
+      "specifier": "@/scripts/assistant/generation/validate-query.mjs",
+      "resolved": "scripts/assistant/generation/validate-query.mjs",
+      "owningSlice": "generation-services",
+      "kind": "shared-implementation"
+    },
+    {
+      "consumer": "lib/assistant/api/public-envelope.ts",
+      "specifier": "@/scripts/assistant/generation/response-schema.mjs",
+      "resolved": "scripts/assistant/generation/response-schema.mjs",
+      "owningSlice": "generation-services",
+      "kind": "shared-implementation"
+    },
+    {
+      "consumer": "lib/assistant/db/ingest-sync.ts",
+      "specifier": "@/scripts/assistant/embeddings/embedding-config.mjs",
+      "resolved": "scripts/assistant/embeddings/embedding-config.mjs",
+      "owningSlice": "evaluation-and-supporting",
+      "kind": "shared-implementation"
+    },
+    {
+      "consumer": "lib/assistant/db/ingest-sync.ts",
+      "specifier": "@/scripts/assistant/embeddings/index-config.mjs",
+      "resolved": "scripts/assistant/embeddings/index-config.mjs",
+      "owningSlice": "evaluation-and-supporting",
+      "kind": "shared-implementation"
+    },
+    {
+      "consumer": "lib/assistant/db/ingest-sync.ts",
+      "specifier": "@/scripts/assistant/ingest/vector-format.mjs",
+      "resolved": "scripts/assistant/ingest/vector-format.mjs",
+      "owningSlice": "evaluation-and-supporting",
+      "kind": "shared-implementation"
+    },
+    {
+      "consumer": "lib/assistant/db/ingest-sync.ts",
+      "specifier": "@/scripts/assistant/retrieval/unit-schema.mjs",
+      "resolved": "scripts/assistant/retrieval/unit-schema.mjs",
+      "owningSlice": "evaluation-and-supporting",
+      "kind": "shared-implementation"
+    },
+    {
+      "consumer": "lib/assistant/db/search.ts",
+      "specifier": "@/scripts/assistant/embeddings/index-config.mjs",
+      "resolved": "scripts/assistant/embeddings/index-config.mjs",
+      "owningSlice": "evaluation-and-supporting",
+      "kind": "shared-implementation"
+    },
+    {
+      "consumer": "lib/assistant/db/search.ts",
+      "specifier": "@/scripts/assistant/ingest/vector-format.mjs",
+      "resolved": "scripts/assistant/ingest/vector-format.mjs",
+      "owningSlice": "evaluation-and-supporting",
+      "kind": "shared-implementation"
+    },
+    {
+      "consumer": "lib/assistant/evaluation/build-record.ts",
+      "specifier": "@/scripts/assistant/generation/classify-generation-failure.mjs",
+      "resolved": "scripts/assistant/generation/classify-generation-failure.mjs",
+      "owningSlice": "generation-services",
+      "kind": "shared-implementation"
+    },
+    {
+      "consumer": "lib/assistant/evaluation/build-record.ts",
+      "specifier": "@/scripts/assistant/generation/response-schema.mjs",
+      "resolved": "scripts/assistant/generation/response-schema.mjs",
+      "owningSlice": "generation-services",
+      "kind": "shared-implementation"
+    }
+  ]
+}

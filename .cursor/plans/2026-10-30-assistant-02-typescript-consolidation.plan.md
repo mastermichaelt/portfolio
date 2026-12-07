@@ -4,10 +4,10 @@ overview: TypeScript-first RAG under lib/assistant with thin HTTP/CLI adapters, 
 todos:
   - id: module-boundaries
     content: "PR: tier-1/tier-2 verifiers, shrinking baseline, negative guard tests, AGENTS + doc reconciliation, generation-tree freeze"
-    status: pending
+    status: completed
   - id: layering-alignment
     content: "Same PR as module-boundaries — mark completed with module-boundaries (AGENTS.md + docs per Drift prevention)"
-    status: pending
+    status: completed
   - id: generation-services
     content: "PR: migrate generation orchestration to lib/assistant/generation; API imports services only"
     status: pending
