@@ -17,7 +17,7 @@ isProject: false
 
 **Created:** 2026-10-30 (filename date = plan authorship, not last edit).
 
-**Current phase:** **Phase 1 — Reliability & Observability** (**complete**, 2026-10-30 — [PR #107](https://github.com/mastermichaelt/portfolio/pull/107) + [archive/01-quality-observability](./archive/2026-10-29-assistant-01-quality-observability.plan.md)); **Phase 2 — TypeScript consolidation** (**queued** — next implementation phase).
+**Current phase:** **Phase 2 — TypeScript consolidation & layering enforcement** (**active next** — plan-review governance in [PR #158](https://github.com/mastermichaelt/portfolio/pull/158); **next implementation** `module-boundaries` + `layering-alignment`). Phases **0–1 complete** (2026-10-30). Off-roadmap **[Terra migration](./archive/2026-11-26-assistant-gpt-5-6-terra-migration.plan.md)** shipped on `main` ([PR #145](https://github.com/mastermichaelt/portfolio/pull/145)); port during Phase 2, not a new phase.
 **Public generation:** Maintenance gate **shipped** on `main` (`ASSISTANT_PUBLIC_ENABLED`; default enabled until operator sets `false`). Operator policy while Phases 1–4 run: keep public generation off via env — [maintenance-mode.md](../../docs/assistant/maintenance-mode.md).
 
 ## Child implementation plans
@@ -31,6 +31,8 @@ isProject: false
 | 4     | [2026-10-30-assistant-04-production-reopening.plan.md](./2026-10-30-assistant-04-production-reopening.plan.md)                   | —                                                                                                                            |
 | 5     | —                                                                                                                                | Ongoing iteration (see Phase 5); ops runbook [evaluation-observability.md](../../docs/assistant/evaluation-observability.md) |
 
+**Shipped off-roadmap (does not advance phase number):** [archive/2026-11-26-assistant-gpt-5-6-terra-migration.plan.md](./archive/2026-11-26-assistant-gpt-5-6-terra-migration.plan.md) — generation default `gpt-5.6-terra` on `main`; consolidation target Phase 2.
+
 ```text
 Assistant Roadmap
 │
@@ -41,7 +43,7 @@ Assistant Roadmap
 │   └── archive/2026-10-29-assistant-01-quality-observability.plan.md
 │       └── PR #107 — Generation Recovery (merged)
 │
-├── Phase 2 — TypeScript Consolidation
+├── Phase 2 — TypeScript consolidation & layering enforcement
 │   └── 2026-10-30-assistant-02-typescript-consolidation.plan.md
 │
 ├── Phase 3 — Conversational UI
@@ -96,10 +98,11 @@ Detail and acceptance criteria: [04-production-reopening — Transferred obligat
 | Drizzle / pgvector       | `db/schema.ts`, `drizzle/`, `lib/assistant/db/*`, operator `assistant:db:*`                                                                                          |
 | Ingest / retrieve ops    | `assistant:ingest`, `assistant:retrieve`, `okf:build`, `assistant:derive`                                                                                            |
 | Evaluation observability | `assistant_generation_evaluations`, `lib/assistant/evaluation/*`, review/cleanup CLIs                                                                                |
-| Tests                    | 27+ `tests/assistant-*.test.ts`, Vitest imports `.mjs` modules heavily                                                                                               |
-| Open reliability work    | Generation validation recovery merged [PR #107](https://github.com/mastermichaelt/portfolio/pull/107) (2026-10-30)                                                   |
+| Tests                    | ~29 `tests/assistant-*.test.ts`; Vitest imports `.mjs` heavily until Phase 2 migration                                                                               |
+| Generation model         | `gpt-5.6-terra` default on `main` (Terra migration [PR #145](https://github.com/mastermichaelt/portfolio/pull/145))                                                  |
+| Layering enforcement     | [application-layering.md](../standards/application-layering.md) — **implementation** in Phase 2 `module-boundaries` (tier 1 + tier 2 + negative guard tests)         |
 
-**Architecture docs:** [architecture-direction.md](../../docs/assistant/architecture-direction.md) and [rag-generation-direction.md](../../docs/assistant/rag-generation-direction.md) were reconciled with shipped RAG in this PR (2026-10-30). No further alignment work is tracked here unless a later phase exposes a concrete gap.
+**Architecture docs:** Accurate assistant phase status and entrypoint docs reconciled in Phase 2 `module-boundaries` / `layering-alignment` ([02-typescript-consolidation](./2026-10-30-assistant-02-typescript-consolidation.plan.md) §8). Phase 4 `plan-closure` retains broader doc reconciliation for reopening.
 
 ---
 
@@ -109,14 +112,14 @@ Detail and acceptance criteria: [04-production-reopening — Transferred obligat
 Phase 0 → Phase 1 (01-quality-observability + #107) → Phase 2 (TS/Zod) → Phase 3 (UI verify) → Phase 4 (reopen) → Phase 5 (iterate)
 ```
 
-| Phase | Name                           | Status                    | Implementation                                                                                                                                                        |
-| ----- | ------------------------------ | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **0** | Maintenance mode               | **Complete** (2026-10-30) | [archive/00-maintenance-mode](./archive/2026-10-30-assistant-00-maintenance-mode.plan.md) — [PR #109](https://github.com/mastermichaelt/portfolio/pull/109)           |
-| **1** | Reliability & Observability    | **Complete** (2026-10-30) | [archive/01-quality-observability](./archive/2026-10-29-assistant-01-quality-observability.plan.md) — [PR #107](https://github.com/mastermichaelt/portfolio/pull/107) |
-| **2** | TypeScript consolidation       | Queued                    | [02-typescript-consolidation](./2026-10-30-assistant-02-typescript-consolidation.plan.md)                                                                             |
-| **3** | Conversational UI verification | **Largely shipped**       | [03-conversational-ui](./2026-10-29-assistant-03-conversational-ui.plan.md)                                                                                           |
-| **4** | Production reopening           | Queued                    | [04-production-reopening](./2026-10-30-assistant-04-production-reopening.plan.md)                                                                                     |
-| **5** | Quality iteration              | Ongoing after reopen      | Evidence-driven; no numbered child plan until scoped                                                                                                                  |
+| Phase | Name                                            | Status                                                            | Implementation                                                                                                                                                        |
+| ----- | ----------------------------------------------- | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **0** | Maintenance mode                                | **Complete** (2026-10-30)                                         | [archive/00-maintenance-mode](./archive/2026-10-30-assistant-00-maintenance-mode.plan.md) — [PR #109](https://github.com/mastermichaelt/portfolio/pull/109)           |
+| **1** | Reliability & Observability                     | **Complete** (2026-10-30)                                         | [archive/01-quality-observability](./archive/2026-10-29-assistant-01-quality-observability.plan.md) — [PR #107](https://github.com/mastermichaelt/portfolio/pull/107) |
+| **2** | TypeScript consolidation & layering enforcement | **Active next** — `module-boundaries` first (plan review PR #158) | [02-typescript-consolidation](./2026-10-30-assistant-02-typescript-consolidation.plan.md)                                                                             |
+| **3** | Conversational UI verification                  | **Largely shipped**                                               | [03-conversational-ui](./2026-10-29-assistant-03-conversational-ui.plan.md)                                                                                           |
+| **4** | Production reopening                            | Queued                                                            | [04-production-reopening](./2026-10-30-assistant-04-production-reopening.plan.md)                                                                                     |
+| **5** | Quality iteration                               | Ongoing after reopen                                              | Evidence-driven; no numbered child plan until scoped                                                                                                                  |
 
 ---
 
@@ -150,14 +153,14 @@ Detail: [archive/01-quality-observability — generation-recovery-pr107](./archi
 
 ## Phase 2 — TypeScript consolidation
 
-|                    |                                                                                                                                                                                                                                                                                                                                          |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Objective**      | TS-first reusable logic; Zod structural validation; retire obsolete test-only CLIs; keep operational ingest/DB tooling.                                                                                                                                                                                                                  |
-| **Status**         | Queued (**next** implementation phase; Phase 0 + Phase 1 complete on `main`)                                                                                                                                                                                                                                                             |
-| **Implementation** | [2026-10-30-assistant-02-typescript-consolidation.plan.md](./2026-10-30-assistant-02-typescript-consolidation.plan.md)                                                                                                                                                                                                                   |
-| **Entry criteria** | **Phase 0 complete** (maintenance shipped); **Phase 1 complete** on `main` ([exit criteria](./archive/2026-10-29-assistant-01-quality-observability.plan.md#phase-1-exit-criteria), including **#107 merged**) — **satisfied 2026-10-30**.                                                                                               |
-| **Dependencies**   | Phase 0 before **any Phase 2 implementation** PRs; **merged #107 recovery baseline on `main`** before `generation-services` / `zod-structural` (port, do not reimplement).                                                                                                                                                               |
-| **Exit criteria**  | Child plan [exit criteria](./2026-10-30-assistant-02-typescript-consolidation.plan.md#phase-2-exit-criteria): TS generation under `lib/assistant/`; HTTP→lib only; Zod structural + separate evidence integrity; Phase 1 recovery preserved; `assistant:answer` retired; operational CLIs work; lint/typecheck/test/build; docs updated. |
+|                    |                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Objective**      | TS-first reusable logic; Zod structural validation; **proactive layering enforcement** ([application-layering.md](../standards/application-layering.md)); retire obsolete test-only CLIs; keep operational ingest/DB tooling.                                                                                                                                                                                                                                           |
+| **Status**         | **Active next** — implementation resumes at `module-boundaries` (Phase 0 + Phase 1 complete on `main`; Terra on `main` ports in `generation-services`)                                                                                                                                                                                                                                                                                                                  |
+| **Implementation** | [2026-10-30-assistant-02-typescript-consolidation.plan.md](./2026-10-30-assistant-02-typescript-consolidation.plan.md)                                                                                                                                                                                                                                                                                                                                                  |
+| **Entry criteria** | **Phase 0 complete** (maintenance shipped); **Phase 1 complete** on `main` ([exit criteria](./archive/2026-10-29-assistant-01-quality-observability.plan.md#phase-1-exit-criteria), including **#107 merged**) — **satisfied 2026-10-30**.                                                                                                                                                                                                                              |
+| **Dependencies**   | Phase 0 before **any Phase 2 implementation** PRs; **merged #107 recovery baseline on `main`** before `generation-services` / `zod-structural` (port, do not reimplement).                                                                                                                                                                                                                                                                                              |
+| **Exit criteria**  | Child plan [exit criteria](./2026-10-30-assistant-02-typescript-consolidation.plan.md#phase-2-exit-criteria): TS generation under `lib/assistant/`; permanent tier-1 deny (`app/` + `lib/` → `scripts/**`, syntax-independent); §1 production edge inventory empty; tier-2 generation-tree policy; negative guard suite; HTTP→lib only; Zod + evidence integrity; recovery + Terra preserved; `assistant:answer` retired; operational CLIs work; docs + AGENTS aligned. |
 
 ---
 
@@ -183,7 +186,7 @@ Detail: [archive/01-quality-observability — generation-recovery-pr107](./archi
 | **Implementation** | [2026-10-30-assistant-04-production-reopening.plan.md](./2026-10-30-assistant-04-production-reopening.plan.md)                                                                                         |
 | **Entry criteria** | Phases 0–2 complete; Phase 3 verification pass.                                                                                                                                                        |
 | **Dependencies**   | All prior phases; operator sign-off for re-enable.                                                                                                                                                     |
-| **Exit criteria**  | Reopening checklist complete; maintenance off; operational acceptance pass; production smoke passed.                                                                                                   |
+| **Exit criteria**  | Reopening checklist complete; public generation **re-enabled** via `ASSISTANT_PUBLIC_ENABLED` after operator approval; operational acceptance pass; production smoke passed.                           |
 
 **Owns transferred acceptance:** grounded `operational-acceptance`; grounded `plan-closure` doc updates; quality observability production verification.
 
@@ -208,7 +211,7 @@ Detail: [archive/01-quality-observability — generation-recovery-pr107](./archi
 
 ## Execution rules
 
-1. **Sequencing and parallel work** — **Phase 0 complete** on `main` ([archive/00-maintenance-mode](./archive/2026-10-30-assistant-00-maintenance-mode.plan.md)). **[PR #107](https://github.com/mastermichaelt/portfolio/pull/107)** merged 2026-10-30. **Phase 1 complete** on `main` ([Phase 1 exit criteria](./archive/2026-10-29-assistant-01-quality-observability.plan.md#phase-1-exit-criteria) satisfied 2026-10-30). **Phase 2 implementation** may begin now that **Phase 0** and **Phase 1** are complete on `main`; Phase 2 generation migration **must port the merged #107 recovery baseline** (no parallel reimplementation). At most one phase owns **new implementation PRs** to `main` at a time; later phases stay planned, not implemented early.
+1. **Sequencing and parallel work** — **Phase 0** and **Phase 1 complete** on `main` ([#109](https://github.com/mastermichaelt/portfolio/pull/109), [#107](https://github.com/mastermichaelt/portfolio/pull/107)). **Phase 2** resumes with **`module-boundaries`** (tier 1 + tier 2 + negative guards) **before** further generation feature work or `generation-services` migration. Port **#107 recovery** and **Terra** defaults from merged `main` (no reimplementation). At most one phase owns **new implementation PRs** at a time.
 2. **Small PRs** — clear objective, verification, rollback per slice.
 3. **Explicit dependencies** — prerequisites in child plans and above.
 4. **No automatic merging** — default **Open PR only**.
@@ -220,16 +223,16 @@ Detail: [archive/01-quality-observability — generation-recovery-pr107](./archi
 
 ## What we're working on now
 
-|                                |                                                                                                                                                                                                                                                                                                                                                        |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Now**                        | Phase 2 — [02-typescript-consolidation](./2026-10-30-assistant-02-typescript-consolidation.plan.md) (entry criteria met)                                                                                                                                                                                                                               |
-| **Completed (recent)**         | Phase 1 — [archive/01-quality-observability](./archive/2026-10-29-assistant-01-quality-observability.plan.md) ([PR #107](https://github.com/mastermichaelt/portfolio/pull/107)); Phase 0 — [archive/00-maintenance-mode](./archive/2026-10-30-assistant-00-maintenance-mode.plan.md) ([PR #109](https://github.com/mastermichaelt/portfolio/pull/109)) |
-| **Next after Phase 1**         | Phase 2 — TypeScript consolidation + Zod (active when scoped)                                                                                                                                                                                                                                                                                          |
-| **Parallel (allowed)**         | Operator maintains public-off env from Phase 0 gate while Phases 2–4 run (merge/deploy policy separate from phase sequencing)                                                                                                                                                                                                                          |
-| **Blocked**                    | Phase 4 public reopen until Phases 0–2 complete and Phase 3 verification pass                                                                                                                                                                                                                                                                          |
-| **Active execution authority** | This roadmap + **one** child plan **implementation** slice at a time on `main` (default **Open PR only**)                                                                                                                                                                                                                                              |
+|                                |                                                                                                                                                                                                                                                                                                                         |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Now**                        | Close plan-review [PR #158](https://github.com/mastermichaelt/portfolio/pull/158) (drift prevention + [application-layering.md](../standards/application-layering.md)); **then** `module-boundaries` + `layering-alignment` ([02-typescript-consolidation](./2026-10-30-assistant-02-typescript-consolidation.plan.md)) |
+| **Completed (recent)**         | Phase 1 + Phase 0 (archive plans, #107, #109); Terra migration [archive](./archive/2026-11-26-assistant-gpt-5-6-terra-migration.plan.md) (#145) on `main`                                                                                                                                                               |
+| **Next implementation slice**  | `module-boundaries` + `layering-alignment` (same PR) — enforcement before migration bodies                                                                                                                                                                                                                              |
+| **Parallel (allowed)**         | Operator maintains public-off env from Phase 0 gate while Phases 2–4 run (merge/deploy policy separate from phase sequencing)                                                                                                                                                                                           |
+| **Blocked**                    | Phase 4 public reopen until Phases 0–2 complete and Phase 3 verification pass                                                                                                                                                                                                                                           |
+| **Active execution authority** | This roadmap + **one** child plan **implementation** slice at a time on `main` (default **Open PR only**)                                                                                                                                                                                                               |
 
-**Active implementation focus:** Phase 2 [02-typescript-consolidation](./2026-10-30-assistant-02-typescript-consolidation.plan.md) when the next slice is scoped — no duplicate recovery work (#107 baseline on `main`).
+**Active implementation focus:** Phase 2 `module-boundaries` first — [application-layering.md](../standards/application-layering.md); then `generation-services` with #107 + Terra from `main`.
 
 ---
 

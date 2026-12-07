@@ -2,9 +2,10 @@
 
 Standards for multi-slice plan execution in this portfolio repository.
 
-| Standard                                       | Scope                                                                               |
-| ---------------------------------------------- | ----------------------------------------------------------------------------------- |
-| [planning-standards.md](planning-standards.md) | Merge-safe PRs, execution authority, lightweight vs staged planning, plan authoring |
+| Standard                                           | Scope                                                                                             |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| [planning-standards.md](planning-standards.md)     | Merge-safe PRs, execution authority, lightweight vs staged planning, plan authoring               |
+| [application-layering.md](application-layering.md) | Product logic vs `scripts/` entry points; proactive import boundaries (tier 1 + assistant tier 2) |
 
 ## Related indexes
 
