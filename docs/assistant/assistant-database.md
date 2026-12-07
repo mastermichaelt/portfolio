@@ -330,7 +330,7 @@ Verify in PostHog: filter `analytics_environment = assistant_generation_tooling`
 | `ASSISTANT_GENERATION_MAX_QUESTION_LENGTH`     | `4000`          | Question validation                                                                 |
 | `ASSISTANT_GENERATION_MAX_RESPONSE_JSON_CHARS` | `24000`         | Reject overlong model JSON                                                          |
 
-Implementation entrypoint today: `scripts/assistant/generation/run-generation.mjs` via `lib/assistant/api/handle-generate-post.ts` (HTTP adapter). Phase 2 `generation-services` moves orchestration to `lib/assistant/generation/**`; operational `assistant:answer` retires in `cli-retirement`.
+Canonical generation implementation: `lib/assistant/generation/**` (orchestration, validation, telemetry). `lib/assistant/api/handle-generate-post.ts` is the HTTP adapter; it calls `runRagGeneration` from `lib/` (no shell-out). `scripts/assistant/generation/*.mjs` are thin re-exports for plain-Node operator tooling (`assistant:answer` until `cli-retirement`).
 
 ### 10. Generation API (`POST /api/assistant/generate`)
 

@@ -73,15 +73,15 @@ export type AssemblyModePacketComparison = {
 /**
  * @typedef {object} AttributionClaimExpectation
  * @property {number} claim_index
- * @property {import("./response-schema.mjs").ClaimAttribution} [expected_attribution]
- * @property {import("./response-schema.mjs").ClaimAttribution[]} [forbidden_attributions]
+ * @property {import("./response-schema").ClaimAttribution} [expected_attribution]
+ * @property {import("./response-schema").ClaimAttribution[]} [forbidden_attributions]
  * @property {string[]} [personal_markers]
  */
 
 /**
  * @typedef {object} AbstentionExpectation
  * @property {boolean} abstained
- * @property {import("./response-schema.mjs").AbstentionReason} [abstention_reason]
+ * @property {import("./response-schema").AbstentionReason} [abstention_reason]
  */
 
 /**

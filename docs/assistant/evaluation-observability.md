@@ -145,4 +145,4 @@ Until that slice ships, operator review uses CLI/SQL only; visitors see the comp
 ## Related docs
 
 - [assistant-database.md](./assistant-database.md) — migration authority and topology
-- Generation telemetry — `scripts/assistant/generation/generation-telemetry.mjs`
+- Generation telemetry — `lib/assistant/generation/generation-telemetry.ts`

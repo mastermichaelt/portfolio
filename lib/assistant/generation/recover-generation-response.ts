@@ -14,7 +14,7 @@ import {
   summarizeValidationIssues,
 } from "./validation-issues";
 
-/** @typedef {import("./evidence-packet.mjs").EvidencePacket} EvidencePacket */
+/** @typedef {import("./evidence-packet").EvidencePacket} EvidencePacket */
 /** @typedef {import("./response-schema").AssistantCitation} AssistantCitation */
 /** @typedef {import("./response-schema").AssistantClaim} AssistantClaim */
 /** @typedef {import("./response-schema").AssistantModelGenerationResponse} AssistantModelGenerationResponse */
