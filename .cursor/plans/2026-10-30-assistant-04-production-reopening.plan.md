@@ -29,19 +29,18 @@ isProject: false
 
 **Prerequisites:**
 
-- **Today (pre–Phase 0):** Public assistant generation remains **enabled** on `/assistant` and `POST /api/assistant/generate` (see [roadmap](./2026-10-30-assistant-roadmap.plan.md)).
-- **Phase 4 entry (after Phases 0–3):** Phase 0 maintenance mode **shipped** — public generation **disabled** until this phase re-enables it.
-- Phase 1 PR #107 merged.
-- Phase 2 TypeScript consolidation complete (including Zod structural validation).
+- **Phase 0 maintenance mode shipped** ([PR #109](https://github.com/mastermichaelt/portfolio/pull/109)) — reversible `ASSISTANT_PUBLIC_ENABLED` gate on `main`.
+- Phase 1 PR #107 merged on `main`.
+- Phase 2 TypeScript consolidation **and layering enforcement** complete (Zod, permanent tier-1 import deny, negative guard suite).
 - Phase 3 conversational UI verified against API (UI already on `main`; regression pass only unless API changed).
 
 **Maintenance and public-access timeline**
 
-| Window                                          | Public generation                                                                            |
-| ----------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| **Now (before Phase 0 ships)**                  | **On** — visitors can use `/assistant` and the generate API.                                 |
-| **After Phase 0 ships → through Phase 4 entry** | **Off** — maintenance mode; API returns unavailable response per Phase 0.                    |
-| **After Phase 4 exit**                          | **On again** — operator re-enable after `operational-acceptance` pass and explicit approval. |
+| Window                               | Public generation                                                                                                                                                         |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Default on `main` when env unset** | Gate allows generation; **operator policy** while Phases 2–4 run: set `ASSISTANT_PUBLIC_ENABLED=false` ([maintenance-mode.md](../../docs/assistant/maintenance-mode.md)). |
+| **Through Phase 4 entry**            | Public-off via env while consolidation / verification / acceptance run — not a missing gate.                                                                              |
+| **After Phase 4 exit**               | **On again** — operator re-enable after `operational-acceptance` pass and explicit approval.                                                                              |
 
 **Relationship:** Grounded RAG **`operational-acceptance`** and milestone **`plan-closure`** obligations were **transferred** to this plan on 2026-10-30 (see [Transferred obligations](#transferred-obligations-historical-plans)). The historical plan is archived at [archive/2026-10-08-assistant-grounded-rag-generation.plan.md](./archive/2026-10-08-assistant-grounded-rag-generation.plan.md) — **not** an active execution authority.
 
@@ -74,6 +73,7 @@ Use for operator sign-off; expand in PR / gitignored notes as needed.
 ### TypeScript and validation
 
 - [ ] Generation hot path imports `lib/assistant/generation/*` (TS)
+- [ ] Permanent tier-1 layering verifier passes (zero `app/` + `lib/` → `@/scripts/**` imports); negative guard suite green
 - [ ] Zod structural validation active; recovery path from #107 still exercised in tests
 - [ ] Evidence-integrity tests green (`assistant-generation-contract`, recovery, eval fixtures)
 

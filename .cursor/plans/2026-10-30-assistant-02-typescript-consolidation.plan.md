@@ -1,9 +1,12 @@
 ---
 name: Assistant TypeScript consolidation
-overview: TypeScript-first RAG application services under lib/assistant with thin HTTP/CLI adapters, Zod structural validation, preserved evidence integrity and Phase 1 recovery behavior, and retired superseded interactive CLIs.
+overview: TypeScript-first RAG under lib/assistant with thin HTTP/CLI adapters, Zod structural validation, and proactive layering enforcement (tier-1 repo-wide import rule, assistant tier-2 checks, negative guard verification) alongside debt migration; preserve Phase 1 recovery and shipped Terra generation defaults.
 todos:
   - id: module-boundaries
-    content: "PR: dependency map, baseline inventory, guard blocking new app/lib→scripts imports"
+    content: "PR: tier-1/tier-2 verifiers, shrinking baseline, negative guard tests, AGENTS + doc reconciliation, generation-tree freeze"
+    status: pending
+  - id: layering-alignment
+    content: "Same PR as module-boundaries — mark completed with module-boundaries (AGENTS.md + docs per Drift prevention)"
     status: pending
   - id: generation-services
     content: "PR: migrate generation orchestration to lib/assistant/generation; API imports services only"
@@ -30,14 +33,14 @@ isProject: false
 
 ## Parent plan
 
-|                         |                                                                                                                                                                                                                                                           |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Parent roadmap**      | [2026-10-30-assistant-roadmap.plan.md](./2026-10-30-assistant-roadmap.plan.md)                                                                                                                                                                            |
-| **Phase**               | **2** — TypeScript consolidation                                                                                                                                                                                                                          |
-| **Phase objective**     | Shared TypeScript application services; correct dependency direction; Zod structural validation; preserve behavior (including Phase 1 recovery).                                                                                                          |
-| **Entry criteria**      | **Phase 0 complete** (maintenance shipped); **Phase 1 complete** on `main` ([archive/01-quality-observability](./archive/2026-10-29-assistant-01-quality-observability.plan.md#phase-1-exit-criteria), including **#107 merged** — satisfied 2026-10-30). |
-| **Dependencies**        | **Merged #107 recovery baseline on `main`** before `generation-services` / `zod-structural`. Phase 0 before **any Phase 2 implementation** PRs. Phase 0 policy recommended before **production deploy** of migration PRs (deploy ≠ merge).                |
-| **Completion criteria** | [Phase 2 exit criteria](#phase-2-exit-criteria) and all slices through `architecture-verification`.                                                                                                                                                       |
+|                         |                                                                                                                                                                                                                                                             |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Parent roadmap**      | [2026-10-30-assistant-roadmap.plan.md](./2026-10-30-assistant-roadmap.plan.md)                                                                                                                                                                              |
+| **Phase**               | **2** — TypeScript consolidation & layering enforcement                                                                                                                                                                                                     |
+| **Phase objective**     | Shared TypeScript application services; **proactive** dependency enforcement ([application-layering.md](../standards/application-layering.md)); Zod structural validation; preserve behavior (including Phase 1 recovery and **Terra** defaults on `main`). |
+| **Entry criteria**      | **Phase 0 complete** (maintenance shipped); **Phase 1 complete** on `main` ([archive/01-quality-observability](./archive/2026-10-29-assistant-01-quality-observability.plan.md#phase-1-exit-criteria), including **#107 merged** — satisfied 2026-10-30).   |
+| **Dependencies**        | **Merged #107 recovery baseline on `main`** before `generation-services` / `zod-structural`. Phase 0 before **any Phase 2 implementation** PRs. Phase 0 policy recommended before **production deploy** of migration PRs (deploy ≠ merge).                  |
+| **Completion criteria** | [Phase 2 exit criteria](#phase-2-exit-criteria) and all slices through `architecture-verification`.                                                                                                                                                         |
 
 **Non-goals:** Prompt-quality experiments; retrieval tuning; OKF producer rewrites in one PR; replacing plain-Node `assistant:db:migrate` / `verify` / `baseline`; DI frameworks; separate backend `tsc` emit pipeline.
 
@@ -45,9 +48,11 @@ isProject: false
 
 ## 1. Current architecture (repository evidence)
 
-**As of `origin/main` (Oct 2026):** Production generation is implemented in `scripts/assistant/generation/*.mjs`. The Next.js API **imports those modules directly** — inverted dependency direction.
+**As of `origin/main`:** Production generation is implemented in `scripts/assistant/generation/*.mjs`. The Next.js API **imports those modules directly** — inverted dependency direction.
 
-**PR #107** ([open](https://github.com/mastermichaelt/portfolio/pull/107), not merged): adds `recover-generation-response.mjs`, bounded model retry, graceful degradation, recovery diagnostics, and extended tests on the **same branch**. Phase 2 **must not reimplement** recovery; **port the merged Phase 1 baseline** during `generation-services` / `zod-structural`.
+**PR #107** ([merged 2026-10-30](https://github.com/mastermichaelt/portfolio/pull/107)): `recover-generation-response.mjs`, bounded model retry, graceful degradation, recovery diagnostics, and extended tests are on **`main`**. Phase 2 **must not reimplement** recovery; **port the merged baseline** during `generation-services` / `zod-structural`.
+
+**Terra migration (shipped 2026-11-26):** [archive/2026-11-26-assistant-gpt-5-6-terra-migration.plan.md](./archive/2026-11-26-assistant-gpt-5-6-terra-migration.plan.md) — `gpt-5.6-terra`, `reasoning_effort: "none"`, `max_completion_tokens` on `main` ([PR #145](https://github.com/mastermichaelt/portfolio/pull/145)). **`generation-services` ports current `main`** (including Terra request shape); public re-enable remains Phase 4.
 
 ### Entry points
 
@@ -128,7 +133,7 @@ OKF corpus pipeline (`scripts/assistant/okf/**`) remains CLI-oriented; not in Ne
 - **`scripts/assistant/**`** holds **operational entry points** (and OKF tooling), each a thin wrapper calling `lib/`.
 - **Tests** should import **services** from `lib/assistant/**`, not from CLI files.
 
-No DI container — enforce via module boundaries, baseline import guard (slice A), and review.
+No DI container — enforce via [application-layering.md](../standards/application-layering.md) (tier 1 + assistant tier 2), shrinking baseline import guard (slice A), negative verification suite, and review.
 
 ### Service boundaries (preserve during migration)
 
@@ -250,15 +255,51 @@ Ingestion **sync** stays `lib/assistant/db/ingest-sync.ts`; chunking/derive rema
 
 ## 7. Phase 1 / PR #107 dependency
 
-| State                                                               | Implication for Phase 2                                                                                                        |
-| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| **#107 open** on `assistant-generation-validation-recovery`         | `generation-services` starts from **`main` + merge #107`**; do not port recovery from unmerged branch assumptions in isolation |
-| **`recover-generation-response.mjs` absent on `origin/main` today** | Slice B blocked until recovery lands on integration branch                                                                     |
-| **Evaluation fail-open**                                            | Already TS; must remain compatible with recovery diagnostics and PostHog fields                                                |
+| State                                           | Implication for Phase 2                                                              |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------ |
+| **#107 merged on `main`** (2026-10-30)          | `generation-services` ports recovery from **`main`**; do not reimplement             |
+| **`recover-generation-response.mjs` on `main`** | Slice B unblocked; behavior covered by `tests/assistant-generation-recovery.test.ts` |
+| **Evaluation fail-open**                        | Already TS; must remain compatible with recovery diagnostics and PostHog fields      |
 
 ---
 
-## 8. Migration invariants (all slices)
+## 8. Drift prevention (first-class)
+
+Repo-wide rules: [application-layering.md](../standards/application-layering.md) (tier 1 + legitimate exceptions). Assistant-specific (tier 2):
+
+| Mechanism                       | Detail                                                                                                                                  |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| **Shrinking baseline (tier 1)** | Baseline of `app/` + `lib/` → `@/scripts/**` import edges; **shrink-only** during migration; unauthorized expansion fails CI            |
+| **Permanent verifier**          | Slice F → **zero-allowlist** tier 1; verifier **stays** in `npm test` / CI                                                              |
+| **Freeze legacy tree (tier 2)** | After `module-boundaries` merges: no **new** files under `scripts/assistant/generation/**` except deletes or time-boxed re-export shims |
+| **npm scripts**                 | No new `assistant:*` orchestration scripts; thin wrappers over `lib/assistant/**` (`assistant:answer` retired in `cli-retirement`)      |
+
+### Negative verification of guardrails (required)
+
+Guardrails must be **self-tested** in slice A (`tests/application-layering-guard.test.ts` or equivalent):
+
+| Case                                  | Expect                                                                                         |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| **Prohibited import (tier 1)**        | Synthetic import edge not on baseline → verifier **non-zero exit**                             |
+| **Unauthorized baseline expansion**   | Baseline manifest with extra edge → **rejects**                                                |
+| **New legacy orchestration (tier 2)** | New path under `scripts/assistant/generation/` not on generation-tree allowlist → **rejects**  |
+| **Legitimate ops (positive)**         | Plain-Node DB CLI smoke / `tests/assistant-db-cli.test.ts` still **pass**                      |
+| **Legitimate tests (positive)**       | OKF / CLI contract tests importing `scripts/**` still **pass** — tier 1 **ignores `tests/**`** |
+
+**`architecture-verification`:** Re-run negative suite after allowlist emptied; assert any `lib/assistant/**` → `@/scripts/assistant/**` import fails.
+
+**Same PR as slice A (one implementation PR):** `AGENTS.md` Application layering subsection (pointer to standard + assistant rule of thumb); doc reconciliation:
+
+- [architecture-direction.md](../../docs/assistant/architecture-direction.md) — phase table, Terra footnote; remove stale Phase 0 / #107 / public-on contradictions
+- [overview.md](../../docs/architecture/overview.md) — assistant generation + `/assistant` shipped
+- [assistant-database.md](../../docs/assistant/assistant-database.md) — `handle-generate-post` → service (today scripts; target `lib/assistant/generation`)
+- [generation-eval-findings.md](../../docs/assistant/generation-eval-findings.md) — sign-off → Phase 4 `operational-acceptance`
+
+Mark **`layering-alignment`** completed in frontmatter in the same PR as **`module-boundaries`**.
+
+---
+
+## 9. Migration invariants (all slices)
 
 - Public API JSON envelope unchanged unless a separate coordinated change is approved.
 - Retrieval ranking, filters, and pgvector queries unchanged.
@@ -273,7 +314,7 @@ Ingestion **sync** stays `lib/assistant/db/ingest-sync.ts`; chunking/derive rema
 
 ---
 
-## 9. Migration slices (PR sequence)
+## 10. Migration slices (PR sequence)
 
 Dependency order: **A → B → C → D → E → F → plan-closure**.
 
@@ -283,29 +324,48 @@ Dependency order: **A → B → C → D → E → F → plan-closure**.
 
 **Rationale:**
 
-- Establishes the migration map and **early architectural safeguard** before large moves.
+- Establishes **proactive** tier-1 repo-wide enforcement and tier-2 assistant checks **before** large migration moves.
 
 **Agent instruction:** Do not merge. Stop after opening the PR.
 
 **Goal:**
 
-1. Document dependency rules (this plan §2–3).
-2. **Inventory** every production import from `app/**` and `lib/**` into `scripts/assistant/**` (including re-exports where practical). Classify each as:
-   - **CLI entry** — importing a script meant as a command entry point; must disappear.
-   - **Shared implementation under scripts/** — primary migration target (generation, embeddings, validators, etc.).
-3. **Baseline guard:** commit a machine-readable baseline (e.g. JSON list of allowed import paths or a Vitest/Node script with frozen allowlist). CI fails when **new** violations appear; **existing** baseline entries remain allowed until removed in later slices.
+1. Document dependency rules (this plan §2–3; [application-layering.md](../standards/application-layering.md)).
+2. **Inventory** every production import from `app/**` and `lib/**` into `@/scripts/**` (today assistant-only). Classify each as CLI entry vs shared implementation under `scripts/`.
+3. **Tier 1:** baseline + verifier (`eslint-plugin-import` `no-restricted-paths` **or** `scripts/verify-application-layering.mjs`); wired through `npm test` / CI; **block new** edges; **shrink-only** baseline updates.
+4. **Tier 2:** generation-tree inventory / freeze under `scripts/assistant/generation/**`.
+5. **Negative verification suite** (§8); positive controls for DB CLI and `tests/**` imports.
+6. **`AGENTS.md`** + doc reconciliation (§8); mark **`layering-alignment`** completed in frontmatter.
 
-| Stage      | Enforcement                                                                          |
-| ---------- | ------------------------------------------------------------------------------------ |
-| Slice A    | Inventory + baseline; **block new** `app/` / `lib/` → `scripts/assistant/**` imports |
-| Slices B–E | Migrate modules; **shrink** baseline each PR                                         |
-| Slice F    | **Remove baseline**; enforce **zero** production imports from `scripts/assistant/**` |
+| Stage      | Enforcement                                                                                    |
+| ---------- | ---------------------------------------------------------------------------------------------- |
+| Slice A    | Tier 1 + tier 2 active; baseline inventory; negative suite green                               |
+| Slices B–E | Migrate modules; **shrink** tier-1 baseline each PR                                            |
+| Slice F    | **Zero-allowlist** tier 1; verifier **permanent**; no `app/` / `lib/` → `@/scripts/**` imports |
 
-**Implementation preference:** existing lint or a **lightweight static check** (grep + test, or `eslint-plugin-import` `no-restricted-paths` with generated allowlist) — **not** a dependency-analysis framework.
+**Implementation preference:** lightweight static check or ESLint — **not** a dependency-analysis framework.
 
-**Acceptance:** Baseline guard runs in CI (or pre-commit if repo convention fits); migration map verified; no new violations without baseline update.
+**Acceptance:** Guard runs in CI; unauthorized baseline expansion fails; generation-tree freeze enforced; docs + AGENTS updated; inventory counts in PR description.
 
-**Verification:** `npm test`; PR documents inventory counts (CLI entry vs shared impl).
+**Verification:** `npm test` (including negative guard cases); document baseline edge count and CLI entry vs shared impl counts.
+
+---
+
+## Slice — layering-alignment
+
+**Recommended authority:** Open PR only
+
+**Rationale:**
+
+- Doc and `AGENTS.md` accuracy prevent agent-driven drift during migration; **same PR** as `module-boundaries`.
+
+**Agent instruction:** Do not merge. Complete in the **same implementation PR** as `module-boundaries` — do not open a separate PR.
+
+**Goal:** `AGENTS.md` Application layering subsection; doc reconciliation per §8 Drift prevention.
+
+**Acceptance:** §8 doc list updated; mark **`layering-alignment`** and **`module-boundaries`** completed in frontmatter together.
+
+**Verification:** Same as `module-boundaries`.
 
 ---
 
@@ -321,7 +381,7 @@ Dependency order: **A → B → C → D → E → F → plan-closure**.
 
 **Prerequisites:** `module-boundaries` merged; **PR #107 merged to `main`**.
 
-**Goal:** Move `runRagGeneration` and **generation-scoped** dependencies to `lib/assistant/generation/**` (not embeddings — those belong in `providers/` per §2). Update `handle-generate-post.ts` and tests to import generation from `@/lib/assistant/generation/**` only (no `@/scripts/assistant/generation` from `lib/` or `app/`). **Shrink** import baseline.
+**Goal:** Move `runRagGeneration` and **generation-scoped** dependencies to `lib/assistant/generation/**` (not embeddings — those belong in `providers/` per §2). Port **Terra** request defaults from merged `main`. Update `handle-generate-post.ts` and tests to import generation from `@/lib/assistant/generation/**` only (no `@/scripts/assistant/generation` from `lib/` or `app/`). **Shrink** tier-1 baseline.
 
 **Acceptance:** `npm run build`; `assistant-generation-*` + API tests pass; behavior parity with pre-migration + #107 recovery.
 
@@ -403,11 +463,11 @@ Dependency order: **A → B → C → D → E → F → plan-closure**.
 
 **Prerequisites:** Prior slices merged.
 
-**Goal:** Final audit — **remove import baseline** and enforce **zero** `app/` / `lib/` → `scripts/assistant/**` production imports; update `docs/assistant/architecture-direction.md` (and related) with TS-first diagram and service boundaries; remove obsolete shims only when unused.
+**Goal:** Final audit — transition tier 1 to **permanent zero-allowlist** deny (`app/` + `lib/` → `@/scripts/**`); **keep** verifier in CI; re-run negative verification suite including post-migration deny case; update `docs/assistant/architecture-direction.md` **current implementation** table to TS-first `lib/assistant/generation`; remove obsolete shims when unused.
 
 **Acceptance:** [Phase 2 exit criteria](#phase-2-exit-criteria) met.
 
-**Verification:** `npm run lint`, `typecheck`, `test`, `build`; manual note on operational CLI smoke paths.
+**Verification:** `npm run lint`, `typecheck`, `test`, `build`; negative guard suite; manual note on operational CLI smoke paths.
 
 ---
 
@@ -444,34 +504,38 @@ Phase 2 is **complete** when:
 7. **Operational** commands (`ingest`, `retrieve`, `okf:build`, `derive`, DB ops, evaluation review/cleanup) remain functional.
 8. Retrieval, ranking, evaluation persist, and public API contracts preserved.
 9. `npm run lint`, `typecheck`, `test`, `build` pass.
-10. No obsolete **production** shims (`lib/` or `app/` importing `scripts/assistant/**`); **import guard** at zero violations (baseline removed).
-11. Architecture docs reflect the implementation.
+10. **Proactive tier 1:** zero `app/` + `lib/` → `@/scripts/**` imports; verifier **permanent** in CI (empty allowlist).
+11. **Tier 2:** no legacy orchestration under `scripts/assistant/generation/`; freeze policy satisfied.
+12. **Negative verification suite** in CI (prohibited import, baseline expansion, new generation path cases).
+13. `AGENTS.md` + assistant docs aligned; [application-layering.md](../standards/application-layering.md) cited in architecture docs.
 
 ---
 
 ## Risks and rollback
 
-| Risk                                  | Mitigation                                                                            |
-| ------------------------------------- | ------------------------------------------------------------------------------------- |
-| Large generation move breaks API      | Slice B only; exhaustive generation test suite; feature flag not required — revert PR |
-| #107 merge conflicts with migration   | Start slice B from latest `main` after #107; do not parallel reimplement recovery     |
-| Zod changes error messages / taxonomy | Golden tests; map Zod issues to existing codes for API/telemetry                      |
-| CLI strip-types regressions           | Keep plain-Node DB scripts untouched; test operational scripts in PR E                |
-| Accidental prompt/retrieval change    | Migration invariants; separate PRs for quality experiments                            |
+| Risk                                  | Mitigation                                                                                           |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Large generation move breaks API      | Slice B only; exhaustive generation test suite; feature flag not required — revert PR                |
+| #107 merge conflicts with migration   | Start slice B from latest `main` after #107; do not parallel reimplement recovery                    |
+| Zod changes error messages / taxonomy | Golden tests; map Zod issues to existing codes for API/telemetry                                     |
+| CLI strip-types regressions           | Keep plain-Node DB scripts untouched; test operational scripts in PR E                               |
+| Accidental prompt/retrieval change    | Migration invariants; separate PRs for quality experiments                                           |
+| Drift during migration pause          | Tier 1 + tier 2 land in slice A before generation-services; freeze `scripts/assistant/generation/**` |
 
 ---
 
 ## Recommended execution authority
 
-| Slice                     | Recommended authority | Agent instruction                        |
-| ------------------------- | --------------------- | ---------------------------------------- |
-| module-boundaries         | Open PR only          | Do not merge. Stop after opening the PR. |
-| generation-services       | Open PR only          | Do not merge. Stop after opening the PR. |
-| zod-structural            | Open PR only          | Do not merge. Stop after opening the PR. |
-| evaluation-and-supporting | Open PR only          | Do not merge. Stop after opening the PR. |
-| cli-retirement            | Open PR only          | Do not merge. Stop after opening the PR. |
-| architecture-verification | Open PR only          | Do not merge. Stop after opening the PR. |
-| plan-closure              | Open PR only          | Do not merge. Stop after opening the PR. |
+| Slice                     | Recommended authority | Agent instruction                                           |
+| ------------------------- | --------------------- | ----------------------------------------------------------- |
+| module-boundaries         | Open PR only          | Do not merge. Stop after opening the PR.                    |
+| layering-alignment        | Open PR only          | Do not merge. Complete in **same PR** as module-boundaries. |
+| generation-services       | Open PR only          | Do not merge. Stop after opening the PR.                    |
+| zod-structural            | Open PR only          | Do not merge. Stop after opening the PR.                    |
+| evaluation-and-supporting | Open PR only          | Do not merge. Stop after opening the PR.                    |
+| cli-retirement            | Open PR only          | Do not merge. Stop after opening the PR.                    |
+| architecture-verification | Open PR only          | Do not merge. Stop after opening the PR.                    |
+| plan-closure              | Open PR only          | Do not merge. Stop after opening the PR.                    |
 
 Repo default: **Open PR only** ([planning-standards.md](../standards/planning-standards.md#repo-default-when-no-plan-slice-applies)).
 
@@ -488,15 +552,31 @@ Each slice: fresh branch from `origin/main`; PR base **`main`**; diff only that 
 ```text
 @.cursor/plans/2026-10-30-assistant-02-typescript-consolidation.plan.md
 
-Implement slice module-boundaries only. Do not start generation-services.
+Implement slices module-boundaries and layering-alignment in one PR. Do not start generation-services.
 
 Authority: Open PR only — implement and open the PR; do not merge.
 
 Topology: start from latest origin/main; branch represents only this slice; PR base must be main.
 
-Deliverables: dependency audit, migration map alignment, **baseline import guard** (block new app/lib→scripts violations). Mark module-boundaries completed in plan frontmatter in this PR.
+Deliverables: tier-1 repo-wide rule + tier-2 assistant checks; shrinking baseline; negative verification suite (§8); AGENTS.md + doc reconciliation (§8); generation-tree freeze. Mark module-boundaries and layering-alignment completed in plan frontmatter in this PR.
 
-Verification: npm test; document inventory (CLI entry vs shared impl); guard fails on synthetic new violation.
+Verification: npm test (negative guard cases + positive controls); document baseline edge count and inventory (CLI entry vs shared impl).
+```
+
+### layering-alignment
+
+```text
+@.cursor/plans/2026-10-30-assistant-02-typescript-consolidation.plan.md
+
+Complete layering-alignment in the same PR as module-boundaries (do not open a separate PR). Do not start generation-services.
+
+Authority: Open PR only — implement and open the PR; do not merge.
+
+Topology: same branch as module-boundaries; PR base must be main.
+
+Deliverables: AGENTS.md subsection + doc reconciliation per §8. Mark layering-alignment and module-boundaries completed in plan frontmatter.
+
+Verification: same as module-boundaries.
 ```
 
 ### generation-services
@@ -510,7 +590,7 @@ Authority: Open PR only — implement and open the PR; do not merge.
 
 Topology: start from latest origin/main; branch represents only this slice; PR base must be main.
 
-Deliverables: lib/assistant/generation/* with runRagGeneration; handle-generate-post and tests import lib only; port Phase 1 recovery from merged main. Mark generation-services completed in plan frontmatter in this PR.
+Deliverables: lib/assistant/generation/* with runRagGeneration; handle-generate-post and tests import lib only; port Phase 1 recovery and Terra defaults from merged main. Shrink tier-1 baseline. Mark generation-services completed in plan frontmatter in this PR.
 
 Verification: npm test (assistant-generation-*); npm run build.
 ```
@@ -574,7 +654,7 @@ Authority: Open PR only — implement and open the PR; do not merge.
 
 Topology: start from latest origin/main; branch represents only this slice; PR base must be main.
 
-Deliverables: final dependency audit; remove import baseline; enforce zero violations; docs/assistant architecture updates; shim cleanup. Mark architecture-verification completed in plan frontmatter in this PR.
+Deliverables: permanent zero-allowlist tier 1 (verifier stays); re-run negative suite; docs/assistant architecture updates (TS-first generation); shim cleanup. Mark architecture-verification completed in plan frontmatter in this PR.
 
 Verification: npm run lint, typecheck, test, build.
 ```
