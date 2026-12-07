@@ -6,7 +6,10 @@ export function isPathUnderRoot(root: string, absolutePath: string): boolean {
   return target === rootResolved || target.startsWith(rootResolved + sep);
 }
 
-export function isPathUnderScripts(repoRoot: string, absolutePath: string): boolean {
+export function isPathUnderScripts(
+  repoRoot: string,
+  absolutePath: string,
+): boolean {
   const scriptsRoot = resolve(repoRoot, "scripts");
   const target = resolve(absolutePath);
   return target === scriptsRoot || target.startsWith(scriptsRoot + sep);

@@ -90,9 +90,7 @@ function writeMiniRepo(args: {
 }
 
 describe("application layering guard", () => {
-  it(
-    "matches production inventory (baseline ↔ computed; no Git-trusted guarantees)",
-    () => {
+  it("matches production inventory (baseline ↔ computed; no Git-trusted guarantees)", () => {
     const baselinePath = join(
       repoRoot,
       ".cursor/baselines/application-layering-tier1.json",
@@ -117,9 +115,7 @@ describe("application layering guard", () => {
       trustPolicy: "inventory",
     });
     expect(repo).toEqual({ ok: true });
-    },
-    30_000,
-  );
+  }, 30_000);
 
   it("flags @/ path traversal that targets scripts/", () => {
     const tempRoot = makeTempRoot("scripts-traversal-");

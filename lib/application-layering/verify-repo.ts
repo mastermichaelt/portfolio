@@ -127,7 +127,10 @@ export function verifyRepoApplicationLayering(
   const trustPolicy = args.trustPolicy ?? "git-trusted";
 
   if (trustPolicy === "inventory") {
-    return verifyApplicationLayeringInventory({ repoRoot: args.repoRoot, paths });
+    return verifyApplicationLayeringInventory({
+      repoRoot: args.repoRoot,
+      paths,
+    });
   }
 
   if (!testOverrides?.skipGit) {
