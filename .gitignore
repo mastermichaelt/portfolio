@@ -36,6 +36,7 @@
 # local agent run artifacts (screenshots, reports)
 .agent-runs/
 .tmp-hook-tests/
+/tests/.layering-fixture-workspace/
 
 # Ephemeral dev outputs (OKF bundles from npm run okf:build at generated/okf/, etc.).
 # Never a production asset location — committed assets live under public/.

@@ -87,14 +87,14 @@ Design background for the generation contract: [rag-generation-direction.md](./r
 
 **Planned work (roadmap — not implied shipped).** Orchestration: [2026-10-30-assistant-roadmap.plan.md](../../.cursor/plans/2026-10-30-assistant-roadmap.plan.md).
 
-| Phase | Intent                                                                                                                                 | Status on `main`                               |
-| ----- | -------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| **0** | Reversible **maintenance mode** (public generation off)                                                                                | **Not shipped** — next implementation priority |
-| **1** | Generation **validation recovery** ([PR #107](https://github.com/mastermichaelt/portfolio/pull/107)) + observability already on `main` | **#107 open**                                  |
-| **2** | TypeScript **service consolidation** + **Zod** structural validation                                                                   | Queued after Phase 1                           |
-| **4** | Production **operational acceptance** and public **reopen** after maintenance                                                          | Queued                                         |
+| Phase | Intent                                                                                                                                               | Status on `main`                                                                                        |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| **0** | Reversible **maintenance mode** (public generation off)                                                                                              | **Shipped** — `ASSISTANT_PUBLIC_ENABLED` ([maintenance-mode.md](./maintenance-mode.md))                 |
+| **1** | Generation **validation recovery** ([PR #107](https://github.com/mastermichaelt/portfolio/pull/107)) + observability                                 | **Shipped** (2026-10-30)                                                                                |
+| **2** | TypeScript **service consolidation**, **layering enforcement** ([application-layering.md](../../.cursor/standards/application-layering.md)), **Zod** | **Active** — `module-boundaries` enforcement landed; migration slices (`generation-services`, …) queued |
+| **4** | Production **operational acceptance** and public **reopen**                                                                                          | Queued after Phase 2                                                                                    |
 
-**Public access today:** Generation and `/assistant` remain **enabled** until Phase 0 ships (see roadmap).
+**Public access today:** Generation and `/assistant` are **enabled** on `main` unless operators set `ASSISTANT_PUBLIC_ENABLED=false`.
 
 **Current implementation (assistant dev tooling).** OKF normalization and the **retrieval index pipeline** are also shipped as CLIs outside the Next.js app bundle:
 
