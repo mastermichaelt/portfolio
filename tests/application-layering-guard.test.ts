@@ -90,7 +90,9 @@ function writeMiniRepo(args: {
 }
 
 describe("application layering guard", () => {
-  it("passes on the production repository (tier 1 + generation-tree freeze)", () => {
+  it(
+    "matches production inventory (baseline ↔ computed; no Git-trusted guarantees)",
+    () => {
     const baselinePath = join(
       repoRoot,
       ".cursor/baselines/application-layering-tier1.json",
@@ -110,7 +112,64 @@ describe("application layering guard", () => {
     const generationAllowlist = loadGenerationTreeAllowlist(generationPath);
     expect(generationAllowlist).toEqual(listGenerationTreeFiles(repoRoot));
 
-    const repo = verifyRepoApplicationLayering({ repoRoot });
+    const repo = verifyRepoApplicationLayering({
+      repoRoot,
+      trustPolicy: "inventory",
+    });
+    expect(repo).toEqual({ ok: true });
+    },
+    30_000,
+  );
+
+  it("flags @/ path traversal that targets scripts/", () => {
+    const tempRoot = makeTempRoot("scripts-traversal-");
+    writeMiniRepo({
+      root: tempRoot,
+      libSource: `import x from "@/scripts/assistant/generation/../../outside-evil.mjs";\nexport const probe = x;\n`,
+      tier1Baseline: [],
+    });
+
+    const computed = computeForbiddenTier1Edges(tempRoot);
+    expect(
+      computed.some(
+        (edge) =>
+          edge.consumer === "lib/probe.ts" &&
+          edge.specifier.includes("scripts/"),
+      ),
+    ).toBe(true);
+  });
+
+  it("detects import = require() specifiers under scripts/", () => {
+    const tempRoot = makeTempRoot("import-equals-");
+    writeMiniRepo({
+      root: tempRoot,
+      libSource: `import run = require("@/scripts/assistant/generation/run-generation.mjs");\nexport { run };\n`,
+      tier1Baseline: [],
+    });
+    writeFileSync(
+      join(tempRoot, "scripts/assistant/generation/run-generation.mjs"),
+      "export = {};\n",
+    );
+
+    const computed = computeForbiddenTier1Edges(tempRoot);
+    expect(computed.length).toBe(1);
+    expect(computed[0]?.specifier).toBe(
+      "@/scripts/assistant/generation/run-generation.mjs",
+    );
+  });
+
+  it("inventory verification skips merge-base expansion (local-safe)", () => {
+    const tempRoot = makeTempRoot("inventory-only-");
+    const paths = writeMiniRepo({
+      root: tempRoot,
+      libSource: `export const ok = 1;\n`,
+      tier1Baseline: [],
+    });
+    const repo = verifyRepoApplicationLayering({
+      repoRoot: tempRoot,
+      paths,
+      trustPolicy: "inventory",
+    });
     expect(repo).toEqual({ ok: true });
   });
 
@@ -211,6 +270,35 @@ describe("application layering guard", () => {
       return;
     }
     expect(result.code).toBe("computed_not_subset_of_merge_base");
+  });
+
+  it("detects reintroduced generation files against merge-base disk (not stale allowlist rows)", () => {
+    const tempRoot = makeTempRoot("generation-reintroduced-disk-");
+    mkdirSync(join(tempRoot, "scripts/assistant/generation"), {
+      recursive: true,
+    });
+    writeFileSync(
+      join(tempRoot, "scripts/assistant/generation/legacy.mjs"),
+      "export {};\n",
+    );
+
+    const result = verifyGenerationTreeBaseline({
+      repoRoot: tempRoot,
+      allowlist: ["scripts/assistant/generation/legacy.mjs"],
+      mergeBaseAllowlist: [
+        "scripts/assistant/generation/legacy.mjs",
+        "scripts/assistant/generation/removed-on-main.mjs",
+      ],
+      mergeBaseOnDisk: [],
+    });
+    expect(result.ok).toBe(false);
+    if (result.ok) {
+      return;
+    }
+    expect(result.code).toBe("reintroduced_generation_files");
+    expect(result.reintroducedFiles).toContain(
+      "scripts/assistant/generation/legacy.mjs",
+    );
   });
 
   it("rejects new files under scripts/assistant/generation not on the allowlist", () => {

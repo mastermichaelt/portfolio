@@ -13,7 +13,11 @@ import {
   toRelativeBaselinePath,
 } from "./trusted-baseline";
 import type { RepoLayeringFailureCode, Tier1ForbiddenEdge } from "./types";
-import { verifyGenerationTreeBaseline } from "./verify-generation-tree";
+import {
+  listGenerationTreeFiles,
+  listGenerationTreeFilesAtGitRef,
+  verifyGenerationTreeBaseline,
+} from "./verify-generation-tree";
 import { verifyTier1Baseline } from "./verify-tier1";
 
 export type RepoLayeringPaths = {
@@ -30,10 +34,18 @@ export type RepoLayeringVerifyResult =
       details?: unknown;
     };
 
+export type ApplicationLayeringTrustPolicy = "inventory" | "git-trusted";
+
 export type VerifyRepoApplicationLayeringOptions = {
   repoRoot: string;
   paths?: Partial<RepoLayeringPaths>;
   integrationBranch?: string;
+  /**
+   * - `inventory` — baseline ↔ computed correspondence and generation allowlist ↔
+   *   disk only (no merge-base trust). Safe for ordinary local `npm test`.
+   * - `git-trusted` — merge-base non-expansion + branch freshness (CI / release).
+   */
+  trustPolicy?: ApplicationLayeringTrustPolicy;
   /**
    * Test-only escape hatches. Production callers must omit these so Git-backed
    * trusted resolution and branch freshness run for real.
@@ -43,8 +55,52 @@ export type VerifyRepoApplicationLayeringOptions = {
     skipBranchFreshness?: boolean;
     trustedTier1Baseline?: Tier1ForbiddenEdge[];
     trustedGenerationTreeAllowlist?: string[];
+    trustedGenerationTreeOnDisk?: string[];
   };
 };
+
+function verifyApplicationLayeringInventory(args: {
+  repoRoot: string;
+  paths: RepoLayeringPaths;
+}): RepoLayeringVerifyResult {
+  const computedRaw = computeForbiddenTier1Edges(args.repoRoot);
+  const baseline = loadTier1Baseline(args.paths.tier1Baseline);
+
+  const tier1 = verifyTier1Baseline({
+    computed: computedRaw,
+    baseline,
+    mergeBaseBaseline: baseline,
+  });
+  if (!tier1.ok) {
+    return {
+      ok: false,
+      code: tier1.code,
+      message: tier1.message,
+      details: tier1,
+    };
+  }
+
+  const generationAllowlist = loadGenerationTreeAllowlist(
+    args.paths.generationTreeBaseline,
+  );
+  const onDisk = listGenerationTreeFiles(args.repoRoot);
+  const generation = verifyGenerationTreeBaseline({
+    repoRoot: args.repoRoot,
+    allowlist: generationAllowlist,
+    mergeBaseAllowlist: generationAllowlist,
+    mergeBaseOnDisk: onDisk,
+  });
+  if (!generation.ok) {
+    return {
+      ok: false,
+      code: generation.code,
+      message: generation.message,
+      details: generation,
+    };
+  }
+
+  return { ok: true };
+}
 
 export function defaultRepoLayeringPaths(repoRoot: string): RepoLayeringPaths {
   return {
@@ -68,6 +124,11 @@ export function verifyRepoApplicationLayering(
   };
   const integrationBranch = args.integrationBranch ?? "main";
   const testOverrides = args.testOverrides;
+  const trustPolicy = args.trustPolicy ?? "git-trusted";
+
+  if (trustPolicy === "inventory") {
+    return verifyApplicationLayeringInventory({ repoRoot: args.repoRoot, paths });
+  }
 
   if (!testOverrides?.skipGit) {
     const git = assertGitAvailable(args.repoRoot);
@@ -171,10 +232,30 @@ export function verifyRepoApplicationLayering(
   const generationAllowlist = loadGenerationTreeAllowlist(
     paths.generationTreeBaseline,
   );
+
+  const mergeBaseGenerationOnDisk =
+    testOverrides?.trustedGenerationTreeOnDisk !== undefined
+      ? testOverrides.trustedGenerationTreeOnDisk
+      : listGenerationTreeFilesAtGitRef(
+          args.repoRoot,
+          trustedGeneration.mergeBaseSha,
+        );
+
+  if (mergeBaseGenerationOnDisk === null) {
+    return {
+      ok: false,
+      code: "trusted_generation_tree_unresolved",
+      message:
+        "Could not list generation-tree paths at merge-base for reintroduced-file detection.",
+      details: { mergeBaseSha: trustedGeneration.mergeBaseSha },
+    };
+  }
+
   const generation = verifyGenerationTreeBaseline({
     repoRoot: args.repoRoot,
     allowlist: generationAllowlist,
     mergeBaseAllowlist: trustedGeneration.allowlist,
+    mergeBaseOnDisk: mergeBaseGenerationOnDisk,
   });
   if (!generation.ok) {
     return {

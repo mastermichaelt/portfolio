@@ -3,6 +3,8 @@ import { dirname, join, resolve } from "node:path";
 
 import ts from "typescript";
 
+import { isPathUnderRoot } from "./path-containment";
+
 export type ModuleReader = (absolutePath: string) => string | undefined;
 
 function defaultReadFile(absolutePath: string): string | undefined {
@@ -64,11 +66,19 @@ export function resolveModuleSpecifier(args: {
   }
 
   if (args.specifier.startsWith("@/")) {
-    return resolve(args.repoRoot, args.specifier.slice(2));
+    const candidate = resolve(args.repoRoot, args.specifier.slice(2));
+    if (!isPathUnderRoot(args.repoRoot, candidate)) {
+      return null;
+    }
+    return candidate;
   }
 
   if (args.specifier.startsWith(".")) {
-    return resolve(dirname(args.containingFile), args.specifier);
+    const candidate = resolve(dirname(args.containingFile), args.specifier);
+    if (!isPathUnderRoot(args.repoRoot, candidate)) {
+      return null;
+    }
+    return candidate;
   }
 
   return null;

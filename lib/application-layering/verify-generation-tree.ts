@@ -51,12 +51,20 @@ export function verifyGenerationTreeBaseline(args: {
   repoRoot: string;
   allowlist: string[];
   mergeBaseAllowlist: string[];
+  /**
+   * Generation-tree paths present at merge-base (Git tree scan). When omitted,
+   * reintroduced-file detection falls back to mergeBaseAllowlist (weaker).
+   */
+  mergeBaseOnDisk?: string[];
   generationRoot?: string;
 }): GenerationTreeVerifyResult {
   const generationRoot = args.generationRoot ?? "scripts/assistant/generation";
   const onDisk = listGenerationTreeFiles(args.repoRoot, generationRoot);
   const allowlist = [...args.allowlist].sort();
   const mergeBaseAllowlist = new Set(args.mergeBaseAllowlist);
+  const mergeBaseOnDisk = new Set(
+    args.mergeBaseOnDisk ?? args.mergeBaseAllowlist,
+  );
 
   const allowlistSet = new Set(allowlist);
   const onDiskSet = new Set(onDisk);
@@ -68,9 +76,7 @@ export function verifyGenerationTreeBaseline(args: {
   const allowlistExpansion = allowlist.filter(
     (file) => !mergeBaseAllowlist.has(file),
   );
-  const reintroducedFiles = onDisk.filter(
-    (file) => !mergeBaseAllowlist.has(file),
-  );
+  const reintroducedFiles = onDisk.filter((file) => !mergeBaseOnDisk.has(file));
 
   if (unexpectedFiles.length > 0) {
     return {

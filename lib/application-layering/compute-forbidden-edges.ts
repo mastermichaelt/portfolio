@@ -15,6 +15,11 @@ import ts from "typescript";
 
 import { sortTier1Edges, tier1EdgeKey } from "./edge-key";
 import { gitListPaths, gitShowBlob } from "./git";
+import {
+  isPathUnderRoot,
+  isPathUnderScripts,
+  specifierTargetsScriptsLayer,
+} from "./path-containment";
 import { resolveModuleSpecifier, type ModuleReader } from "./resolve-module";
 import type { Tier1ForbiddenEdge } from "./types";
 
@@ -32,15 +37,6 @@ const SOURCE_EXTENSIONS = new Set([
 function normalizeRepoPath(repoRoot: string, absolutePath: string): string {
   const relativePath = relative(repoRoot, absolutePath).replaceAll("\\", "/");
   return relativePath.startsWith("./") ? relativePath.slice(2) : relativePath;
-}
-
-function resolvesUnderScripts(repoRoot: string, absolutePath: string): boolean {
-  const normalized = normalizeRepoPath(repoRoot, absolutePath);
-  return (
-    normalized === "scripts" ||
-    normalized.startsWith("scripts/") ||
-    normalized.includes("/scripts/")
-  );
 }
 
 function collectProductionSourceFiles(repoRoot: string): string[] {
@@ -95,6 +91,14 @@ function moduleSpecifiersFromSource(sourceFile: ts.SourceFile): string[] {
       ts.isStringLiteral(node.arguments[0])
     ) {
       specifiers.push(node.arguments[0].text);
+    } else if (
+      ts.isImportEqualsDeclaration(node) &&
+      node.moduleReference &&
+      ts.isExternalModuleReference(node.moduleReference) &&
+      node.moduleReference.expression &&
+      ts.isStringLiteral(node.moduleReference.expression)
+    ) {
+      specifiers.push(node.moduleReference.expression.text);
     }
     ts.forEachChild(node, visit);
   }
@@ -142,16 +146,25 @@ function computeFromSources(args: {
         repoRoot: args.repoRoot,
         readFile: args.readFile,
       });
-      if (
-        !resolvedAbsolute ||
-        !resolvesUnderScripts(args.repoRoot, resolvedAbsolute)
-      ) {
+
+      const resolvedUnderScripts =
+        resolvedAbsolute !== null &&
+        isPathUnderRoot(args.repoRoot, resolvedAbsolute) &&
+        isPathUnderScripts(args.repoRoot, resolvedAbsolute);
+
+      const unresolvedScriptsSpecifier =
+        !resolvedUnderScripts && specifierTargetsScriptsLayer(specifier);
+
+      if (!resolvedUnderScripts && !unresolvedScriptsSpecifier) {
         continue;
       }
+
       edges.push({
         consumer: source.consumer,
         specifier,
-        resolved: normalizeRepoPath(args.repoRoot, resolvedAbsolute),
+        resolved: resolvedAbsolute
+          ? normalizeRepoPath(args.repoRoot, resolvedAbsolute)
+          : specifier,
         owningSlice: "unassigned",
         kind: "shared-implementation",
       });

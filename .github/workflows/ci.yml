@@ -39,6 +39,7 @@ jobs:
       - run: npm run format:check
       - run: npm run verify:articles-editorial-copy
       - run: npm run test:coverage
+      - run: npm run verify:application-layering
       - run: npm run build
       - run: npm run verify:social-metadata
 
