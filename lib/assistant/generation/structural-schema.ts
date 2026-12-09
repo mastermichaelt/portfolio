@@ -56,24 +56,20 @@ export const assistantModelFields = z.object({
 
 export const assistantModelGenerationResponseSchema = assistantModelFields;
 
+const abstentionSemanticsInput = z.object({
+  abstained: z.boolean(),
+  abstention_reason: z.unknown().optional(),
+});
+
 /**
  * Conditional abstention semantics (legacy contract), validated independently so
  * unrelated claim failures do not suppress reason rules.
  */
-export const abstentionSemanticsSchema = z
-  .object({
-    abstained: z.boolean(),
-    abstention_reason: z.unknown().optional(),
-  })
+export const abstentionSemanticsSchema = abstentionSemanticsInput
   .superRefine((model, ctx) => {
     if (model.abstained === true) {
-      const reason = model.abstention_reason;
-      if (
-        typeof reason !== "string" ||
-        !ABSTENTION_REASONS.includes(
-          reason as (typeof ABSTENTION_REASONS)[number],
-        )
-      ) {
+      const parsed = abstentionReasonSchema.safeParse(model.abstention_reason);
+      if (!parsed.success) {
         ctx.addIssue({
           code: "custom",
           message: "ABSTENTION_REQUIRED",
@@ -90,7 +86,25 @@ export const abstentionSemanticsSchema = z
         path: ["abstention_reason"],
       });
     }
-  });
+  })
+  .transform(
+    (
+      model,
+    ): {
+      abstained: boolean;
+      abstention_reason?: z.infer<typeof abstentionReasonSchema>;
+    } => {
+      if (model.abstained) {
+        return {
+          abstained: true,
+          abstention_reason: abstentionReasonSchema.parse(
+            model.abstention_reason,
+          ),
+        };
+      }
+      return { abstained: false };
+    },
+  );
 
 export type SupportLevel = z.infer<typeof supportLevelSchema>;
 export type ClaimAttribution = z.infer<typeof claimAttributionSchema>;
@@ -113,35 +127,15 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
 }
 
 function toLegacySuccessfulModel(
-  parsed: z.infer<typeof assistantModelFields>,
+  structural: z.infer<typeof assistantModelFields>,
+  abstention: z.infer<typeof abstentionSemanticsSchema>,
 ): AssistantModelGenerationResponse {
   return {
-    claims: parsed.claims,
-    support_level: parsed.support_level,
-    abstained: parsed.abstained,
-    abstention_reason: parsed.abstained
-      ? (parsed.abstention_reason as AbstentionReason)
-      : undefined,
+    claims: structural.claims,
+    support_level: structural.support_level,
+    abstained: abstention.abstained,
+    abstention_reason: abstention.abstention_reason,
   };
-}
-
-function collectStructuralZodIssues(
-  value: Record<string, unknown>,
-): z.core.$ZodIssue[] {
-  const structural = assistantModelGenerationResponseSchema.safeParse(value);
-  const abstention = abstentionSemanticsSchema.safeParse({
-    abstained: value.abstained,
-    abstention_reason: value.abstention_reason,
-  });
-
-  const issues: z.core.$ZodIssue[] = [];
-  if (!structural.success) {
-    issues.push(...structural.error.issues);
-  }
-  if (!abstention.success) {
-    issues.push(...abstention.error.issues);
-  }
-  return issues;
 }
 
 /**
@@ -163,8 +157,17 @@ export function parseStructuralAssistantModelGenerationResponse(
     return { ok: false, errors: ["Response must be a JSON object"] };
   }
 
-  const issues = collectStructuralZodIssues(value);
-  if (issues.length > 0) {
+  const structural = assistantModelGenerationResponseSchema.safeParse(value);
+  const abstention = abstentionSemanticsSchema.safeParse({
+    abstained: value.abstained,
+    abstention_reason: value.abstention_reason,
+  });
+
+  if (!structural.success || !abstention.success) {
+    const issues = [
+      ...(structural.success ? [] : structural.error.issues),
+      ...(abstention.success ? [] : abstention.error.issues),
+    ];
     return {
       ok: false,
       errors: dedupeSortedLegacyStructuralErrors(
@@ -173,23 +176,8 @@ export function parseStructuralAssistantModelGenerationResponse(
     };
   }
 
-  const structural = assistantModelGenerationResponseSchema.safeParse(value);
-  const abstention = abstentionSemanticsSchema.safeParse({
-    abstained: value.abstained,
-    abstention_reason: value.abstention_reason,
-  });
-  if (!structural.success || !abstention.success) {
-    const lateIssues = [
-      ...(structural.success ? [] : structural.error.issues),
-      ...(abstention.success ? [] : abstention.error.issues),
-    ];
-    return {
-      ok: false,
-      errors: dedupeSortedLegacyStructuralErrors(
-        mapAndSortStructuralZodIssues(lateIssues),
-      ),
-    };
-  }
-
-  return { ok: true, value: toLegacySuccessfulModel(structural.data) };
+  return {
+    ok: true,
+    value: toLegacySuccessfulModel(structural.data, abstention.data),
+  };
 }
