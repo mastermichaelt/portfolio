@@ -2,6 +2,8 @@
 
 Temporarily disable **public** grounded generation on `/assistant` and `POST /api/assistant/generate` without touching Neon retrieval data, evaluation history, or operator scripts.
 
+**Production policy (roadmap O2):** Keep **production** `ASSISTANT_PUBLIC_ENABLED=false` until Phase 4 operational acceptance and explicit operator re-enable — [04 production reopening](../../.cursor/plans/2026-10-30-assistant-04-production-reopening.plan.md). Local/preview may set `true` or omit the variable for verification.
+
 ## Flag
 
 | Variable                   | Default                  | Effect when disabled                                                                          |

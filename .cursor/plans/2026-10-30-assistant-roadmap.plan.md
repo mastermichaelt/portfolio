@@ -21,7 +21,7 @@ isProject: false
 
 **Current phase:** **Phase 3 — Conversational UI verification** (**active** — `functional-verification` outstanding; [03-conversational-ui](./2026-10-29-assistant-03-conversational-ui.plan.md)). Phases **0–2 complete** (Phase 2 archived 2026-12-09). **Do not reopen Phase 2.** Off-roadmap **[Terra migration](./archive/2026-11-26-assistant-gpt-5-6-terra-migration.plan.md)** on `main` ([PR #145](https://github.com/mastermichaelt/portfolio/pull/145)).
 
-**Public generation:** Maintenance gate **shipped** on `main` (`ASSISTANT_PUBLIC_ENABLED`; unset = enabled). Operator **policy** during Phases 3–4 may keep `ASSISTANT_PUBLIC_ENABLED=false` — [maintenance-mode.md](../../docs/assistant/maintenance-mode.md). Phase 4 exit is explicit **re-enable** after operational acceptance.
+**Public generation:** Gate **shipped** on `main` ([maintenance-mode.md](../../docs/assistant/maintenance-mode.md)). **Production policy (O2):** keep `ASSISTANT_PUBLIC_ENABLED=false` on **production** until Phase 4 `operational-acceptance` pass and explicit operator re-enable. Local/preview may enable for verification. Code default when unset remains enabled.
 
 ## Child implementation plans
 
@@ -170,14 +170,14 @@ Detail: [archive/01-quality-observability — generation-recovery-pr107](./archi
 
 ## Phase 3 — Conversational UI verification
 
-|                    |                                                                                                                                                                                                     |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Objective**      | Verify session-local conversational **presentation** against consolidated backend — **not** contextual multi-turn AI ([Product direction](#product-direction-contextual-multi-turn-not-committed)). |
-| **Status**         | **Implementation complete** ([PR #104](https://github.com/mastermichaelt/portfolio/pull/104)); **`functional-verification` outstanding**                                                            |
-| **Implementation** | [2026-10-29-assistant-03-conversational-ui.plan.md](./2026-10-29-assistant-03-conversational-ui.plan.md)                                                                                            |
-| **Entry criteria** | Phase 2 complete — **met** (2026-12-09, [PR #166](https://github.com/mastermichaelt/portfolio/pull/166)).                                                                                           |
-| **Dependencies**   | Phase 2 on `main`; public envelope unchanged — **do not reopen Phase 2**.                                                                                                                           |
-| **Exit criteria**  | Child **`functional-verification` pass** recorded in [Verification record](./2026-10-29-assistant-03-conversational-ui.plan.md#verification-record) + **`plan-closure`**.                           |
+|                    |                                                                                                                                                                                                                        |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Objective**      | Verify session-local conversational **presentation** against consolidated backend — **not** contextual multi-turn AI ([Product direction](#product-direction--contextual-multi-turn-known-future-not-committed-work)). |
+| **Status**         | **Implementation complete** ([PR #104](https://github.com/mastermichaelt/portfolio/pull/104)); **`functional-verification` outstanding**                                                                               |
+| **Implementation** | [2026-10-29-assistant-03-conversational-ui.plan.md](./2026-10-29-assistant-03-conversational-ui.plan.md)                                                                                                               |
+| **Entry criteria** | Phase 2 complete — **met** (2026-12-09, [PR #166](https://github.com/mastermichaelt/portfolio/pull/166)).                                                                                                              |
+| **Dependencies**   | Phase 2 on `main`; public envelope unchanged — **do not reopen Phase 2**.                                                                                                                                              |
+| **Exit criteria**  | Child **`functional-verification` pass** recorded in [Verification record](./2026-10-29-assistant-03-conversational-ui.plan.md#verification-record) + **`plan-closure`**.                                              |
 
 **Reconciliation note:** Durable verification evidence is the child plan Verification record (not chat/Savepoints-only). Production acceptance is Phase 4.
 
@@ -192,13 +192,13 @@ Detail: [archive/01-quality-observability — generation-recovery-pr107](./archi
 | **Implementation** | [2026-10-30-assistant-04-production-reopening.plan.md](./2026-10-30-assistant-04-production-reopening.plan.md)                                                                                         |
 | **Entry criteria** | Phases 0–2 complete; Phase 3 **`functional-verification`** sign-off in [03 Verification record](./2026-10-29-assistant-03-conversational-ui.plan.md#verification-record).                              |
 | **Dependencies**   | All prior phases; operator sign-off for re-enable.                                                                                                                                                     |
-| **Exit criteria**  | `reopening-checklist` merged; `operational-acceptance` **pass**; public generation **re-enabled** by operator; `plan-closure` archive.                                                                 |
+| **Exit criteria**  | **Re-open:** `reopening-checklist` + `operational-acceptance` pass + operator production re-enable. **Phase 4 complete:** above + `plan-closure` (administrative — **not** blocking re-enable).        |
 
 **Reconciliation (2026-12-09):** Full requirement matrix, blockers, and environment-dependent steps in [04 — Reconciliation matrix](./2026-10-30-assistant-04-production-reopening.plan.md#reconciliation-matrix-2026-12-09). Outstanding code slice: **`reopening-checklist`** (`docs/assistant/production-reopening.md`). Most backend/UI capabilities are **on `main`** but **production-unverified**.
 
 **Owns transferred acceptance:** grounded `operational-acceptance`; grounded `plan-closure` doc updates; quality observability **production** verification ([Transferred obligations](./2026-10-30-assistant-04-production-reopening.plan.md#transferred-obligations-historical-plans)).
 
-**Public access (timeline):** Maintenance gate **shipped** on `main` (Phase 0). While Phases 1–4 run, operators set `ASSISTANT_PUBLIC_ENABLED=false` for public-off policy. **After Phase 4** operational acceptance and explicit re-enable, public generation is **on** again via env.
+**Public access (timeline — O2):** Production stays **public-off** (`ASSISTANT_PUBLIC_ENABLED=false`) through Phase 3–4 work until `operational-acceptance` pass. Re-enable is an explicit production env + deploy step documented in [04 reopening-checklist](./2026-10-30-assistant-04-production-reopening.plan.md#slice--reopening-checklist).
 
 ---
 
@@ -234,21 +234,23 @@ Detail: [archive/01-quality-observability — generation-recovery-pr107](./archi
 
 ```text
 Phase 3 functional-verification (local live API; record in 03 plan)
-  → Phase 3 plan-closure (archive 03)
-  → Phase 4 reopening-checklist PR (production-reopening.md)
-  → Phase 4 operational-acceptance (operator; Phase A ingest + Phase B deployed)
-  → Phase 4 plan-closure (archive 04; doc drift fixes)
-  → Phase 5 ongoing (evidence-only slices; no standing implementation queue)
+  → Phase 3 plan-closure (archive 03; update roadmap + 04 refs)
+  → Phase 4 reopening-checklist (production-reopening.md + Playwright smoke O3)
+  → Phase 4 operational-acceptance (Phase A ingest + Phase B production smoke O4; record in 04 plan)
+  → Operator production re-enable (ASSISTANT_PUBLIC_ENABLED)
+  → Phase 4 plan-closure (archive 04 — may follow re-enable; not a re-open gate)
+  → Phase 5 ongoing (evidence-only; contextual multi-turn only via separate plan after O1)
 ```
 
-| Step | Slice                       | Authority                | Blocks                          |
-| ---- | --------------------------- | ------------------------ | ------------------------------- |
-| 1    | `functional-verification`   | Manual gate              | Phase 4 entry                   |
-| 2    | 03 `plan-closure`           | Open PR only             | —                               |
-| 3    | 04 `reopening-checklist`    | Open PR only             | Operational acceptance doc path |
-| 4    | 04 `operational-acceptance` | Manual gate              | Public re-enable                |
-| 5    | 04 `plan-closure`           | Open PR only             | Roadmap parent closure          |
-| 6    | Phase 5 ad-hoc              | Open PR only when scoped | Nothing                         |
+| Step | Slice                         | Authority                | Blocks public re-enable?        |
+| ---- | ----------------------------- | ------------------------ | ------------------------------- |
+| 1    | `functional-verification`     | Manual gate              | **Yes** (Phase 4 entry)         |
+| 2    | 03 `plan-closure`             | Open PR only             | No                              |
+| 3    | 04 `reopening-checklist`      | Open PR only             | **Yes** (before acceptance)     |
+| 4    | 04 `operational-acceptance`   | Manual gate              | **Yes** (until pass + approval) |
+| 5    | Operator production re-enable | Operator                 | — (action after step 4 pass)    |
+| 6    | 04 `plan-closure`             | Open PR only             | No (milestone admin)            |
+| 7    | Phase 5 ad-hoc                | Open PR only when scoped | No                              |
 
 **Cross-phase deduplication:** Phase 3 covers **local** UI + live generate regression. Phase 4 **re-opening checklist** conversational UI rows are **deployed** confirmation only — not a repeat of Phase 3 if Verification record is signed. Phase 4 observability production checks overlap Phase 1 shipped code — owner is **`operational-acceptance`**, not a new Phase 1 slice.
 
@@ -256,52 +258,45 @@ Phase 3 functional-verification (local live API; record in 03 plan)
 
 ## Playwright coverage (Phases 3–5)
 
-| Surface                | Today                                            | Recommendation                                                                                                                                                                 |
-| ---------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `/assistant` chat path | **No** `e2e/*.spec.ts` coverage                  | **Not a Phase 3 exit blocker** — manual verification record is authoritative for Phase 3                                                                                       |
-| Portfolio `e2e/` suite | `happy-path`, `accessibility`, home reveal, etc. | CI runs on non-docs PRs — any new assistant spec inherits that gate                                                                                                            |
-| Phase 4 optional       | —                                                | **`reopening-checklist` may add** a minimal Playwright smoke (maintenance off → one mocked or staging-backed turn) — **optional improvement**, not in reopening blockers table |
-| Phase 5                | —                                                | Add Playwright only if flaky manual smoke becomes recurring toil **and** stable fixtures exist                                                                                 |
+| Surface                | Today                                                                                                 | Policy (resolved)                                                                                                                            |
+| ---------------------- | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/assistant` chat path | **No** `e2e/*.spec.ts` yet                                                                            | **O3:** add in Phase 4 `reopening-checklist` — submit, loading, success + citations via **mocked** generate API; **no** live DB/OpenAI in CI |
+| Phase 3 verification   | Manual [Verification record](./2026-10-29-assistant-03-conversational-ui.plan.md#verification-record) | Playwright **not** a Phase 3 exit blocker                                                                                                    |
+| Portfolio `e2e/` suite | Existing specs                                                                                        | New assistant spec runs in CI on non-docs PRs                                                                                                |
+| Phase 5                | —                                                                                                     | Expand coverage only with evidence-driven plan slices                                                                                        |
 
-**Contract testing:** Do **not** add a `{ question }`-only fetch assertion in Phase 3 — deferred until [contextual multi-turn](#product-direction-contextual-multi-turn-not-committed) product decision.
-
----
-
-## Product direction — contextual multi-turn (not committed)
-
-**Current shipped behavior:** Session-local **transcript** with **stateless** backend — each turn sends only the current question string. This is intentional Phase 3 scope ([03 plan](./2026-10-29-assistant-03-conversational-ui.plan.md)).
-
-**Contextual multi-turn** would mean model-visible prior turns and/or retrieval conditioned on conversation history — API, privacy, evaluation, and cost implications.
-
-| Option                         | When                                                       | Trade-offs                                                    |
-| ------------------------------ | ---------------------------------------------------------- | ------------------------------------------------------------- |
-| **A — Stay stateless**         | Default until evidence says otherwise                      | Simple, cheap, honest UX copy; weak coreference on follow-ups |
-| **B — Pre-reopening slice**    | Only if blocking production launch                         | Delays Phase 4; expands API contract                          |
-| **C — Post-reopening Phase 5** | If visitor/eval evidence shows follow-up failures dominate | Allows production data; needs new plan + privacy review       |
-
-**Recommendation:** **Option C** (or A indefinitely) — **not** Phase 3 or Phase 4 blocker. **Owner decision** below — unapproved options are **not** implementation work.
+**Contract testing:** Do **not** add `{ question }`-only fetch assertions in Phase 3 (O1 — separate plan required before API shape changes).
 
 ---
 
-## Unresolved owner decisions
+## Product direction — contextual multi-turn (known future; not committed work)
 
-| ID     | Question                                                                                                    | Default if unanswered                                             |
-| ------ | ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| **O1** | Contextual multi-turn: A, B, or C above?                                                                    | **A/C** — remain stateless; iterate in Phase 5 only with evidence |
-| **O2** | Public generation policy during long Phase 3–4 pause: force `ASSISTANT_PUBLIC_ENABLED=false` on production? | Operator choice — gate supports either                            |
-| **O3** | Optional Playwright `/assistant` in `reopening-checklist`?                                                  | Skip unless operator wants CI smoke                               |
-| **O4** | Production vs preview for Phase 4B deployed smoke                                                           | Preview acceptable for UI; production for final sign-off          |
+**Shipped:** Session-local transcript + **stateless** backend ([03 plan](./2026-10-29-assistant-03-conversational-ui.plan.md)).
+
+**Contextual multi-turn** (model-visible history / coreference) requires API, privacy, evaluation, and cost design — **not** Phase 3 or Phase 4 scope.
+
+---
+
+## Resolved owner decisions (2026-12-09)
+
+| ID     | Decision                                                                                                                                                                                                                                                 | Planning implication                                                                                                                                                                                                      |
+| ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **O1** | **Defer** contextual multi-turn until **after production reopening**. Preserve as known future direction; **separate `.cursor/plans/` slice** before implementation. Production evidence may inform priority but is **not** mandatory to decide pursuit. | Remain stateless through Phase 4; Phase 5 may sponsor evidence review only                                                                                                                                                |
+| **O2** | Keep **production public-off** (`ASSISTANT_PUBLIC_ENABLED=false`) until Phase 4 `operational-acceptance` pass and explicit operator re-enable. **Do not** change production env in planning PRs.                                                         | Aligned across roadmap, [03](./2026-10-29-assistant-03-conversational-ui.plan.md), [04](./2026-10-30-assistant-04-production-reopening.plan.md), [architecture-direction](../../docs/assistant/architecture-direction.md) |
+| **O3** | **Require** small deterministic Playwright `/assistant` smoke in `reopening-checklist` — mocked responses; no paid model/DB in CI.                                                                                                                       | Blocks acceptance until slice merges                                                                                                                                                                                      |
+| **O4** | Phase 3: **local** live verification primary; preview for deployment-specific checks. Phase 4 final sign-off: **production** verification required.                                                                                                      | Record tested commit SHA + environment in each plan's verification record                                                                                                                                                 |
 
 ---
 
 ## Resumption checklist (whole roadmap)
 
-1. `git fetch origin && git rev-parse origin/main` — compare to **Reconciliation date** baseline above; re-reconcile if assistant paths changed materially.
-2. Read active child plans: [03](./2026-10-29-assistant-03-conversational-ui.plan.md), [04](./2026-10-30-assistant-04-production-reopening.plan.md).
-3. If [03 Verification record](./2026-10-29-assistant-03-conversational-ui.plan.md#verification-record) unsigned → run `functional-verification` (**stop** before Phase 4).
-4. After Phase 3 archive → implement `reopening-checklist` if missing on `main`.
-5. Operator `operational-acceptance` only with explicit ingest/re-enable approval.
-6. Phase 5: use `assistant:evaluation:review` + PostHog before authoring new plans.
+1. `git fetch origin` — work from current `origin/main`; record **commit tested** in verification records (reconciliation baseline `f0c01199` is planning history only).
+2. Confirm **production** still public-off (O2) unless operational acceptance already passed.
+3. Read [03](./2026-10-29-assistant-03-conversational-ui.plan.md) and [04](./2026-10-30-assistant-04-production-reopening.plan.md) **active slices** and agent prompts — not historical §1–11 in 03.
+4. Phase 3: if [Verification record](./2026-10-29-assistant-03-conversational-ui.plan.md#verification-record) unsigned → `functional-verification` with [drift check](./2026-10-29-assistant-03-conversational-ui.plan.md#before-running-functional-verification); **stop** before Phase 4.
+5. Phase 3 `plan-closure` → archive 03; update roadmap/04 references per 03 deliverables.
+6. Phase 4: `reopening-checklist` (incl. Playwright O3) → `operational-acceptance` + [Operational acceptance record](./2026-10-30-assistant-04-production-reopening.plan.md#operational-acceptance-record) → production re-enable → `plan-closure` (non-blocking).
+7. Phase 5: only after Phase 4; use eval + PostHog; contextual multi-turn needs **new plan** (O1).
 
 ---
 

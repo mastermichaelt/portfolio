@@ -18,28 +18,38 @@ isProject: false
 
 ## Reconciliation baseline
 
-| Field                   | Value                                                                                                                                                 |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Reconciliation date** | 2026-12-09                                                                                                                                            |
-| **Baseline commit**     | `f0c011995ab00f8ad1ac98143fe20d5ab8972b40` (`origin/main` after [PR #166](https://github.com/mastermichaelt/portfolio/pull/166) Phase 2 plan-closure) |
-| **Prerequisite**        | Phase 2 complete — **do not reopen** Phase 2 based on this reconciliation                                                                             |
+| Field                              | Value                                                                                                                                                   |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Reconciliation date**            | 2026-12-09                                                                                                                                              |
+| **Reconciliation baseline commit** | `f0c011995ab00f8ad1ac98143fe20d5ab8972b40` (`origin/main` after [PR #166](https://github.com/mastermichaelt/portfolio/pull/166)) — planning anchor only |
+| **Prerequisite**                   | Phase 2 complete — **do not reopen** Phase 2                                                                                                            |
 
 **Implementation vs milestone:** `conversational-ui` marks **shipped UI scope** on `main`. Phase 3 **exit** requires `functional-verification` **pass recorded below** plus `plan-closure`. Do not treat `conversational-ui: completed` as Phase 3 roadmap complete.
 
 ## Reconciliation findings (2026-12-09)
 
-| Topic                                                               | Verdict                              | Evidence                                                                                                                                                                                                                                                      |
-| ------------------------------------------------------------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Conversational UI scope                                             | **Substantially complete**           | [PR #104](https://github.com/mastermichaelt/portfolio/pull/104); follow-ups `7c53f5c`–`41660fa`, scroll/clear/single-flight on `main`                                                                                                                         |
-| Session-local multi-turn **presentation**                           | **Shipped**                          | `components/assistant/AssistantExperience.tsx`, `AssistantTranscript`, `AssistantComposer`                                                                                                                                                                    |
-| Contextual multi-turn **AI** (model memory, prior turns in request) | **Out of scope** — not a Phase 3 gap | Stateless `POST` body `{ question }` only — [`postAssistantGenerate`](../../lib/assistant/client/post-generate.ts); copy in `AssistantComposer`                                                                                                               |
-| Public API contract after Phase 2                                   | **Compatible** — no UI parser drift  | `lib/assistant/api/public-envelope.ts` + `parseAssistantGenerateSuccessBody`                                                                                                                                                                                  |
-| Automated UI/unit coverage                                          | **Partial**                          | `tests/assistant-ui.test.ts`, `assistant-single-flight.test.ts`, `assistant-transcript-scroll.test.ts` — helpers/reducer; **no** Playwright `/assistant` spec                                                                                                 |
-| Request-body contract test                                          | **Explicitly deferred**              | Cross-phase decision: do not lock `{ question }`-only shape with new tests until product direction on multi-turn is decided ([roadmap — contextual multi-turn](./2026-10-30-assistant-roadmap.plan.md#product-direction-contextual-multi-turn-not-committed)) |
-| Unused legacy components                                            | **Known, no cleanup slice**          | `AssistantQuestionForm.tsx`, `AssistantAnswerPanel.tsx` unreferenced — remove only during future UI work                                                                                                                                                      |
-| Production operational acceptance                                   | **Phase 4** — not Phase 3            | [04-production-reopening](./2026-10-30-assistant-04-production-reopening.plan.md) `operational-acceptance`                                                                                                                                                    |
+| Topic                                                               | Verdict                                                                                                             | Evidence                                                                                                                                                      |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Conversational UI scope                                             | **Substantially complete**                                                                                          | [PR #104](https://github.com/mastermichaelt/portfolio/pull/104); follow-ups `7c53f5c`–`41660fa`, scroll/clear/single-flight on `main`                         |
+| Session-local multi-turn **presentation**                           | **Shipped**                                                                                                         | `components/assistant/AssistantExperience.tsx`, `AssistantTranscript`, `AssistantComposer`                                                                    |
+| Contextual multi-turn **AI** (model memory, prior turns in request) | **Deferred post-reopen** ([roadmap O1](./2026-10-30-assistant-roadmap.plan.md#resolved-owner-decisions-2026-12-09)) | Stateless `POST` today — [`postAssistantGenerate`](../../lib/assistant/client/post-generate.ts); separate plan required before implementation                 |
+| Public API contract after Phase 2                                   | **Compatible** — no UI parser drift                                                                                 | `lib/assistant/api/public-envelope.ts` + `parseAssistantGenerateSuccessBody`                                                                                  |
+| Automated UI/unit coverage                                          | **Partial**                                                                                                         | `tests/assistant-ui.test.ts`, `assistant-single-flight.test.ts`, `assistant-transcript-scroll.test.ts` — helpers/reducer; **no** Playwright `/assistant` spec |
+| Request-body contract test                                          | **Explicitly deferred**                                                                                             | Do not add `{ question }`-only fetch contract tests ([roadmap O1](./2026-10-30-assistant-roadmap.plan.md#resolved-owner-decisions-2026-12-09))                |
+| Unused legacy components                                            | **Known, no cleanup slice**                                                                                         | `AssistantQuestionForm.tsx`, `AssistantAnswerPanel.tsx` unreferenced — remove only during future UI work                                                      |
+| Production operational acceptance                                   | **Phase 4** — not Phase 3                                                                                           | [04-production-reopening](./2026-10-30-assistant-04-production-reopening.plan.md) `operational-acceptance`                                                    |
 
-**Verification policy (accepted):** Prefer **local** `npm run dev` with real `DATABASE_URL` + `OPENAI_API_KEY` and `ASSISTANT_PUBLIC_ENABLED` enabled. Use **Vercel preview** only when verifying deployment-specific behavior (env, CDN, protection). Record outcomes in [Verification record](#verification-record) — this plan is the durable evidence store (not Savepoints-only).
+**Verification policy (accepted — roadmap O4):** Prefer **local** `npm run dev` with real `DATABASE_URL` + `OPENAI_API_KEY` and `ASSISTANT_PUBLIC_ENABLED` enabled. Use **Vercel preview** only for deployment-specific behavior (env, CDN, protection). **Production** proof is Phase 4 `operational-acceptance`, not Phase 3.
+
+**Production public generation (roadmap O2):** Keep **production** `ASSISTANT_PUBLIC_ENABLED=false` until Phase 4 operational acceptance and explicit operator re-enable. This PR/plan does not change production env.
+
+Record outcomes in [Verification record](#verification-record) — this plan is the **required** durable evidence store (Savepoints/gitignored notes may supplement only).
+
+### Before running functional-verification
+
+1. `git fetch origin` and test from **current** `origin/main` (or the commit you intend to sign off).
+2. **Lightweight drift check:** if `components/assistant/`, `lib/assistant/ui/`, `lib/assistant/client/post-generate.ts`, or `lib/assistant/api/public-envelope.ts` changed materially since the last signed record, re-run affected checklist rows.
+3. Record the **commit tested** (full SHA) in the sign-off row — the reconciliation baseline commit is **not** a substitute for the tested commit.
 
 ## Verification record
 
@@ -47,7 +57,7 @@ Complete when `functional-verification` runs. **Do not** mark the slice `complet
 
 | Check                                                                                                  | Environment                             | Pass? | Notes / date                                        |
 | ------------------------------------------------------------------------------------------------------ | --------------------------------------- | ----- | --------------------------------------------------- |
-| `npm run lint` + `typecheck` + `npm test` on baseline                                                  | Local CI-equivalent                     | ☐     |                                                     |
+| `npm run lint` + `typecheck` + `npm test` at commit under test                                         | Local CI-equivalent                     | ☐     |                                                     |
 | Multi-turn transcript: user row → loading → success/error/abstention                                   | Local `/assistant`                      | ☐     |                                                     |
 | Network: each turn **one** `POST /api/assistant/generate` with body `{ "question": "<current only>" }` | Local DevTools                          | ☐     | Manual observation — no new automated contract test |
 | Grounded success: inline `[n]`, Sources & attribution collapsed, links only when `source_url` present  | Local live API                          | ☐     | Requires indexed DB                                 |
@@ -106,6 +116,12 @@ Complete when `functional-verification` runs. **Do not** mark the slice `complet
 | Implementation sequence   | **After PR #103 (`generation-ui`) merges** to `main` — functional foundation and visual redesign stay independently reviewable                          |
 
 **Naming:** Use **“Sources & attribution”** (not “confidence”) — `evidence_supported`, `evidence_inferred`, etc. describe the **basis** of a claim, not a calibrated probability.
+
+---
+
+## Historical implementation reference (shipped — not active execution)
+
+Sections **1–11** (problem statement through verification strategy), component tables in **§5–6**, and **§9 acceptance criteria** document the **2026-10-29** implementation delivered in [PR #104](https://github.com/mastermichaelt/portfolio/pull/104). **Do not re-execute** those stages. Active work is only [functional-verification](#slice--functional-verification), [plan-closure](#slice--plan-closure), and the matching [agent prompts](#agent-prompts-copypaste-for-cursor) below.
 
 ---
 
@@ -466,7 +482,11 @@ Implement in order within one slice; split into multiple PRs only if review size
 
 **Prerequisites:** **`functional-verification`** pass recorded in [Verification record](#verification-record); **`conversational-ui`** shipped on `main`.
 
-**Deliverables:** `# Shipped` note; move plan to `.cursor/plans/archive/2026-10-29-assistant-03-conversational-ui.plan.md`; mark `plan-closure` completed; optional nyaomaru UX note in [prior-art.md](../../docs/assistant/prior-art.md).
+**Deliverables:**
+
+- `# Shipped` note; move plan to `.cursor/plans/archive/2026-10-29-assistant-03-conversational-ui.plan.md`; mark `plan-closure` completed.
+- **Update references:** set [roadmap](./2026-10-30-assistant-roadmap.plan.md) Phase 3 to **complete**; update [04-production-reopening](./2026-10-30-assistant-04-production-reopening.plan.md) Phase 3 prerequisites to point at archived plan + Verification record; fix any stale links to this plan path under `.cursor/plans/` (not `archive/`).
+- Optional nyaomaru UX paragraph in [prior-art.md](../../docs/assistant/prior-art.md).
 
 ---
 
@@ -497,6 +517,8 @@ Integration branch: **`main`**. Start `conversational-ui` from latest `origin/ma
 ---
 
 ## Agent prompts (copy/paste for Cursor)
+
+**Active prompts** — `functional-verification` and `plan-closure` only. The `conversational-ui` prompt is retained for regression context; the slice is **complete**.
 
 ### functional-verification
 
@@ -539,7 +561,7 @@ Topology: start from latest origin/main; branch represents only this slice; PR b
 
 Prerequisites: functional-verification pass recorded in Verification record; conversational-ui shipped on main.
 
-Deliverables: # Shipped note; move plan to .cursor/plans/archive/2026-10-29-assistant-03-conversational-ui.plan.md; mark plan-closure completed; optional short UX paragraph in docs/assistant/prior-art.md (nyaomaru live UX observations); verify functional-verification and conversational-ui todos completed.
+Deliverables: # Shipped note; archive plan; update roadmap Phase 3 complete and 04 plan Phase 3 prerequisites/links; mark plan-closure completed; verify functional-verification and conversational-ui todos completed.
 
 Verification: confirm Verification record sign-off before archiving; npm run validate:plans.
 ```
@@ -548,8 +570,8 @@ Verification: confirm Verification record sign-off before archiving; npm run val
 
 ## Resumption checklist (Phase 3)
 
-1. `git fetch origin && git rev-parse origin/main` — compare to [Reconciliation baseline](#reconciliation-baseline).
-2. Read [roadmap Phase 3–5 sequence](./2026-10-30-assistant-roadmap.plan.md#remaining-execution-sequence-phases-35).
-3. If [Verification record](#verification-record) sign-off empty → run `functional-verification` before Phase 4 work.
-4. After sign-off → `plan-closure` docs PR → archive this plan.
-5. Phase 4 entry requires Phase 3 exit ([04-production-reopening](./2026-10-30-assistant-04-production-reopening.plan.md)).
+1. `git fetch origin` — test from current `origin/main`; run [drift check](#before-running-functional-verification) if assistant UI/API client paths changed.
+2. Read [roadmap resumption checklist](./2026-10-30-assistant-roadmap.plan.md#resumption-checklist-whole-roadmap).
+3. If [Verification record](#verification-record) unsigned → run `functional-verification` (local live API; preview for deployment-only checks).
+4. After sign-off → `plan-closure` → archive; apply reference updates in deliverables above.
+5. Phase 4 entry: signed Verification record ([04 plan](./2026-10-30-assistant-04-production-reopening.plan.md)).

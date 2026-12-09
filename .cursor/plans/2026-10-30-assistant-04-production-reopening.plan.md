@@ -3,7 +3,7 @@ name: Assistant production reopening
 overview: Checklist and manual verification gate to re-enable public assistant generation after maintenance, #107, and TypeScript/Zod consolidation — absorbs grounded-plan operational-acceptance.
 todos:
   - id: reopening-checklist
-    content: "PR: env flag default-on path, doc checklist, test hooks for enabled mode"
+    content: "PR: production-reopening.md, Playwright /assistant smoke (mocked generate API; no live DB/OpenAI in CI), env toggle tests"
     status: pending
   - id: operational-acceptance
     content: "Manual verification gate — Neon/index, smoke, deployed E2E, operator sign-off"
@@ -49,7 +49,8 @@ Statuses: **Satisfied** (implementation + automated evidence), **Implemented, un
 | Observability CLIs                                         | **Satisfied**                   | Phase 4B                                  | `assistant:evaluation:review`, cleanup scripts                                                                                                                           |
 | Latency / token cost sanity                                | **Implemented, unverified**     | Phase 4B manual                           | Usage footer UI; telemetry token fields                                                                                                                                  |
 | Conversational `/assistant` deployed UX                    | **Implemented, unverified**     | Phase 3 record + Phase 4B smoke           | UI on `main`; Phase 3 local verification is prerequisite                                                                                                                 |
-| End-to-end deployed acceptance                             | **Outstanding**                 | `operational-acceptance` Phase B          | No Playwright `/assistant` spec ([roadmap Playwright assessment](./2026-10-30-assistant-roadmap.plan.md#playwright-coverage-phases-35))                                  |
+| Playwright `/assistant` smoke (mocked API)                 | **Outstanding**                 | `reopening-checklist`                     | Required in slice ([roadmap O3](./2026-10-30-assistant-roadmap.plan.md#resolved-owner-decisions-2026-12-09)); CI must not use live DB or paid models                     |
+| End-to-end deployed acceptance                             | **Outstanding**                 | `operational-acceptance` Phase B          | **Production** URL required for final sign-off ([roadmap O4](./2026-10-30-assistant-roadmap.plan.md#resolved-owner-decisions-2026-12-09))                                |
 | Rollback (env-only public off)                             | **Satisfied**                   | —                                         | `maintenance-mode.md` rollback section                                                                                                                                   |
 | Doc: `cross-repository-source-inventory.md` RAG row        | **Outstanding**                 | `plan-closure`                            | Still says RAG **not implemented** — drift                                                                                                                               |
 | Doc: `architecture-direction` / `rag-generation-direction` | **Outstanding**                 | `plan-closure`                            | Active orchestration pointers                                                                                                                                            |
@@ -57,15 +58,19 @@ Statuses: **Satisfied** (implementation + automated evidence), **Implemented, un
 | Automated corpus sync / unattended ingest                  | **Deferred**                    | Phase 5+ / future plan                    | [architecture-direction — Corpus synchronization](../../docs/assistant/architecture-direction.md#future-direction--corpus-synchronization)                               |
 | Contextual multi-turn AI                                   | **Deferred** (product decision) | Roadmap — not Phase 4 blocker             | Stateless contract intentional                                                                                                                                           |
 
-### Genuine reopening blockers vs optional improvements
+### Pre-reopen blockers vs post-reopen administration
 
-| Blockers (must pass before public re-enable)                             | Optional (not gating Phase 4 exit)                             |
-| ------------------------------------------------------------------------ | -------------------------------------------------------------- |
-| Phase 3 verification record signed off                                   | Playwright `/assistant` happy-path spec                        |
-| Phase 4A production ingest + migrate/verify + retrieval/generation smoke | Deterministic `{ question }` fetch contract test               |
-| Phase 4B deployed smoke + observability review + operator approval       | Remove unused `AssistantQuestionForm` / `AssistantAnswerPanel` |
-| `reopening-checklist` merged (documented operator path)                  | Streaming / SSE UX                                             |
-| `plan-closure` after re-enable                                           | Corpus automation                                              |
+| **Before public re-enable** (hard gates)                                                                                 | **After re-enable** (milestone completion — not blocking re-enable) |
+| ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------- |
+| Phase 3 [Verification record](./2026-10-29-assistant-03-conversational-ui.plan.md#verification-record) signed off        | `plan-closure` docs archive PR                                      |
+| `reopening-checklist` merged (includes Playwright smoke per O3)                                                          | Doc drift fixes (`cross-repository-source-inventory.md`, etc.)      |
+| Phase 4A production ingest + migrate/verify + retrieval/generation smoke                                                 | Parent roadmap Phase 4 **complete** marker                          |
+| Phase 4B **production** smoke + observability + [Operational acceptance record](#operational-acceptance-record) **pass** | Corpus automation (Phase 5+)                                        |
+| Operator approval to set production `ASSISTANT_PUBLIC_ENABLED` enabled                                                   | Contextual multi-turn (separate future plan)                        |
+
+| Optional (never hard gates)                                                            |
+| -------------------------------------------------------------------------------------- |
+| Deterministic `{ question }` fetch contract test; dead component removal; streaming UX |
 
 ### Environment-dependent verification (do not run in CI by default)
 
@@ -76,18 +81,35 @@ Statuses: **Satisfied** (implementation + automated evidence), **Implemented, un
 | Deployed smoke / rate-limit behavior | Preview or production URL, env flags                   | Phase 4B                            |
 | PostHog production dashboard         | Project access                                         | Phase 4B                            |
 
+## Operational acceptance record
+
+**Required** durable evidence for `operational-acceptance`. Gitignored `.agent-runs/assistant-reopening/` may supplement but **must not replace** this record. **Do not** store credentials, connection strings, API keys, or other secrets — environment names and URLs only.
+
+| Field                   | Record here                                                                                                                                                                       |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Commit tested**       | Full git SHA at start of acceptance (re-fetch `origin/main` if gap since Phase 3)                                                                                                 |
+| **Date(s)**             | Phase A and Phase B session dates                                                                                                                                                 |
+| **Phase A environment** | Production Neon scope name / branch label only (no `DATABASE_URL`)                                                                                                                |
+| **Phase B environment** | **Production** site URL for final sign-off ([roadmap O4](./2026-10-30-assistant-roadmap.plan.md#resolved-owner-decisions-2026-12-09)); preview notes optional in checklist column |
+| **Phase A checklist**   | ☐ migrate/verify ☐ ingest approved ☐ retrieval smoke ☐ generation smoke ☐ re-ingest idempotency                                                                                   |
+| **Phase B checklist**   | ☐ production deployed smoke ☐ observability review ☐ disclosure copy ☐ operator re-enable confirmed                                                                               |
+| **Verdict**             | ☐ Pass / ☐ Fail — blockers:                                                                                                                                                       |
+| **Operator sign-off**   | Name / role — date                                                                                                                                                                |
+
+**On pass:** Mark `operational-acceptance` `completed` in frontmatter (docs-only update allowed). **Operator may re-enable public generation immediately after pass** — `plan-closure` may follow later.
+
 ---
 
 ## Parent plan
 
-|                         |                                                                                |
-| ----------------------- | ------------------------------------------------------------------------------ |
-| **Parent roadmap**      | [2026-10-30-assistant-roadmap.plan.md](./2026-10-30-assistant-roadmap.plan.md) |
-| **Phase**               | **4** — Production reopening                                                   |
-| **Phase objective**     | Re-enable public generation after verification and operator approval.          |
-| **Entry criteria**      | Phases 0–2 complete; Phase 3 UI verification pass.                             |
-| **Dependencies**        | Prior phases; grounded-plan operational acceptance absorbed here.              |
-| **Completion criteria** | `operational-acceptance` pass + re-enable; roadmap Phase 4 exit criteria met.  |
+|                         |                                                                                                                                                                                                                          |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Parent roadmap**      | [2026-10-30-assistant-roadmap.plan.md](./2026-10-30-assistant-roadmap.plan.md)                                                                                                                                           |
+| **Phase**               | **4** — Production reopening                                                                                                                                                                                             |
+| **Phase objective**     | Re-enable public generation after verification and operator approval.                                                                                                                                                    |
+| **Entry criteria**      | Phases 0–2 complete; Phase 3 UI verification pass.                                                                                                                                                                       |
+| **Dependencies**        | Prior phases; grounded-plan operational acceptance absorbed here.                                                                                                                                                        |
+| **Completion criteria** | **Re-open:** `reopening-checklist` merged + `operational-acceptance` pass recorded + operator re-enable. **Milestone complete:** above + `plan-closure` archive (administrative — **not** a prerequisite for re-enable). |
 
 **Prerequisites:**
 
@@ -98,11 +120,12 @@ Statuses: **Satisfied** (implementation + automated evidence), **Implemented, un
 
 **Maintenance and public-access timeline**
 
-| Window                               | Public generation                                                                                                                                                         |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Default on `main` when env unset** | Gate allows generation; **operator policy** while Phases 2–4 run: set `ASSISTANT_PUBLIC_ENABLED=false` ([maintenance-mode.md](../../docs/assistant/maintenance-mode.md)). |
-| **Through Phase 4 entry**            | Public-off via env while consolidation / verification / acceptance run — not a missing gate.                                                                              |
-| **After Phase 4 exit**               | **On again** — operator re-enable after `operational-acceptance` pass and explicit approval.                                                                              |
+| Window                               | Public generation                                                                                                                                                        |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Code default (`main`, env unset)** | Gate allows generation ([maintenance-mode.md](../../docs/assistant/maintenance-mode.md)).                                                                                |
+| **Production policy (O2, resolved)** | **`ASSISTANT_PUBLIC_ENABLED=false` on production** until `operational-acceptance` pass and explicit operator approval — do not re-enable during planning/docs PRs alone. |
+| **Local / preview**                  | Operator may enable for Phase 3 verification and non-production testing.                                                                                                 |
+| **After operational acceptance**     | Operator sets production env enabled (unset or `true`) and redeploys per reopening checklist.                                                                            |
 
 **Relationship:** Grounded RAG **`operational-acceptance`** and milestone **`plan-closure`** obligations were **transferred** to this plan on 2026-10-30 (see [Transferred obligations](#transferred-obligations-historical-plans)). The historical plan is archived at [archive/2026-10-08-assistant-grounded-rag-generation.plan.md](./archive/2026-10-08-assistant-grounded-rag-generation.plan.md) — **not** an active execution authority.
 
@@ -185,9 +208,13 @@ Use for operator sign-off; expand in PR / gitignored notes as needed.
 
 **Goal:** Code/docs PR that documents **public re-enable** after operational acceptance: unset or `true` `ASSISTANT_PUBLIC_ENABLED`, operator checklist, and how maintenance UI/API behavior maps to env (gate already shipped in Phase 0 — this slice does **not** reimplement disable semantics).
 
-**Acceptance:** Docs and tests reference `ASSISTANT_PUBLIC_ENABLED=false` → public disabled; unset/`true` → public enabled; add `docs/assistant/production-reopening.md` linking [maintenance-mode.md](../../docs/assistant/maintenance-mode.md), Phase 4A/B steps below, and rollback; extend tests only where env-toggle behavior is not already covered (`assistant-api-config.test.ts`, `assistant-page-metadata.test.ts`).
+**Acceptance:**
 
-**Verification:** CI green; manual toggle locally.
+- Add `docs/assistant/production-reopening.md` linking [maintenance-mode.md](../../docs/assistant/maintenance-mode.md), Phase 4A/B, [Operational acceptance record](#operational-acceptance-record), and rollback (O2 production-off until acceptance).
+- Env behavior documented and tested where not already covered (`assistant-api-config.test.ts`, `assistant-page-metadata.test.ts`).
+- **Playwright** (roadmap **O3**): add `e2e/` spec for `/assistant` — submit question, assert loading state, mocked `POST /api/assistant/generate` success body with `claims[]` and inline citations render; **no** live `DATABASE_URL`, **no** OpenAI calls in CI (route interception or test-only mock). `npm run test:e2e` green in CI.
+
+**Verification:** `npm run lint`, `typecheck`, `test`, `build`, `test:e2e`; manual toggle locally.
 
 **Rollback:** Set `ASSISTANT_PUBLIC_ENABLED=false` in Vercel without revert.
 
@@ -220,7 +247,7 @@ Outstanding work from archived plans owns **exactly one** successor below. Do no
 
 - Production ingest and deployed E2E require operator approval; criteria transferred from archived grounded RAG plan.
 
-**Agent instruction:** Do not commit or open a PR. Run only the verification below; write allowed gitignored notes under `.agent-runs/assistant-reopening/` if needed; report verdict; stop.
+**Agent instruction:** Do not commit or open a PR. Run only the verification below; **must** fill [Operational acceptance record](#operational-acceptance-record) in this plan (docs-only PR to update frontmatter/record on pass is allowed). Gitignored `.agent-runs/assistant-reopening/` optional supplement only; report verdict; stop.
 
 **Absorbs:** Grounded RAG **`operational-acceptance`** (Phase A + Phase B). Full criteria preserved from [archived grounded plan — operational-acceptance](./archive/2026-10-08-assistant-grounded-rag-generation.plan.md#slice--operational-acceptance).
 
@@ -262,9 +289,9 @@ Outstanding work from archived plans owns **exactly one** successor below. Do no
 - **Local / staging:** Assembly-mode spot checks; resource bounds; citation-support and attribution checks (Vitest + targeted manual runs as needed).
 - **Deployed:** Multi-turn `/assistant` smoke; citations; abstention; usage footer; rate limits; errors; mobile layout; latency/cost sanity.
 - **Observability (from quality observability plan):** Evaluation rows persist fail-open on success/failure paths when enabled; review CLI usable; disclosure copy correct.
-- **Sign-off:** Operator approval recorded; update [generation-eval-findings.md](../../docs/assistant/generation-eval-findings.md) with Phase A + Phase B notes.
+- **Sign-off:** Complete [Operational acceptance record](#operational-acceptance-record); update [generation-eval-findings.md](../../docs/assistant/generation-eval-findings.md) with Phase A + Phase B notes (no secrets).
 
-**Verdict:** Pass / fail with blockers. **Do not** re-enable public flag without operator approval.
+**Verdict:** Pass / fail with blockers in the operational record. **Do not** re-enable production public flag without operator approval and **pass** verdict.
 
 **Complexity:** **Operator time (L)**
 
@@ -280,7 +307,7 @@ Outstanding work from archived plans owns **exactly one** successor below. Do no
 
 **Agent instruction:** Do not merge. Stop after opening the PR.
 
-**Prerequisites:** `reopening-checklist` merged; `operational-acceptance` verdict **pass**; public re-enabled by operator.
+**Prerequisites:** `reopening-checklist` merged; `operational-acceptance` **pass** recorded; public generation **re-enabled** on production by operator. May run **after** re-enable — not a gate for re-enable.
 
 **Deliverables:**
 
@@ -294,7 +321,9 @@ Outstanding work from archived plans owns **exactly one** successor below. Do no
 
 ---
 
-## Agent prompts (copy/paste for Cursor)
+## Agent prompts (copy/paste for Cursor) — active slices only
+
+The [Reopening checklist (reference)](#reopening-checklist-reference) and [Transferred obligations](#transferred-obligations-historical-plans) tables are operator reference — not greenfield implementation specs.
 
 ### reopening-checklist
 
@@ -307,11 +336,11 @@ Authority: Open PR only — implement and open the PR; do not merge.
 
 Topology: start from latest origin/main; branch represents only this slice; PR base must be main.
 
-Prerequisites: Phases 0–3 complete on main per roadmap (Phase 0 maintenance shipped; Phase 1 exit including #107 merged; Phase 2 consolidation; Phase 3 UI verification pass).
+Prerequisites: Phase 3 functional-verification sign-off in 03 Verification record (archived 03 plan OK).
 
-Deliverables: documented reopening checklist; operator path to **re-enable** public generation (`ASSISTANT_PUBLIC_ENABLED` unset/`true`, link maintenance-mode.md); tests for enabled vs disabled env. Mark reopening-checklist completed in plan frontmatter in this PR.
+Deliverables: docs/assistant/production-reopening.md; Playwright /assistant smoke with mocked POST /api/assistant/generate (claims + citations UI; no live DATABASE_URL or OpenAI in CI); env toggle tests/docs as needed. Mark reopening-checklist completed in plan frontmatter in this PR.
 
-Verification: npm run lint, typecheck, test, build.
+Verification: npm run lint, typecheck, test, build, test:e2e.
 ```
 
 ### operational-acceptance
@@ -321,17 +350,17 @@ Verification: npm run lint, typecheck, test, build.
 
 Run manual verification gate operational-acceptance only.
 
-Authority: Manual verification gate — no commit, no PR.
+Authority: Manual verification gate — fill Operational acceptance record in plan; optional docs-only PR to update record/frontmatter on pass; no implementation PR.
 
-Topology: N/A — manual verification only; do not open a PR for this slice.
+Topology: N/A — manual verification only; do not open an implementation PR for this slice.
 
-Do not re-enable public assistant without explicit operator approval in session.
+Do not change production ASSISTANT_PUBLIC_ENABLED without explicit operator approval in session.
 
-Prerequisites: Phases 0–3 complete on main (Phase 0 maintenance shipped; Phase 1 exit including #107 merged; Phase 2 consolidation; Phase 3 UI verification pass). Operator approval required for production ingest (Phase A) and public re-enable.
+Prerequisites: reopening-checklist on main; Phase 3 verification signed; production still public-off (O2) until pass.
 
-Deliverables: execute Phase A + Phase B checklist in plan; optional notes in .agent-runs/assistant-reopening/; report pass/fail and blockers.
+Deliverables: Phase A + Phase B per plan; complete Operational acceptance record (required); optional .agent-runs/assistant-reopening/ supplement only.
 
-Verification: operator sign-off recorded; Phase A + Phase B checklist complete per plan.
+Verification: production final smoke for sign-off (O4); operator sign-off in record.
 ```
 
 ### plan-closure
@@ -339,24 +368,25 @@ Verification: operator sign-off recorded; Phase A + Phase B checklist complete p
 ```text
 @.cursor/plans/2026-10-30-assistant-04-production-reopening.plan.md
 
-Execute only plan-closure after operational-acceptance pass and public re-enable approved.
+Execute only plan-closure after operational-acceptance pass and production re-enable. plan-closure does not gate re-enable.
 
 Authority: Open PR only — docs-only; do not merge.
 
 Topology: start from latest origin/main; branch represents only this slice; PR base must be main.
 
-Deliverables: archive reopening plan; update architecture-direction, rag-generation-direction, generation-eval-findings; roadmap Phase 4 complete. Do not re-archive historical plans (already transferred 2026-10-30).
+Deliverables: archive this plan; update architecture-direction, rag-generation-direction, generation-eval-findings, cross-repository-source-inventory; roadmap Phase 4 complete.
 
-Verification: npm run validate:plans (or CI Validate plans job equivalent).
+Verification: npm run validate:plans (or CI Validate plans job).
 ```
 
 ---
 
 ## Resumption checklist (Phase 4)
 
-1. Confirm Phase 3 [Verification record](./2026-10-29-assistant-03-conversational-ui.plan.md#verification-record) sign-off exists.
-2. Merge `reopening-checklist` if not already on `main`.
-3. Operator session: Phase 4A with approved production `DATABASE_URL` — **no ingest without approval**.
-4. Phase 4B deployed smoke; record verdict under `.agent-runs/assistant-reopening/` (gitignored) optional.
-5. Operator re-enables `ASSISTANT_PUBLIC_ENABLED` on production.
-6. `plan-closure` docs PR → archive this plan; update roadmap Phase 4 complete.
+1. Confirm Phase 3 [Verification record](./2026-10-29-assistant-03-conversational-ui.plan.md#verification-record) sign-off (archived 03 plan link OK).
+2. Confirm production still **`ASSISTANT_PUBLIC_ENABLED=false`** (O2) until acceptance completes.
+3. Merge `reopening-checklist` (includes Playwright smoke O3) if not on `main`.
+4. Phase 4A — operator-approved production ingest; fill operational record Phase A rows.
+5. Phase 4B — **production** final smoke (O4); complete [Operational acceptance record](#operational-acceptance-record).
+6. Operator re-enables production public generation.
+7. `plan-closure` when convenient — archives plan; **does not** block step 6.
