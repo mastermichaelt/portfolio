@@ -106,6 +106,7 @@ describe("application layering guard", () => {
 
     expect(computed.length).toBe(baseline.length);
     expect(inventory.total).toBe(computed.length);
+    expect(baseline.length).toBe(0);
 
     const generationAllowlist = loadGenerationTreeAllowlist(generationPath);
     expect(generationAllowlist).toEqual(listGenerationTreeFiles(repoRoot));
@@ -246,6 +247,42 @@ describe("application layering guard", () => {
     }
     expect(result.code).toBe("baseline_correspondence_mismatch");
     expect(result.extraInBaseline?.length).toBe(1);
+  });
+
+  it("rejects lib/assistant production imports resolving to scripts/assistant (steady-state deny)", () => {
+    const tempRoot = makeTempRoot("lib-assistant-scripts-");
+    const paths = writeMiniRepo({
+      root: tempRoot,
+      libSource: `import { resolveGenerationConfig } from "@/scripts/assistant/generation/generation-config.mjs";\nexport const x = resolveGenerationConfig;\n`,
+      tier1Baseline: [],
+    });
+    writeFileSync(
+      join(tempRoot, "scripts/assistant/generation/generation-config.mjs"),
+      "export const resolveGenerationConfig = () => ({});\n",
+    );
+
+    const computed = computeForbiddenTier1Edges(tempRoot);
+    expect(computed.length).toBeGreaterThan(0);
+    expect(computed[0]?.consumer).toBe("lib/probe.ts");
+
+    const correspondence = verifyTier1Baseline({
+      computed,
+      baseline: [],
+      mergeBaseBaseline: [],
+    });
+    expect(correspondence.ok).toBe(false);
+
+    const repo = verifyRepoApplicationLayering({
+      repoRoot: tempRoot,
+      paths,
+      testOverrides: {
+        skipGit: true,
+        skipBranchFreshness: true,
+        trustedTier1Baseline: [],
+        trustedGenerationTreeAllowlist: [],
+      },
+    });
+    expect(repo.ok).toBe(false);
   });
 
   it("rejects reintroduced tier-1 imports when baseline was already shrunk", () => {

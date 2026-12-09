@@ -98,4 +98,4 @@ Guardrails must be **self-testing**. Phase 2 `module-boundaries` adds a suite (e
 
 ## Agent pointer
 
-When adding portfolio **product** behavior: implement under `lib/**` (TypeScript default); wire `app/api` or `scripts/` as thin adapters. Do not add `app/` or `lib/` imports that resolve to `scripts/**` for product paths. Full assistant rules: Phase 2 plan and [AGENTS.md](../../AGENTS.md) (updated in `module-boundaries` implementation PR).
+When adding portfolio **product** behavior: implement under `lib/**` (TypeScript default); wire `app/api` or `scripts/` as thin adapters. Do not add `app/` or `lib/` imports that resolve to `scripts/**` for product paths (tier-1 baseline is empty — permanent deny). Full assistant rules: [AGENTS.md](../../AGENTS.md) and shipped Phase 2 evidence in [architecture-direction.md](../../docs/assistant/architecture-direction.md).

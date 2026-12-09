@@ -6,7 +6,7 @@ import {
   SUPPORTED_EMBEDDING_MODEL,
 } from "@/scripts/assistant/embeddings/index-config.mjs";
 import { requestEmbeddingsBatch } from "@/scripts/assistant/embeddings/openai-embeddings.mjs";
-import { requestChatCompletionJson } from "@/scripts/assistant/generation/openai-chat.mjs";
+import { requestChatCompletionJson } from "@/lib/assistant/providers/llm";
 import {
   buildOpenAIRequestHeaders,
   resolveOpenAIProjectId,
