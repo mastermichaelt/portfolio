@@ -19,7 +19,7 @@ todos:
     status: completed
   - id: evaluation-and-supporting
     content: "PR: consolidate remaining production lib→scripts imports; providers/embeddings TS"
-    status: pending
+    status: completed
   - id: cli-retirement
     content: "PR: remove superseded CLIs; thin operational adapters; docs and package scripts"
     status: pending

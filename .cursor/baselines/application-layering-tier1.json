@@ -1,47 +1,4 @@
 {
   "version": 1,
-  "edges": [
-    {
-      "consumer": "lib/assistant/db/ingest-sync.ts",
-      "specifier": "@/scripts/assistant/embeddings/embedding-config.mjs",
-      "resolved": "scripts/assistant/embeddings/embedding-config.mjs",
-      "owningSlice": "evaluation-and-supporting",
-      "kind": "shared-implementation"
-    },
-    {
-      "consumer": "lib/assistant/db/ingest-sync.ts",
-      "specifier": "@/scripts/assistant/embeddings/index-config.mjs",
-      "resolved": "scripts/assistant/embeddings/index-config.mjs",
-      "owningSlice": "evaluation-and-supporting",
-      "kind": "shared-implementation"
-    },
-    {
-      "consumer": "lib/assistant/db/ingest-sync.ts",
-      "specifier": "@/scripts/assistant/ingest/vector-format.mjs",
-      "resolved": "scripts/assistant/ingest/vector-format.mjs",
-      "owningSlice": "evaluation-and-supporting",
-      "kind": "shared-implementation"
-    },
-    {
-      "consumer": "lib/assistant/db/ingest-sync.ts",
-      "specifier": "@/scripts/assistant/retrieval/unit-schema.mjs",
-      "resolved": "scripts/assistant/retrieval/unit-schema.mjs",
-      "owningSlice": "evaluation-and-supporting",
-      "kind": "shared-implementation"
-    },
-    {
-      "consumer": "lib/assistant/db/search.ts",
-      "specifier": "@/scripts/assistant/embeddings/index-config.mjs",
-      "resolved": "scripts/assistant/embeddings/index-config.mjs",
-      "owningSlice": "evaluation-and-supporting",
-      "kind": "shared-implementation"
-    },
-    {
-      "consumer": "lib/assistant/db/search.ts",
-      "specifier": "@/scripts/assistant/ingest/vector-format.mjs",
-      "resolved": "scripts/assistant/ingest/vector-format.mjs",
-      "owningSlice": "evaluation-and-supporting",
-      "kind": "shared-implementation"
-    }
-  ]
+  "edges": []
 }
