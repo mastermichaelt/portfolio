@@ -2,7 +2,7 @@
 title: Portfolio assistant architecture direction
 subtitle: Another view over published knowledge — not a site redesign
 status: draft
-version: 0.4.4
+version: 0.4.5
 updated: 2026-12-09
 related:
   - docs/assistant/prior-art.md
@@ -87,13 +87,13 @@ Design background for the generation contract: [rag-generation-direction.md](./r
 
 **Planned work (roadmap — not implied shipped).** Orchestration: [2026-10-30-assistant-roadmap.plan.md](../../.cursor/plans/2026-10-30-assistant-roadmap.plan.md).
 
-| Phase | Intent                                                                                                                                               | Status on `main`                                                                                                                                                                               |
-| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **0** | Reversible **maintenance mode** (public generation off)                                                                                              | **Shipped** — `ASSISTANT_PUBLIC_ENABLED` ([maintenance-mode.md](./maintenance-mode.md))                                                                                                        |
-| **1** | Generation **validation recovery** ([PR #107](https://github.com/mastermichaelt/portfolio/pull/107)) + observability                                 | **Shipped** (2026-10-30)                                                                                                                                                                       |
-| **2** | TypeScript **service consolidation**, **layering enforcement** ([application-layering.md](../../.cursor/standards/application-layering.md)), **Zod** | **Shipped** (2026-12-09) — [archive/02-typescript-consolidation](../../.cursor/plans/archive/2026-10-30-assistant-02-typescript-consolidation.plan.md); tier-1 deny permanent (empty baseline) |
-| **3** | Conversational UI verification                                                                                                                       | **Active next** — [03-conversational-ui](../../.cursor/plans/2026-10-29-assistant-03-conversational-ui.plan.md)                                                                                |
-| **4** | Production **operational acceptance** and public **reopen**                                                                                          | Queued after Phase 3 verification                                                                                                                                                              |
+| Phase | Intent                                                                                                                                               | Status on `main`                                                                                                                                                                                                                                              |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **0** | Reversible **maintenance mode** (public generation off)                                                                                              | **Shipped** — `ASSISTANT_PUBLIC_ENABLED` ([maintenance-mode.md](./maintenance-mode.md))                                                                                                                                                                       |
+| **1** | Generation **validation recovery** ([PR #107](https://github.com/mastermichaelt/portfolio/pull/107)) + observability                                 | **Shipped** (2026-10-30)                                                                                                                                                                                                                                      |
+| **2** | TypeScript **service consolidation**, **layering enforcement** ([application-layering.md](../../.cursor/standards/application-layering.md)), **Zod** | **Shipped** (2026-12-09) — [archive/02-typescript-consolidation](../../.cursor/plans/archive/2026-10-30-assistant-02-typescript-consolidation.plan.md); tier-1 deny permanent (empty baseline)                                                                |
+| **3** | Conversational UI verification (presentation + local live API)                                                                                       | **Active** — UI shipped [PR #104](https://github.com/mastermichaelt/portfolio/pull/104); **`functional-verification` outstanding** — [03 plan Verification record](../../.cursor/plans/2026-10-29-assistant-03-conversational-ui.plan.md#verification-record) |
+| **4** | Production **operational acceptance** and public **reopen**                                                                                          | Queued after Phase 3 exit — [04-production-reopening](../../.cursor/plans/2026-10-30-assistant-04-production-reopening.plan.md)                                                                                                                               |
 
 **Public access today:** Generation and `/assistant` are **enabled** on `main` unless operators set `ASSISTANT_PUBLIC_ENABLED=false`.
 
@@ -108,7 +108,9 @@ Design background for the generation contract: [rag-generation-direction.md](./r
 
 When maintenance or consolidation phases land, the assistant layers on top of the existing site without redesigning it. Portfolio presentation continues through `PortfolioRepository` → `content/`; corpus producers normalize curated sources alongside selected repositories and published writing into the OKF pipeline.
 
-**Documentation reconciliation (deferred).** [cross-repository-source-inventory.md](./cross-repository-source-inventory.md) still lists RAG answer generation as not implemented (pre-existing drift). Reconcile in Phase 4 `plan-closure` — not referenced by Phase 0 maintenance instructions; does not block Phase 0.
+**Documentation reconciliation (deferred).** [cross-repository-source-inventory.md](./cross-repository-source-inventory.md) still lists RAG answer generation as not implemented (pre-existing drift; see inventory status table). Reconcile in Phase 4 `plan-closure` ([04 plan](../../.cursor/plans/2026-10-30-assistant-04-production-reopening.plan.md#slice--plan-closure)) — does not block Phase 3 local verification.
+
+**Orchestration baseline (2026-12-09):** Roadmap reconciliation on `origin/main` at `f0c011995ab00f8ad1ac98143fe20d5ab8972b40` after Phase 2 closure [PR #166](https://github.com/mastermichaelt/portfolio/pull/166). Session-local chat on `/assistant` is **not** contextual multi-turn AI — see [roadmap product direction](../../.cursor/plans/2026-10-30-assistant-roadmap.plan.md#product-direction-contextual-multi-turn-not-committed).
 
 ## Corpus boundary
 
@@ -493,6 +495,7 @@ later experiments as justified:
 
 | Date       | Change                                                                                                                                                                                                                                                                                                                 |
 | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-09 | Roadmap reconciliation (Phases 3–5) — Phase 3 implementation vs verification split; durable Verification record in 03 plan; Phase 4 matrix in 04 plan; baseline `f0c01199`                                                                                                                                             |
 | 2026-12-09 | Phase 2 **plan-closure** — child plan archived; roadmap Phase 2 complete; Phase 3 verification **active next**                                                                                                                                                                                                         |
 | 2026-12-09 | Phase 2 steady state — TS-first `lib/assistant/generation/**`, permanent tier-1 layering, trimmed generation CLI shims                                                                                                                                                                                                 |
 | 2026-10-30 | Reconcile **current implementation** with shipped RAG API/UI; distinguish roadmap phases 0–4; defer [cross-repository-source-inventory.md](./cross-repository-source-inventory.md) reconciliation to Phase 4 plan-closure                                                                                              |

@@ -16,6 +16,68 @@ isProject: false
 
 # Assistant production reopening
 
+## Reconciliation baseline
+
+| Field                   | Value                                                                                                                                                                    |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Reconciliation date** | 2026-12-09                                                                                                                                                               |
+| **Baseline commit**     | `f0c011995ab00f8ad1ac98143fe20d5ab8972b40` (`origin/main` after [PR #166](https://github.com/mastermichaelt/portfolio/pull/166))                                         |
+| **Entry gate**          | Phase 3 `functional-verification` pass recorded in [03-conversational-ui — Verification record](./2026-10-29-assistant-03-conversational-ui.plan.md#verification-record) |
+
+Phase 4 **does not** repeat Phase 3 UI verification. It owns **production** ingest, deployed smoke, operator re-enable, and transferred historical acceptance.
+
+## Reconciliation matrix (2026-12-09)
+
+Statuses: **Satisfied** (implementation + automated evidence), **Implemented, unverified** (code on `main`, needs operator/live proof), **Outstanding** (planned slice work), **Deferred** (Phase 5 or owner decision), **Superseded**.
+
+| Requirement area                                           | Status                          | Owner / slice                             | Evidence on `main`                                                                                                                                                       |
+| ---------------------------------------------------------- | ------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Maintenance gate + disable semantics                       | **Satisfied**                   | Shipped Phase 0                           | [PR #109](https://github.com/mastermichaelt/portfolio/pull/109); [`maintenance-mode.md`](../../docs/assistant/maintenance-mode.md); `tests/assistant-api-config.test.ts` |
+| Re-enable operator procedure                               | **Outstanding**                 | `reopening-checklist`                     | Flag docs exist; **`docs/assistant/production-reopening.md` not created**                                                                                                |
+| Production Vercel env (DATABASE_URL, OpenAI, flags)        | **Implemented, unverified**     | `operational-acceptance` Phase B          | `.env.example`; operator-owned                                                                                                                                           |
+| DB schema + Drizzle migrations                             | **Satisfied** (code)            | Phase 4A operator                         | `db/schema.ts`, `drizzle/`; `tests/assistant-db*.test.ts`, `assistant-db-cli.test.ts`                                                                                    |
+| Production `assistant:db:migrate` + `verify`               | **Implemented, unverified**     | Phase 4A                                  | Operator scripts; Neon direct URL                                                                                                                                        |
+| Corpus build + pinned fixtures                             | **Satisfied**                   | —                                         | `npm run okf:build`; `tests/okf-content-coverage.test.ts`                                                                                                                |
+| Production `assistant:ingest` + index parity               | **Implemented, unverified**     | Phase 4A                                  | `lib/assistant/db/ingest-sync.ts`; `tests/assistant-ingest*.test.ts`                                                                                                     |
+| Retrieval smoke (`assistant:retrieve`)                     | **Implemented, unverified**     | Phase 4A                                  | `tests/assistant-retrieve.test.ts`, `assistant-retrieval-eval.test.ts` (credentials-gated)                                                                               |
+| Generation quality + assembly eval                         | **Satisfied** (CI fixtures)     | Phase 4A smoke                            | `tests/assistant-generation-*.test.ts`, `assistant:generation:eval` shim                                                                                                 |
+| Recovery + abstention (post-#107, Zod)                     | **Satisfied**                   | —                                         | [PR #107](https://github.com/mastermichaelt/portfolio/pull/107); Phase 2 `lib/assistant/generation/`; recovery tests                                                     |
+| Rate limiting + storage fail-closed                        | **Satisfied**                   | —                                         | `tests/assistant-api-rate-limit.test.ts`; 429/503 in `handle-generate-post.ts`                                                                                           |
+| Privacy (evaluation rows, no PII telemetry)                | **Satisfied** (code + tests)    | Phase 4B review                           | [evaluation-observability.md](../../docs/assistant/evaluation-observability.md); `assistant-evaluation*.test.ts`; `generation-telemetry.ts`                              |
+| PostHog generation events                                  | **Implemented, unverified**     | Phase 4B                                  | `assistant_generation_*` events in `run-generation.ts` — production dashboard review                                                                                     |
+| Evaluation persist fail-open                               | **Satisfied**                   | Phase 4B                                  | `persistGenerationEvaluationSafely`; API tests                                                                                                                           |
+| Observability CLIs                                         | **Satisfied**                   | Phase 4B                                  | `assistant:evaluation:review`, cleanup scripts                                                                                                                           |
+| Latency / token cost sanity                                | **Implemented, unverified**     | Phase 4B manual                           | Usage footer UI; telemetry token fields                                                                                                                                  |
+| Conversational `/assistant` deployed UX                    | **Implemented, unverified**     | Phase 3 record + Phase 4B smoke           | UI on `main`; Phase 3 local verification is prerequisite                                                                                                                 |
+| End-to-end deployed acceptance                             | **Outstanding**                 | `operational-acceptance` Phase B          | No Playwright `/assistant` spec ([roadmap Playwright assessment](./2026-10-30-assistant-roadmap.plan.md#playwright-coverage-phases-35))                                  |
+| Rollback (env-only public off)                             | **Satisfied**                   | —                                         | `maintenance-mode.md` rollback section                                                                                                                                   |
+| Doc: `cross-repository-source-inventory.md` RAG row        | **Outstanding**                 | `plan-closure`                            | Still says RAG **not implemented** — drift                                                                                                                               |
+| Doc: `architecture-direction` / `rag-generation-direction` | **Outstanding**                 | `plan-closure`                            | Active orchestration pointers                                                                                                                                            |
+| Doc: `generation-eval-findings.md` ops notes               | **Outstanding**                 | `operational-acceptance` + `plan-closure` | Operator sign-off                                                                                                                                                        |
+| Automated corpus sync / unattended ingest                  | **Deferred**                    | Phase 5+ / future plan                    | [architecture-direction — Corpus synchronization](../../docs/assistant/architecture-direction.md#future-direction--corpus-synchronization)                               |
+| Contextual multi-turn AI                                   | **Deferred** (product decision) | Roadmap — not Phase 4 blocker             | Stateless contract intentional                                                                                                                                           |
+
+### Genuine reopening blockers vs optional improvements
+
+| Blockers (must pass before public re-enable)                             | Optional (not gating Phase 4 exit)                             |
+| ------------------------------------------------------------------------ | -------------------------------------------------------------- |
+| Phase 3 verification record signed off                                   | Playwright `/assistant` happy-path spec                        |
+| Phase 4A production ingest + migrate/verify + retrieval/generation smoke | Deterministic `{ question }` fetch contract test               |
+| Phase 4B deployed smoke + observability review + operator approval       | Remove unused `AssistantQuestionForm` / `AssistantAnswerPanel` |
+| `reopening-checklist` merged (documented operator path)                  | Streaming / SSE UX                                             |
+| `plan-closure` after re-enable                                           | Corpus automation                                              |
+
+### Environment-dependent verification (do not run in CI by default)
+
+| Activity                             | Requires                                               | Phase                               |
+| ------------------------------------ | ------------------------------------------------------ | ----------------------------------- |
+| Local live generate + `/assistant`   | `DATABASE_URL`, `OPENAI_API_KEY`, ingest on target DB  | Phase 3 (`functional-verification`) |
+| Production Neon migrate/ingest       | Operator-approved `DATABASE_URL`, Embeddings API spend | Phase 4A                            |
+| Deployed smoke / rate-limit behavior | Preview or production URL, env flags                   | Phase 4B                            |
+| PostHog production dashboard         | Project access                                         | Phase 4B                            |
+
+---
+
 ## Parent plan
 
 |                         |                                                                                |
@@ -32,7 +94,7 @@ isProject: false
 - **Phase 0 maintenance mode shipped** ([PR #109](https://github.com/mastermichaelt/portfolio/pull/109)) — reversible `ASSISTANT_PUBLIC_ENABLED` gate on `main`.
 - Phase 1 PR #107 merged on `main`.
 - Phase 2 TypeScript consolidation **and layering enforcement** complete (Zod, permanent tier-1 deny of `app/` + `lib/` imports resolving under `scripts/**`, negative guard suite).
-- Phase 3 conversational UI verified against API (UI already on `main`; regression pass only unless API changed).
+- Phase 3 **`functional-verification` pass** recorded in [03 — Verification record](./2026-10-29-assistant-03-conversational-ui.plan.md#verification-record) (local live API preferred; not production acceptance).
 
 **Maintenance and public-access timeline**
 
@@ -123,7 +185,7 @@ Use for operator sign-off; expand in PR / gitignored notes as needed.
 
 **Goal:** Code/docs PR that documents **public re-enable** after operational acceptance: unset or `true` `ASSISTANT_PUBLIC_ENABLED`, operator checklist, and how maintenance UI/API behavior maps to env (gate already shipped in Phase 0 — this slice does **not** reimplement disable semantics).
 
-**Acceptance:** Docs and tests reference `ASSISTANT_PUBLIC_ENABLED=false` → public disabled; unset/`true` → public enabled; reopening checklist wired in repo docs (e.g. `docs/assistant/production-reopening.md`).
+**Acceptance:** Docs and tests reference `ASSISTANT_PUBLIC_ENABLED=false` → public disabled; unset/`true` → public enabled; add `docs/assistant/production-reopening.md` linking [maintenance-mode.md](../../docs/assistant/maintenance-mode.md), Phase 4A/B steps below, and rollback; extend tests only where env-toggle behavior is not already covered (`assistant-api-config.test.ts`, `assistant-page-metadata.test.ts`).
 
 **Verification:** CI green; manual toggle locally.
 
@@ -167,7 +229,7 @@ Outstanding work from archived plans owns **exactly one** successor below. Do no
 - **Phase 0:** Reversible maintenance gate **shipped** on `main` ([PR #109](https://github.com/mastermichaelt/portfolio/pull/109)) — unset env allows public generation; **operator policy** may keep `ASSISTANT_PUBLIC_ENABLED=false` through Phases 2–4 (not a missing gate).
 - **Phase 1:** [Phase 1 exit criteria](./archive/2026-10-29-assistant-01-quality-observability.plan.md#phase-1-exit-criteria) met on `main` (2026-10-30) — observability confirmed; **[PR #107](https://github.com/mastermichaelt/portfolio/pull/107) merged**; recovery and evidence-integrity tests pass.
 - **Phase 2:** TypeScript consolidation **and layering enforcement** complete on `main` (Zod, permanent tier-1 deny of imports resolving under `scripts/**`, negative guard suite).
-- **Phase 3:** Conversational UI **verification pass** against live API ([03-conversational-ui](./2026-10-29-assistant-03-conversational-ui.plan.md)).
+- **Phase 3:** **`functional-verification` pass** recorded in [03 — Verification record](./2026-10-29-assistant-03-conversational-ui.plan.md#verification-record) and `plan-closure` archived or pending only after pass.
 - Drizzle foundation + queries on `main`; migration cutover gate satisfied (`drizzle-migration-cutover` cancelled — Strategy A).
 - `generation-api`, `/assistant` UI, and conversational UX on `main`.
 - **Operator approval** still required before production `assistant:ingest` (Phase A) and before public re-enable (Phase B / reopen).
@@ -287,3 +349,14 @@ Deliverables: archive reopening plan; update architecture-direction, rag-generat
 
 Verification: npm run validate:plans (or CI Validate plans job equivalent).
 ```
+
+---
+
+## Resumption checklist (Phase 4)
+
+1. Confirm Phase 3 [Verification record](./2026-10-29-assistant-03-conversational-ui.plan.md#verification-record) sign-off exists.
+2. Merge `reopening-checklist` if not already on `main`.
+3. Operator session: Phase 4A with approved production `DATABASE_URL` — **no ingest without approval**.
+4. Phase 4B deployed smoke; record verdict under `.agent-runs/assistant-reopening/` (gitignored) optional.
+5. Operator re-enables `ASSISTANT_PUBLIC_ENABLED` on production.
+6. `plan-closure` docs PR → archive this plan; update roadmap Phase 4 complete.
