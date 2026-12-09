@@ -13,7 +13,7 @@ todos:
     status: completed
   - id: zod-structural
     content: "PR: Zod owns structural model JSON; preserve evidence-integrity validators and recovery"
-    status: pending
+    status: completed
   - id: evaluation-and-supporting
     content: "PR: consolidate remaining production lib→scripts imports; providers/embeddings TS"
     status: pending

@@ -1,18 +1,23 @@
-// @ts-nocheck — behavior port from scripts; structural typing lands in zod-structural.
 /**
  * Classifies validation errors for recovery policy and operator diagnostics.
- * Error strings originate from response-schema.mjs and validate-response.mjs.
+ * Error strings originate from structural-schema.ts and validate-response.ts.
  */
 
-/** @typedef {'schema' | 'citation_recoverable' | 'citation_integrity' | 'url_integrity' | 'presentation' | 'evidence_requirement' | 'unknown'} ValidationIssueCategory */
+export type ValidationIssueCategory =
+  | "schema"
+  | "citation_recoverable"
+  | "citation_integrity"
+  | "url_integrity"
+  | "presentation"
+  | "evidence_requirement"
+  | "unknown";
 
-/** @typedef {'schema_parse' | 'evidence_integrity' | 'presentation'} ValidationStage */
+export type ValidationStage =
+  "schema_parse" | "evidence_integrity" | "presentation";
 
-/**
- * @param {string} error
- * @returns {ValidationIssueCategory}
- */
-export function categorizeValidationError(error) {
+export function categorizeValidationError(
+  error: string,
+): ValidationIssueCategory {
   const message = error.toLowerCase();
 
   if (
@@ -64,13 +69,10 @@ export function categorizeValidationError(error) {
   return "unknown";
 }
 
-/**
- * @param {string[]} errors
- * @returns {Record<ValidationIssueCategory, number>}
- */
-export function summarizeValidationIssues(errors) {
-  /** @type {Record<ValidationIssueCategory, number>} */
-  const counts = {
+export function summarizeValidationIssues(
+  errors: string[],
+): Record<ValidationIssueCategory, number> {
+  const counts: Record<ValidationIssueCategory, number> = {
     schema: 0,
     citation_recoverable: 0,
     citation_integrity: 0,
@@ -88,11 +90,7 @@ export function summarizeValidationIssues(errors) {
   return counts;
 }
 
-/**
- * @param {string[]} errors
- * @returns {ValidationStage}
- */
-export function inferValidationStage(errors) {
+export function inferValidationStage(errors: string[]): ValidationStage {
   const summary = summarizeValidationIssues(errors);
   if (summary.schema > 0) {
     return "schema_parse";
@@ -108,15 +106,9 @@ export function inferValidationStage(errors) {
   return "presentation";
 }
 
-/**
- * Stable codes for logs/telemetry (no raw claim text).
- *
- * @param {string[]} errors
- * @returns {string[]}
- */
-export function stableValidationIssueCodes(errors) {
-  /** @type {Set<string>} */
-  const codes = new Set();
+/** Stable codes for logs/telemetry (no raw claim text). */
+export function stableValidationIssueCodes(errors: string[]): string[] {
+  const codes = new Set<string>();
   const summary = summarizeValidationIssues(errors);
   for (const [category, count] of Object.entries(summary)) {
     if (count > 0) {

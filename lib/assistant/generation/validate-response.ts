@@ -1,4 +1,4 @@
-// @ts-nocheck — behavior port from scripts; structural typing lands in zod-structural.
+import type { EvidencePacket } from "./evidence-packet";
 import {
   collectApprovedEvidenceUrls,
   extractHttpUrlsFromText,
@@ -9,25 +9,23 @@ import {
   parseAssistantGenerationResponse,
   parseAssistantModelGenerationResponse,
 } from "./response-schema";
+import type {
+  AssistantCitation,
+  AssistantGenerationResponse,
+  AssistantModelGenerationResponse,
+} from "./response-schema";
 
-/** @typedef {import("./evidence-packet.mjs").EvidencePacket} EvidencePacket */
-/** @typedef {import("./response-schema").AssistantCitation} AssistantCitation */
-/** @typedef {import("./response-schema").AssistantGenerationResponse} AssistantGenerationResponse */
-/** @typedef {import("./response-schema").AssistantModelGenerationResponse} AssistantModelGenerationResponse */
+export type ValidationResult = {
+  valid: boolean;
+  errors: string[];
+};
 
-/**
- * @typedef {object} ValidationResult
- * @property {boolean} valid
- * @property {string[]} errors
- */
-
-/**
- * @param {AssistantCitation[]} citations
- * @param {EvidencePacket} packet
- * @param {string} pathPrefix
- * @param {string[]} errors
- */
-function validateCitationsAgainstPacket(citations, packet, pathPrefix, errors) {
+function validateCitationsAgainstPacket(
+  citations: AssistantCitation[],
+  packet: EvidencePacket,
+  pathPrefix: string,
+  errors: string[],
+): void {
   const registryByEvidenceId = new Map(
     packet.entries.map((entry) => [entry.evidence_id, entry]),
   );
@@ -65,14 +63,13 @@ function validateCitationsAgainstPacket(citations, packet, pathPrefix, errors) {
 
 /**
  * Deterministic structural rules on the model JSON (before semantic eval).
- *
- * @param {AssistantModelGenerationResponse} model
- * @param {EvidencePacket} packet
- * @returns {ValidationResult}
+ * Evidence-integrity rules — structural shape is owned by Zod in structural-schema.ts.
  */
-export function validateStructuralModelResponse(model, packet) {
-  /** @type {string[]} */
-  const errors = [];
+export function validateStructuralModelResponse(
+  model: AssistantModelGenerationResponse,
+  packet: EvidencePacket,
+): ValidationResult {
+  const errors: string[] = [];
 
   const parsed = parseAssistantModelGenerationResponse(model);
   if (!parsed.ok) {
@@ -152,12 +149,10 @@ export function validateStructuralModelResponse(model, packet) {
   return { valid: errors.length === 0, errors };
 }
 
-/**
- * @param {unknown} response
- * @param {EvidencePacket} packet
- * @returns {ValidationResult}
- */
-export function validateCitationIntegrity(response, packet) {
+export function validateCitationIntegrity(
+  response: unknown,
+  packet: EvidencePacket,
+): ValidationResult {
   const parsed = parseAssistantGenerationResponse(response);
   if (!parsed.ok) {
     return { valid: false, errors: parsed.errors };
@@ -166,12 +161,10 @@ export function validateCitationIntegrity(response, packet) {
   return validateCitationIntegrityForParsedResponse(parsed.value, packet);
 }
 
-/**
- * @param {AssistantGenerationResponse} response
- * @param {EvidencePacket} packet
- * @returns {ValidationResult}
- */
-export function validateCitationIntegrityForParsedResponse(response, packet) {
+export function validateCitationIntegrityForParsedResponse(
+  response: AssistantGenerationResponse,
+  packet: EvidencePacket,
+): ValidationResult {
   const model = {
     claims: response.claims,
     support_level: response.support_level,
@@ -183,11 +176,10 @@ export function validateCitationIntegrityForParsedResponse(response, packet) {
 
 /**
  * Full runtime validation: structural rules + citation integrity (same pass).
- *
- * @param {AssistantModelGenerationResponse} model
- * @param {EvidencePacket} packet
- * @returns {ValidationResult}
  */
-export function validateGenerationResponse(model, packet) {
+export function validateGenerationResponse(
+  model: AssistantModelGenerationResponse,
+  packet: EvidencePacket,
+): ValidationResult {
   return validateStructuralModelResponse(model, packet);
 }
