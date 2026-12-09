@@ -27,7 +27,7 @@ isProject: false
 **Deferred / not done here:**
 
 - Enabling public generation stays gated by [`2026-10-30-assistant-04-production-reopening.plan.md`](../2026-10-30-assistant-04-production-reopening.plan.md); `ASSISTANT_PUBLIC_ENABLED` was untouched.
-- The later TypeScript port of `requestChatCompletionJson` ([`2026-10-30-assistant-02-typescript-consolidation.plan.md`](../2026-10-30-assistant-02-typescript-consolidation.plan.md)) carries the new request body with it.
+- The later TypeScript port of `requestChatCompletionJson` ([`2026-10-30-assistant-02-typescript-consolidation.plan.md`](./2026-10-30-assistant-02-typescript-consolidation.plan.md)) carries the new request body with it.
 - Embeddings (`text-embedding-3-small`), fallback models, and comparative model evaluation remained out of scope.
 
 # Assistant GPT-5.6 Terra migration
@@ -84,7 +84,7 @@ The repository integration branch is `main`. Every slice starts from and targets
 - **Visitor-facing display:** [`lib/assistant/ui/format-usage-footer.ts`](../../../lib/assistant/ui/format-usage-footer.ts) maps only `gpt-4o-mini` and `gpt-4o`. `completion.model` echoes the requested alias, so Terra would render as the raw `gpt-5.6-terra` without a new entry.
 - **Tests:** no existing test asserts the request body, the model default, or the override. All chat tests use mocked `fetch`.
 - **Overlapping active plans (non-blocking):**
-  - [`2026-10-30-assistant-02-typescript-consolidation.plan.md`](../2026-10-30-assistant-02-typescript-consolidation.plan.md) (pending) will later port `requestChatCompletionJson` to `lib/assistant/providers/llm.ts`, and the new request body moves with it.
+  - [`2026-10-30-assistant-02-typescript-consolidation.plan.md`](./2026-10-30-assistant-02-typescript-consolidation.plan.md) (shipped 2026-12-09) ported `requestChatCompletionJson` to `lib/assistant/providers/llm.ts` with the Terra request body.
   - [`2026-10-30-assistant-04-production-reopening.plan.md`](../2026-10-30-assistant-04-production-reopening.plan.md) remains the gate for re-enabling public generation.
 
 ---

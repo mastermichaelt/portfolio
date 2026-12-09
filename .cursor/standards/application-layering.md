@@ -2,7 +2,7 @@
 
 Repository-wide conventions for **where product logic lives** versus **operational entry points**. Assistant work is the first enforced domain; the same inversion class is blocked **proactively** for any future feature.
 
-Related: [planning-standards.md](./planning-standards.md) (PR authority only — not file layout). Assistant implementation: [2026-10-30-assistant-02-typescript-consolidation.plan.md](../plans/2026-10-30-assistant-02-typescript-consolidation.plan.md).
+Related: [planning-standards.md](./planning-standards.md) (PR authority only — not file layout). Assistant Phase 2 evidence: [archive/2026-10-30-assistant-02-typescript-consolidation.plan.md](../plans/archive/2026-10-30-assistant-02-typescript-consolidation.plan.md).
 
 ## Dependency direction
 
