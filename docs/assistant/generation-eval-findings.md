@@ -22,7 +22,7 @@ Required checks use **frozen evidence packets** and **mock model JSON** — cita
 
 ## Operator follow-ups (not blocking CI)
 
-- Live `assistant:answer` comparisons across assembly modes on the ingested index
+- Live API or eval-harness comparisons across assembly modes on the ingested index
 - Semantic spot checks and cost/latency notes before `operational-acceptance`
 - Optional LLM-as-judge or human rubric scores — record here when run
 

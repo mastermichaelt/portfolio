@@ -19,7 +19,6 @@ import {
 } from "@/lib/assistant/generation/generation-telemetry";
 import { runRagGeneration } from "@/lib/assistant/generation/run-generation";
 import { validateAndNormalizeQuestion } from "@/lib/assistant/generation/validate-query";
-import { parseAnswerArgs } from "@/scripts/assistant/answer.mjs";
 import { buildGenerationMessages } from "@/lib/assistant/generation/prompt-templates";
 
 function hit(rank: number, unitId: string, conceptId: string, text: string) {
@@ -86,26 +85,6 @@ describe("assistant generation query validation", () => {
     expect(() => validateAndNormalizeQuestion("   ", 100)).toThrow();
     expect(() => validateAndNormalizeQuestion("x".repeat(101), 100)).toThrow();
     expect(validateAndNormalizeQuestion("  hello  ", 100)).toBe("hello");
-  });
-});
-
-describe("assistant generation CLI args", () => {
-  it("parses generation flags", () => {
-    const options = parseAnswerArgs([
-      "--assembly-mode",
-      "top_k_only",
-      "--top-k",
-      "8",
-      "--no-retrieval",
-      "--json",
-      "What",
-      "now?",
-    ]);
-    expect(options.assemblyMode).toBe("top_k_only");
-    expect(options.topK).toBe(8);
-    expect(options.noRetrieval).toBe(true);
-    expect(options.json).toBe(true);
-    expect(options.query.join(" ")).toBe("What now?");
   });
 });
 
