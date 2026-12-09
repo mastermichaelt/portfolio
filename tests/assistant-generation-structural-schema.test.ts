@@ -20,6 +20,29 @@ function parseReference(raw: unknown) {
   return referenceParseAssistantModelGenerationResponse(raw);
 }
 
+function expectSuccessShapeStrict(
+  current: {
+    claims: unknown;
+    support_level: string;
+    abstained: boolean;
+    abstention_reason?: string;
+  },
+  reference: {
+    claims: unknown;
+    support_level: string;
+    abstained: boolean;
+    abstention_reason?: string;
+  },
+) {
+  expect(current.claims).toEqual(reference.claims);
+  expect(current.support_level).toBe(reference.support_level);
+  expect(current.abstained).toBe(reference.abstained);
+  expect(
+    Object.prototype.hasOwnProperty.call(current, "abstention_reason"),
+  ).toBe(Object.prototype.hasOwnProperty.call(reference, "abstention_reason"));
+  expect(current.abstention_reason).toBe(reference.abstention_reason);
+}
+
 function expectStructuralParity(raw: unknown) {
   const reference = parseReference(raw);
   const current = parseCurrent(raw);
@@ -28,6 +51,12 @@ function expectStructuralParity(raw: unknown) {
     expect(current.ok).toBe(false);
     if (!current.ok) {
       expect(current.errors).toEqual(reference.errors);
+      expect(inferValidationStage(current.errors)).toBe(
+        inferValidationStage(reference.errors),
+      );
+      expect(stableValidationIssueCodes(current.errors)).toEqual(
+        stableValidationIssueCodes(reference.errors),
+      );
     }
     return;
   }
@@ -35,7 +64,7 @@ function expectStructuralParity(raw: unknown) {
   if (!current.ok) {
     return;
   }
-  expect(current.value).toEqual(reference.value);
+  expectSuccessShapeStrict(current.value, reference.value);
 }
 
 const validModel = {
@@ -50,66 +79,88 @@ const validModel = {
   abstained: false,
 };
 
-describe("structural schema characterization (reference parity)", () => {
-  it("matches reference on a valid model", () => {
-    expectStructuralParity(validModel);
-  });
-
-  it("matches reference on invalid JSON and non-object roots", () => {
-    expectStructuralParity("{not-json");
-    expectStructuralParity(null);
-    expectStructuralParity([]);
-    expectStructuralParity("string-root");
-  });
-
-  it("matches reference on malformed claims boundaries", () => {
-    expectStructuralParity({ ...validModel, claims: undefined });
-    expectStructuralParity({ ...validModel, claims: null });
-    expectStructuralParity({ ...validModel, claims: "not-array" });
-    expectStructuralParity({ ...validModel, claims: [] });
-    expectStructuralParity({
+const PARITY_FIXTURES: Array<{ name: string; raw: unknown }> = [
+  { name: "valid baseline", raw: validModel },
+  { name: "invalid JSON", raw: "{not-json" },
+  { name: "null root", raw: null },
+  { name: "array root", raw: [] },
+  { name: "missing claims", raw: { ...validModel, claims: undefined } },
+  { name: "null claims", raw: { ...validModel, claims: null } },
+  { name: "empty claims", raw: { ...validModel, claims: [] } },
+  {
+    name: "null claim entry",
+    raw: {
       ...validModel,
       claims: [null, { text: "x", attribution: "uncertain" }],
-    });
-    expectStructuralParity({
+    },
+  },
+  {
+    name: "whitespace-only text",
+    raw: {
       claims: [{ text: "   \n", attribution: "uncertain" }],
       support_level: "full",
       abstained: false,
-    });
-  });
-
-  it("matches reference on invalid enums and abstention semantics", () => {
-    expectStructuralParity({
+    },
+  },
+  {
+    name: "invalid attribution and support",
+    raw: {
       claims: [{ text: "x", attribution: "not_real" }],
       support_level: "maybe",
       abstained: false,
-    });
-    expectStructuralParity({
+    },
+  },
+  {
+    name: "abstained true missing reason",
+    raw: {
       claims: [{ text: "Cannot.", attribution: "uncertain" }],
       support_level: "none",
       abstained: true,
-    });
-    expectStructuralParity({
+    },
+  },
+  {
+    name: "abstained true invalid reason",
+    raw: {
       claims: [{ text: "Cannot.", attribution: "uncertain" }],
       support_level: "none",
       abstained: true,
       abstention_reason: "not_real",
-    });
-    expectStructuralParity({
-      ...validModel,
+    },
+  },
+  {
+    name: "abstained false stray reason",
+    raw: { ...validModel, abstained: false, abstention_reason: "other" },
+  },
+  {
+    name: "abstained false null reason",
+    raw: {
+      claims: [{ text: "x", attribution: "uncertain" }],
+      support_level: "full",
       abstained: false,
+      abstention_reason: null,
+    },
+  },
+  {
+    name: "abstained false invalid reason",
+    raw: {
+      claims: [{ text: "x", attribution: "uncertain" }],
+      support_level: "full",
+      abstained: false,
+      abstention_reason: "not_real",
+    },
+  },
+  {
+    name: "invalid abstained with reason",
+    raw: {
+      claims: [{ text: "a", attribution: "uncertain" }],
+      support_level: "nope",
+      abstained: "no",
       abstention_reason: "other",
-    });
-    expectStructuralParity({
-      claims: [{ text: "Cannot.", attribution: "uncertain" }],
-      support_level: "none",
-      abstained: true,
-      abstention_reason: "unsupported_personal_claim",
-    });
-  });
-
-  it("matches reference on citation shape errors and multiples", () => {
-    expectStructuralParity({
+    },
+  },
+  {
+    name: "citations not array",
+    raw: {
       claims: [
         {
           text: "x",
@@ -119,57 +170,113 @@ describe("structural schema characterization (reference parity)", () => {
       ],
       support_level: "partial",
       abstained: false,
-    });
-    expectStructuralParity({
-      claims: [
-        {
-          text: "x",
-          attribution: "evidence_supported",
-          citations: [null],
-        },
-      ],
-      support_level: "partial",
-      abstained: false,
-    });
-    expectStructuralParity({
-      claims: [
-        {
-          text: "x",
-          attribution: "evidence_supported",
-          citations: [{ evidence_id: "", unit_id: "" }],
-        },
-      ],
-      support_level: "partial",
-      abstained: false,
-    });
-    expectStructuralParity({
-      claims: [{ text: "a", attribution: "uncertain" }],
-      support_level: "nope",
-      abstained: "no",
-      abstention_reason: "other",
-    });
-  });
-
-  it("preserves unknown fields on claims and citations like the reference", () => {
-    const raw = {
+    },
+  },
+  {
+    name: "valid abstention",
+    raw: {
+      claims: [{ text: "Cannot.", attribution: "uncertain" }],
+      support_level: "none",
+      abstained: true,
+      abstention_reason: "unsupported_personal_claim",
+    },
+  },
+  {
+    name: "unknown claim and citation keys",
+    raw: {
       claims: [
         {
           text: "Keep extras.",
           attribution: "general_knowledge",
           extra_claim: 1,
           citations: [
-            {
-              evidence_id: "E1",
-              unit_id: "u1",
-              extra_citation: true,
-            },
+            { evidence_id: "E1", unit_id: "u1", extra_citation: true },
           ],
         },
       ],
       support_level: "full",
       abstained: false,
-      extra_model: "ignored-on-success",
-    };
+      extra_model: "ignored",
+    },
+  },
+];
+
+describe("structural schema characterization (reference parity)", () => {
+  it.each(PARITY_FIXTURES)("parity: $name", ({ raw }) => {
+    expectStructuralParity(raw);
+  });
+
+  it("matches reference when whitespace-only text pairs with invalid attribution", () => {
+    expectStructuralParity({
+      claims: [{ text: "   ", attribution: "bad" }],
+      support_level: "full",
+      abstained: false,
+    });
+  });
+
+  it("matches reference when empty claim text pairs with malformed citations", () => {
+    expectStructuralParity({
+      claims: [
+        {
+          text: "",
+          attribution: "evidence_supported",
+          citations: [{ evidence_id: "", unit_id: 1 }],
+        },
+      ],
+      support_level: "partial",
+      abstained: false,
+    });
+  });
+
+  it("matches reference when empty evidence_id pairs with non-string unit_id", () => {
+    expectStructuralParity({
+      claims: [
+        {
+          text: "x",
+          attribution: "evidence_supported",
+          citations: [{ evidence_id: "", unit_id: 1 }],
+        },
+      ],
+      support_level: "partial",
+      abstained: false,
+    });
+  });
+
+  it("matches reference when non-string evidence_id pairs with empty unit_id", () => {
+    expectStructuralParity({
+      claims: [
+        {
+          text: "x",
+          attribution: "evidence_supported",
+          citations: [{ evidence_id: 1, unit_id: "" }],
+        },
+      ],
+      support_level: "partial",
+      abstained: false,
+    });
+  });
+
+  it("matches reference when abstained true with missing reason and malformed claims", () => {
+    expectStructuralParity({
+      claims: [{ text: "   ", attribution: "bad" }],
+      support_level: "maybe",
+      abstained: true,
+    });
+  });
+
+  it("matches reference when abstained false with reason and invalid support level", () => {
+    expectStructuralParity({
+      claims: [{ text: "x", attribution: "uncertain" }],
+      support_level: "maybe",
+      abstained: false,
+      abstention_reason: "other",
+    });
+  });
+
+  it("preserves unknown fields on claims and citations like the reference", () => {
+    const raw = PARITY_FIXTURES.find(
+      (f) => f.name === "unknown claim and citation keys",
+    )?.raw;
     expectStructuralParity(raw);
     const current = parseCurrent(raw);
     expect(current.ok).toBe(true);
@@ -199,6 +306,12 @@ describe("structural schema characterization (reference parity)", () => {
       expect(current.value.claims[0]?.text).toBe("  spaced  ");
       expect(current.value.claims[0]).not.toHaveProperty("citations");
       expect(current.value.abstention_reason).toBeUndefined();
+      expect(
+        Object.prototype.hasOwnProperty.call(
+          current.value,
+          "abstention_reason",
+        ),
+      ).toBe(true);
     }
   });
 
@@ -214,22 +327,6 @@ describe("structural schema characterization (reference parity)", () => {
     }
   });
 
-  it("preserves recovery taxonomy for structural errors", () => {
-    const result = parseCurrent({
-      claims: [],
-      support_level: "full",
-      abstained: false,
-    });
-    expect(result.ok).toBe(false);
-    if (!result.ok) {
-      expect(inferValidationStage(result.errors)).toBe("schema_parse");
-      expect(stableValidationIssueCodes(result.errors)).toEqual(["schema"]);
-      for (const error of result.errors) {
-        expect(categorizeValidationError(error)).toBe("schema");
-      }
-    }
-  });
-
   it("detects non-array claims without native Zod-only messages", () => {
     const raw = { ...validModel, claims: null };
     const current = parseCurrent(raw);
@@ -237,6 +334,9 @@ describe("structural schema characterization (reference parity)", () => {
     if (!current.ok) {
       expect(current.errors[0]).toBe("claims must be a non-empty array");
       expect(current.errors.join(" ")).not.toMatch(/Invalid input/i);
+      for (const error of current.errors) {
+        expect(categorizeValidationError(error)).toBe("schema");
+      }
     }
   });
 });

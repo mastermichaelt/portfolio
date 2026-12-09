@@ -5,7 +5,10 @@ import {
   CLAIM_ATTRIBUTIONS,
   SUPPORT_LEVELS,
 } from "./structural-schema-constants";
-import { mapAndSortStructuralZodIssues } from "./structural-schema-legacy-errors";
+import {
+  dedupeSortedLegacyStructuralErrors,
+  mapAndSortStructuralZodIssues,
+} from "./structural-schema-legacy-errors";
 
 export {
   ABSTENTION_REASONS,
@@ -17,59 +20,60 @@ export const supportLevelSchema = z.enum(SUPPORT_LEVELS);
 export const claimAttributionSchema = z.enum(CLAIM_ATTRIBUTIONS);
 export const abstentionReasonSchema = z.enum(ABSTENTION_REASONS);
 
-const assistantCitationFields = z.object({
-  evidence_id: z.string(),
-  unit_id: z.string(),
-});
-
-export const assistantCitationSchema = assistantCitationFields
-  .catchall(z.unknown())
-  .superRefine((citation, ctx) => {
-    if (citation.evidence_id === "") {
-      ctx.addIssue({
-        code: "custom",
-        message: "CITATION_EVIDENCE_EMPTY",
-        path: ["evidence_id"],
-      });
-    }
-    if (citation.unit_id === "") {
-      ctx.addIssue({
-        code: "custom",
-        message: "CITATION_UNIT_EMPTY",
-        path: ["unit_id"],
-      });
-    }
+/** Non-empty after trim; does not mutate the stored string. */
+export const claimTextSchema = z
+  .string()
+  .refine((value) => value.trim() !== "", {
+    error: "CLAIM_TEXT_EMPTY",
   });
 
+export const citationEvidenceIdSchema = z.string().min(1);
+export const citationUnitIdSchema = z.string().min(1);
+
+const assistantCitationFields = z.object({
+  evidence_id: citationEvidenceIdSchema,
+  unit_id: citationUnitIdSchema,
+});
+
+export const assistantCitationSchema = assistantCitationFields.catchall(
+  z.unknown(),
+);
+
 const assistantClaimFields = z.object({
-  text: z.string(),
+  text: claimTextSchema,
   attribution: claimAttributionSchema,
   citations: z.array(assistantCitationSchema).optional(),
 });
 
-export const assistantClaimSchema = assistantClaimFields
-  .catchall(z.unknown())
-  .superRefine((claim, ctx) => {
-    if (claim.text.trim() === "") {
-      ctx.addIssue({
-        code: "custom",
-        message: "CLAIM_TEXT_EMPTY",
-        path: ["text"],
-      });
-    }
-  });
+export const assistantClaimSchema = assistantClaimFields.catchall(z.unknown());
 
-const assistantModelFields = z.object({
+export const assistantModelFields = z.object({
   claims: z.array(assistantClaimSchema).min(1),
   support_level: supportLevelSchema,
   abstained: z.boolean(),
-  abstention_reason: abstentionReasonSchema.optional(),
+  abstention_reason: z.unknown().optional(),
 });
 
-export const assistantModelGenerationResponseSchema =
-  assistantModelFields.superRefine((model, ctx) => {
+export const assistantModelGenerationResponseSchema = assistantModelFields;
+
+/**
+ * Conditional abstention semantics (legacy contract), validated independently so
+ * unrelated claim failures do not suppress reason rules.
+ */
+export const abstentionSemanticsSchema = z
+  .object({
+    abstained: z.boolean(),
+    abstention_reason: z.unknown().optional(),
+  })
+  .superRefine((model, ctx) => {
     if (model.abstained === true) {
-      if (model.abstention_reason === undefined) {
+      const reason = model.abstention_reason;
+      if (
+        typeof reason !== "string" ||
+        !ABSTENTION_REASONS.includes(
+          reason as (typeof ABSTENTION_REASONS)[number],
+        )
+      ) {
         ctx.addIssue({
           code: "custom",
           message: "ABSTENTION_REQUIRED",
@@ -95,8 +99,8 @@ export type AssistantCitation = z.infer<typeof assistantCitationFields>;
 export type AssistantClaim = z.infer<typeof assistantClaimFields>;
 export type AssistantModelGenerationResponse = {
   claims: AssistantClaim[];
-  support_level: SupportLevel;
-  abstained: boolean;
+  support_level: z.infer<typeof supportLevelSchema>;
+  abstained: z.infer<typeof assistantModelFields.shape.abstained>;
   abstention_reason?: AbstentionReason;
 };
 
@@ -108,17 +112,36 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-type ParsedModel = z.infer<typeof assistantModelFields>;
-
 function toLegacySuccessfulModel(
-  parsed: ParsedModel,
+  parsed: z.infer<typeof assistantModelFields>,
 ): AssistantModelGenerationResponse {
   return {
     claims: parsed.claims,
     support_level: parsed.support_level,
     abstained: parsed.abstained,
-    abstention_reason: parsed.abstained ? parsed.abstention_reason : undefined,
+    abstention_reason: parsed.abstained
+      ? (parsed.abstention_reason as AbstentionReason)
+      : undefined,
   };
+}
+
+function collectStructuralZodIssues(
+  value: Record<string, unknown>,
+): z.core.$ZodIssue[] {
+  const structural = assistantModelGenerationResponseSchema.safeParse(value);
+  const abstention = abstentionSemanticsSchema.safeParse({
+    abstained: value.abstained,
+    abstention_reason: value.abstention_reason,
+  });
+
+  const issues: z.core.$ZodIssue[] = [];
+  if (!structural.success) {
+    issues.push(...structural.error.issues);
+  }
+  if (!abstention.success) {
+    issues.push(...abstention.error.issues);
+  }
+  return issues;
 }
 
 /**
@@ -140,13 +163,33 @@ export function parseStructuralAssistantModelGenerationResponse(
     return { ok: false, errors: ["Response must be a JSON object"] };
   }
 
-  const result = assistantModelGenerationResponseSchema.safeParse(value);
-  if (!result.success) {
+  const issues = collectStructuralZodIssues(value);
+  if (issues.length > 0) {
     return {
       ok: false,
-      errors: mapAndSortStructuralZodIssues(result.error.issues),
+      errors: dedupeSortedLegacyStructuralErrors(
+        mapAndSortStructuralZodIssues(issues),
+      ),
     };
   }
 
-  return { ok: true, value: toLegacySuccessfulModel(result.data) };
+  const structural = assistantModelGenerationResponseSchema.safeParse(value);
+  const abstention = abstentionSemanticsSchema.safeParse({
+    abstained: value.abstained,
+    abstention_reason: value.abstention_reason,
+  });
+  if (!structural.success || !abstention.success) {
+    const lateIssues = [
+      ...(structural.success ? [] : structural.error.issues),
+      ...(abstention.success ? [] : abstention.error.issues),
+    ];
+    return {
+      ok: false,
+      errors: dedupeSortedLegacyStructuralErrors(
+        mapAndSortStructuralZodIssues(lateIssues),
+      ),
+    };
+  }
+
+  return { ok: true, value: toLegacySuccessfulModel(structural.data) };
 }

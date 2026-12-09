@@ -32,20 +32,7 @@ export function mapStructuralZodIssueToLegacyMessage(issue: ZodIssue): string {
     switch (issue.message) {
       case "CLAIM_TEXT_EMPTY":
         return `${path} must be a non-empty string`;
-      case "CLAIM_CITATIONS_NOT_ARRAY":
-        return `${path} must be an array when present`;
-      case "CITATION_NOT_OBJECT":
-        return `${path} must be an object`;
-      case "CITATION_EVIDENCE_EMPTY":
-        return path.endsWith(".evidence_id")
-          ? `${path} must be a non-empty string`
-          : `${path}.evidence_id must be a non-empty string`;
-      case "CITATION_UNIT_EMPTY":
-        return path.endsWith(".unit_id")
-          ? `${path} must be a non-empty string`
-          : `${path}.unit_id must be a non-empty string`;
       case "ABSTENTION_REQUIRED":
-      case "ABSTENTION_REASON_INVALID":
         return `abstention_reason is required when abstained is true and must be one of: ${ABSTENTION_LIST}`;
       case "ABSTENTION_FORBIDDEN":
         return "abstention_reason must be absent when abstained is false";
@@ -202,4 +189,19 @@ export function mapAndSortStructuralZodIssues(issues: ZodIssue[]): string[] {
     mapStructuralZodIssueToLegacyMessage(issue),
   );
   return [...messages].sort(compareLegacyStructuralErrors);
+}
+
+export function dedupeSortedLegacyStructuralErrors(
+  messages: string[],
+): string[] {
+  const seen = new Set<string>();
+  const unique: string[] = [];
+  for (const message of messages) {
+    if (seen.has(message)) {
+      continue;
+    }
+    seen.add(message);
+    unique.push(message);
+  }
+  return unique.sort(compareLegacyStructuralErrors);
 }
