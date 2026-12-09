@@ -15,18 +15,6 @@ const eslintConfig = defineConfig([
       "lib/assistant/env/database-url.ts",
     ],
     rules: {
-      // generation-services ports still on @ts-nocheck except structural/schema/validate modules.
-      "@typescript-eslint/ban-ts-comment": "off",
-    },
-  },
-  {
-    files: [
-      "lib/assistant/generation/structural-schema.ts",
-      "lib/assistant/generation/response-schema.ts",
-      "lib/assistant/generation/validate-response.ts",
-      "lib/assistant/generation/validation-issues.ts",
-    ],
-    rules: {
       "@typescript-eslint/ban-ts-comment": "error",
     },
   },

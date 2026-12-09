@@ -1,7 +1,4 @@
-// @ts-nocheck — behavior port from scripts; structural typing lands in zod-structural.
-/** @typedef {import("./evidence-packet.mjs").EvidencePacket} EvidencePacket */
-/** @typedef {import("./evidence-packet.mjs").EvidencePacketEntry} EvidencePacketEntry */
-
+import type { EvidencePacket, EvidencePacketEntry } from "./evidence-packet";
 import { checkApproximatePromptTokenBudget } from "./generation-config";
 
 export const ASSISTANT_GENERATION_SYSTEM_INSTRUCTIONS = `You are the portfolio assistant for michaeltruong.ai. Answer visitor questions using the evidence packet in the user message when it supports corpus-grounded claims about Michael's work, career, and published writing.
@@ -27,19 +24,11 @@ Respond with a single JSON object (no markdown fences) matching this schema:
 
 Omit the citations field on claims when there are no citations. Do not include answer_text or a top-level citations array — the service derives those from claims.`;
 
-/**
- * @param {EvidencePacketEntry} entry
- * @returns {string}
- */
-export function formatEvidenceEntryBlock(entry) {
+export function formatEvidenceEntryBlock(entry: EvidencePacketEntry): string {
   return `[${entry.evidence_id}] unit_id=${entry.unit_id} okf_concept_id=${entry.okf_concept_id}\n${entry.retrieval_text}`;
 }
 
-/**
- * @param {EvidencePacket} packet
- * @returns {string}
- */
-export function formatEvidencePacketForPrompt(packet) {
+export function formatEvidencePacketForPrompt(packet: EvidencePacket): string {
   const header = `assembly_mode=${packet.assembly_mode} truncated=${packet.truncated} character_count=${packet.character_count}`;
   if (packet.entries.length === 0) {
     return `${header}\n\n(no evidence entries)`;
@@ -48,12 +37,10 @@ export function formatEvidencePacketForPrompt(packet) {
   return `${header}\n\n${blocks.join("\n\n---\n\n")}`;
 }
 
-/**
- * @param {string} question
- * @param {EvidencePacket} packet
- * @returns {{ system: string, user: string }}
- */
-export function buildGenerationMessages(question, packet) {
+export function buildGenerationMessages(
+  question: string,
+  packet: EvidencePacket,
+): { system: string; user: string } {
   const trimmedQuestion = question.trim();
   if (!trimmedQuestion) {
     throw new Error("question must be a non-empty string");
@@ -65,15 +52,10 @@ export function buildGenerationMessages(question, packet) {
   };
 }
 
-/**
- * @param {string} baseUserMessage
- * @param {string[]} validationErrors
- * @returns {string}
- */
 export function buildGenerationRetryUserMessage(
-  baseUserMessage,
-  validationErrors,
-) {
+  baseUserMessage: string,
+  validationErrors: string[],
+): string {
   const trimmed = validationErrors
     .slice(0, 12)
     .map((error) => `- ${error}`)
@@ -84,19 +66,13 @@ export function buildGenerationRetryUserMessage(
 /**
  * Builds a corrective retry user message that fits the approximate prompt budget.
  * Truncates validation feedback (fewer errors) before touching the base question/evidence message.
- *
- * @param {string} system
- * @param {string} baseUserMessage
- * @param {string[]} validationErrors
- * @param {number} tokenBudget
- * @returns {{ ok: true, user: string } | { ok: false, approximateTokens: number }}
  */
 export function buildGenerationRetryUserMessageWithinBudget(
-  system,
-  baseUserMessage,
-  validationErrors,
-  tokenBudget,
-) {
+  system: string,
+  baseUserMessage: string,
+  validationErrors: string[],
+  tokenBudget: number,
+): { ok: true; user: string } | { ok: false; approximateTokens: number } {
   const maxErrors = Math.min(validationErrors.length, 12);
   for (let errorCount = maxErrors; errorCount >= 0; errorCount -= 1) {
     const user = buildGenerationRetryUserMessage(

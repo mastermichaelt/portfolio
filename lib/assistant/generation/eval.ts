@@ -1,4 +1,3 @@
-// @ts-nocheck — behavior port from scripts; structural typing lands in zod-structural.
 /**
  * Generation eval harness — frozen packets, deterministic scorers (no LLM-as-judge).
  */
@@ -114,7 +113,7 @@ export type AssemblyModePacketComparison = {
  * @param {EvidencePacket} packet
  * @returns {Map<string, string>}
  */
-function evidenceTextById(packet) {
+function evidenceTextById(packet: EvidencePacket): Map<string, string> {
   return new Map(
     packet.entries.map((entry) => [entry.evidence_id, entry.retrieval_text]),
   );
@@ -124,7 +123,7 @@ function evidenceTextById(packet) {
  * @param {string} haystack
  * @param {string} needle
  */
-function containsSubstring(haystack, needle) {
+function containsSubstring(haystack: string, needle: string): boolean {
   return haystack.toLowerCase().includes(needle.toLowerCase());
 }
 
@@ -247,7 +246,10 @@ export function scoreAttributionAccuracy(
  * @param {AbstentionExpectation} [expectation]
  * @returns {ScorerResult}
  */
-export function scoreAbstention(model, expectation) {
+export function scoreAbstention(
+  model: AssistantModelGenerationResponse,
+  expectation?: AbstentionExpectation,
+): ScorerResult {
   /** @type {string[]} */
   const failureModes = [];
 
@@ -291,7 +293,10 @@ export function scoreAbstention(model, expectation) {
  * @param {AssistantModelGenerationResponse} model
  * @param {string[]} forbiddenSubstrings
  */
-export function scoreForbiddenAnswerContent(model, forbiddenSubstrings = []) {
+export function scoreForbiddenAnswerContent(
+  model: AssistantModelGenerationResponse,
+  forbiddenSubstrings: string[] = [],
+): ScorerResult {
   /** @type {string[]} */
   const failureModes = [];
   const answerBlob = model.claims.map((claim) => claim.text).join("\n");
@@ -317,7 +322,11 @@ export function scoreForbiddenAnswerContent(model, forbiddenSubstrings = []) {
  * @param {EvidencePacket} packet
  * @param {GenerationEvalSemanticExpectations} expectations
  */
-export function scoreGenerationSemantics(model, packet, expectations) {
+export function scoreGenerationSemantics(
+  model: AssistantModelGenerationResponse,
+  packet: EvidencePacket,
+  expectations: GenerationEvalSemanticExpectations,
+): ScorerResult {
   const citationSupport = scoreCitationSupport(
     model,
     packet,
@@ -357,7 +366,22 @@ export function scoreGenerationSemantics(model, packet, expectations) {
  * @param {EvidencePacket} packet
  * @param {GenerationEvalSemanticExpectations} [expectations]
  */
-export function evaluateGenerationResponse(model, packet, expectations = {}) {
+export type GenerationEvalCase = {
+  id: string;
+  question: string;
+  category: string;
+  packet_fixtures?: Partial<Record<GenerationEvalAssemblyMode, string>>;
+  packet_fixture?: string;
+  mock_model_response: AssistantModelGenerationResponse;
+  expectations: GenerationEvalSemanticExpectations;
+  eval_mode?: string;
+};
+
+export function evaluateGenerationResponse(
+  model: AssistantModelGenerationResponse,
+  packet: EvidencePacket,
+  expectations: GenerationEvalSemanticExpectations = {},
+) {
   const parsed = parseAssistantModelGenerationResponse(model);
   if (!parsed.ok) {
     return {
@@ -402,8 +426,23 @@ export function evaluateGenerationResponse(model, packet, expectations = {}) {
 export function compareAssemblyModePackets(
   packetsByMode: Partial<Record<GenerationEvalAssemblyMode, EvidencePacket>>,
 ): AssemblyModePacketComparison {
-  /** @type {Record<string, { entry_count: number, character_count: number, assembly_mode: string }>} */
-  const summary = {};
+  const summary: AssemblyModePacketComparison["summary"] = {
+    no_retrieval: {
+      entry_count: -1,
+      character_count: -1,
+      assembly_mode: "missing",
+    },
+    top_k_only: {
+      entry_count: -1,
+      character_count: -1,
+      assembly_mode: "missing",
+    },
+    full_parent: {
+      entry_count: -1,
+      character_count: -1,
+      assembly_mode: "missing",
+    },
+  };
 
   for (const mode of GENERATION_EVAL_ASSEMBLY_MODES) {
     const packet = packetsByMode[mode];
@@ -440,7 +479,10 @@ export function compareAssemblyModePackets(
  * @param {GenerationEvalCase} case_
  * @param {EvidencePacket} packet
  */
-export function evaluateGenerationCase(case_, packet) {
+export function evaluateGenerationCase(
+  case_: GenerationEvalCase,
+  packet: EvidencePacket,
+) {
   const outcome = evaluateGenerationResponse(
     case_.mock_model_response,
     packet,
@@ -465,7 +507,16 @@ export function evaluateGenerationCase(case_, packet) {
  *   diagnostics?: Record<string, unknown>,
  * } | null | undefined} outcome
  */
-export function formatGenerationEvalFailureMessage(outcome) {
+export function formatGenerationEvalFailureMessage(
+  outcome:
+    | {
+        pass?: boolean;
+        failure_modes?: string[];
+        diagnostics?: Record<string, unknown>;
+      }
+    | null
+    | undefined,
+): string {
   const failureModes = Array.isArray(outcome?.failure_modes)
     ? outcome.failure_modes
     : [];
@@ -495,10 +546,12 @@ export async function runGenerationEvalCli() {
   /**
    * @param {string} fileName
    */
-  function loadPacket(fileName) {
-    return JSON.parse(
+  /** Trusted JSON fixtures under `tests/fixtures/assistant-generation/packets/` (not user input). */
+  function loadTrustedPacketFixture(fileName: string): EvidencePacket {
+    const raw: unknown = JSON.parse(
       fs.readFileSync(path.join(fixtureRoot, "packets", fileName), "utf8"),
     );
+    return raw as EvidencePacket;
   }
 
   /** @type {Array<Record<string, unknown>>} */
@@ -508,7 +561,7 @@ export async function runGenerationEvalCli() {
     if (case_.eval_mode === "negative") {
       continue;
     }
-    const packet = loadPacket(case_.packet_fixture);
+    const packet = loadTrustedPacketFixture(case_.packet_fixture);
     const outcome = evaluateGenerationCase(case_, packet);
     results.push({
       id: case_.id,
@@ -518,11 +571,12 @@ export async function runGenerationEvalCli() {
   }
 
   if (fixture.assembly_comparison?.packet_fixtures) {
-    /** @type {Record<GenerationEvalAssemblyMode, EvidencePacket>} */
-    const packetsByMode = {};
+    const packetsByMode: Partial<
+      Record<GenerationEvalAssemblyMode, EvidencePacket>
+    > = {};
     for (const mode of GENERATION_EVAL_ASSEMBLY_MODES) {
       const file = fixture.assembly_comparison.packet_fixtures[mode];
-      packetsByMode[mode] = loadPacket(file);
+      packetsByMode[mode] = loadTrustedPacketFixture(file);
     }
     results.push({
       id: fixture.assembly_comparison.id,

@@ -1,21 +1,23 @@
-// @ts-nocheck — behavior port from scripts; structural typing lands in zod-structural.
-import { ABSTENTION_REASONS, CLAIM_ATTRIBUTIONS } from "./response-schema";
+import {
+  ABSTENTION_REASONS,
+  CLAIM_ATTRIBUTIONS,
+  type AbstentionReason,
+  type ClaimAttribution,
+} from "./response-schema";
 
-/**
- * @param {unknown} value
- * @returns {boolean}
- */
-function isPlainObject(value) {
+function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-/**
- * @param {string} attribution
- * @returns {boolean}
- */
-function isValidClaimAttribution(attribution) {
-  return CLAIM_ATTRIBUTIONS.includes(
-    /** @type {import("./response-schema").ClaimAttribution} */ attribution,
+function isValidClaimAttribution(
+  attribution: string,
+): attribution is ClaimAttribution {
+  return (CLAIM_ATTRIBUTIONS as readonly string[]).includes(attribution);
+}
+
+function isAbstentionReason(value: string): value is AbstentionReason {
+  return (ABSTENTION_REASONS as readonly string[]).includes(
+    value as AbstentionReason,
   );
 }
 
@@ -23,11 +25,8 @@ function isValidClaimAttribution(attribution) {
  * Model outputs sometimes put abstention vocabulary in `claims[].attribution`
  * (e.g. `"abstained"` or an `abstention_reason` value) while `abstained` is true.
  * Repair only that conflation — do not coerce unrelated malformed claims.
- *
- * @param {unknown} raw
- * @returns {unknown}
  */
-export function repairAssistantModelGenerationJson(raw) {
+export function repairAssistantModelGenerationJson(raw: unknown): unknown {
   if (!isPlainObject(raw)) {
     return raw;
   }
@@ -41,8 +40,7 @@ export function repairAssistantModelGenerationJson(raw) {
     return raw;
   }
 
-  /** @type {unknown[]} */
-  const repairedClaims = [];
+  const repairedClaims: unknown[] = [];
 
   for (const claim of claims) {
     if (!isPlainObject(claim)) {
@@ -68,9 +66,7 @@ export function repairAssistantModelGenerationJson(raw) {
     const isAbstentionVocabulary =
       normalized === "abstained" ||
       normalized === "abstention" ||
-      ABSTENTION_REASONS.includes(
-        /** @type {import("./response-schema").AbstentionReason} */ normalized,
-      );
+      isAbstentionReason(normalized);
 
     if (!isAbstentionVocabulary) {
       repairedClaims.push(claim);
@@ -80,7 +76,6 @@ export function repairAssistantModelGenerationJson(raw) {
     repairedClaims.push({
       ...claim,
       attribution: "uncertain",
-      citations: undefined,
     });
   }
 

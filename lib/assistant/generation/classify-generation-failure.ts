@@ -1,4 +1,3 @@
-// @ts-nocheck — behavior port from scripts; structural typing lands in zod-structural.
 import {
   EvidenceBudgetExceeded,
   GenerationParseError,
@@ -6,24 +5,35 @@ import {
   QueryValidationError,
 } from "./errors";
 
-/**
- * @typedef {'output_truncated' | 'output_too_large' | 'malformed_json' | 'structural_validation' | 'evidence_budget_exceeded' | 'query_validation' | 'prompt_budget_exceeded' | 'openai_timeout' | 'openai_api_error' | 'generation_empty_response' | 'public_envelope_validation' | 'unknown'} GenerationFailureCategory
- */
+export type GenerationFailureCategory =
+  | "output_truncated"
+  | "output_too_large"
+  | "malformed_json"
+  | "structural_validation"
+  | "evidence_budget_exceeded"
+  | "query_validation"
+  | "prompt_budget_exceeded"
+  | "openai_timeout"
+  | "openai_api_error"
+  | "generation_empty_response"
+  | "public_envelope_validation"
+  | "unknown";
 
-/**
- * @typedef {object} ClassifiedGenerationFailure
- * @property {GenerationFailureCategory} failure_category
- * @property {string | null} [finish_reason]
- * @property {number} [completion_tokens]
- * @property {number} [max_output_tokens]
- */
+export type ClassifiedGenerationFailure = {
+  failure_category: GenerationFailureCategory;
+  finish_reason?: string | null;
+  completion_tokens?: number;
+  max_output_tokens?: number;
+};
 
-/**
- * @param {unknown} error
- * @param {{ maxOutputTokens?: number }} [context]
- * @returns {ClassifiedGenerationFailure}
- */
-export function classifyGenerationFailure(error, context = {}) {
+export type ClassifyGenerationFailureContext = {
+  maxOutputTokens?: number;
+};
+
+export function classifyGenerationFailure(
+  error: unknown,
+  context: ClassifyGenerationFailureContext = {},
+): ClassifiedGenerationFailure {
   const maxOutputTokens = context.maxOutputTokens;
 
   if (error instanceof GenerationParseError) {

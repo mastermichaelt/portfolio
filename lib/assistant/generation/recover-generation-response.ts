@@ -1,11 +1,16 @@
-// @ts-nocheck — behavior port from scripts; structural typing lands in zod-structural.
 import {
   collectApprovedEvidenceUrls,
   findUnapprovedUrlsInAnswer,
 } from "./approved-urls";
+import type { EvidencePacket } from "./evidence-packet";
 import {
   ABSTENTION_REASONS,
   parseAssistantModelGenerationResponse,
+  type AbstentionReason,
+  type AssistantCitation,
+  type AssistantClaim,
+  type AssistantModelGenerationResponse,
+  type SupportLevel,
 } from "./response-schema";
 import { validateGenerationResponse } from "./validate-response";
 import {
@@ -14,48 +19,53 @@ import {
   summarizeValidationIssues,
 } from "./validation-issues";
 
-/** @typedef {import("./evidence-packet").EvidencePacket} EvidencePacket */
-/** @typedef {import("./response-schema").AssistantCitation} AssistantCitation */
-/** @typedef {import("./response-schema").AssistantClaim} AssistantClaim */
-/** @typedef {import("./response-schema").AssistantModelGenerationResponse} AssistantModelGenerationResponse */
+export type RecoveryDiagnostics = {
+  deterministic_repair_applied: boolean;
+  model_retry_attempted: boolean;
+  model_retry_succeeded: boolean;
+  graceful_degradation_applied: boolean;
+  validation_stage?: string;
+  validation_issue_count?: number;
+  validation_issue_codes?: string;
+  claims_removed_count?: number;
+  citations_normalized_count?: number;
+};
 
-/**
- * @typedef {object} RecoveryDiagnostics
- * @property {boolean} deterministic_repair_applied
- * @property {boolean} model_retry_attempted
- * @property {boolean} model_retry_succeeded
- * @property {boolean} graceful_degradation_applied
- * @property {string} [validation_stage]
- * @property {number} [validation_issue_count]
- * @property {string} [validation_issue_codes]
- * @property {number} [claims_removed_count]
- * @property {number} [citations_normalized_count]
- */
+export type ResolveValidatedModelResponseResult =
+  | {
+      ok: true;
+      model: AssistantModelGenerationResponse;
+      recovery: RecoveryDiagnostics;
+    }
+  | {
+      ok: false;
+      stage: string;
+      errors: string[];
+      recovery: RecoveryDiagnostics;
+    };
 
-/**
- * @param {string} text
- * @returns {string}
- */
-export function stripHttpUrlsFromClaimText(text) {
+function isAbstentionReason(value: string): value is AbstentionReason {
+  return (ABSTENTION_REASONS as readonly string[]).includes(
+    value as AbstentionReason,
+  );
+}
+
+export function stripHttpUrlsFromClaimText(text: string): string {
   return text
     .replace(/https?:\/\/[^\s)\]>]+/gi, "")
     .replace(/\s{2,}/g, " ")
     .trim();
 }
 
-/**
- * @param {AssistantCitation[]} citations
- * @param {EvidencePacket} packet
- * @returns {{ citations: AssistantCitation[], normalizedCount: number }}
- */
-export function normalizeCitationsForPacket(citations, packet) {
+export function normalizeCitationsForPacket(
+  citations: AssistantCitation[],
+  packet: EvidencePacket,
+): { citations: AssistantCitation[]; normalizedCount: number } {
   const registryByEvidenceId = new Map(
     packet.entries.map((entry) => [entry.evidence_id, entry]),
   );
-  /** @type {AssistantCitation[]} */
-  const normalized = [];
-  /** @type {Set<string>} */
-  const seen = new Set();
+  const normalized: AssistantCitation[] = [];
+  const seen = new Set<string>();
   let normalizedCount = 0;
 
   for (const citation of citations) {
@@ -80,12 +90,10 @@ export function normalizeCitationsForPacket(citations, packet) {
   return { citations: normalized, normalizedCount };
 }
 
-/**
- * @param {AssistantClaim} claim
- * @param {EvidencePacket} packet
- * @returns {AssistantClaim | null}
- */
-function normalizeClaimForRecovery(claim, packet) {
+function normalizeClaimForRecovery(
+  claim: AssistantClaim,
+  packet: EvidencePacket,
+): AssistantClaim | null {
   let text = claim.text?.trim() ?? "";
   if (!text) {
     return null;
@@ -129,20 +137,16 @@ function normalizeClaimForRecovery(claim, packet) {
   return null;
 }
 
-/**
- * @param {AssistantModelGenerationResponse} model
- * @returns {AssistantModelGenerationResponse}
- */
-function cloneModel(model) {
+function cloneModel(
+  model: AssistantModelGenerationResponse,
+): AssistantModelGenerationResponse {
   return structuredClone(model);
 }
 
-/**
- * @param {AssistantClaim[]} claims
- * @param {boolean} abstained
- * @returns {import("./response-schema").SupportLevel}
- */
-export function inferSupportLevelFromClaims(claims, abstained) {
+export function inferSupportLevelFromClaims(
+  claims: AssistantClaim[],
+  abstained: boolean,
+): SupportLevel {
   if (abstained) {
     return "none";
   }
@@ -165,14 +169,10 @@ export function inferSupportLevelFromClaims(claims, abstained) {
   return "none";
 }
 
-/**
- * @param {import("./response-schema").AbstentionReason} [reason]
- * @returns {AssistantModelGenerationResponse}
- */
-export function buildSafeAbstentionModel(reason = "irrelevant_evidence") {
-  const abstentionReason = ABSTENTION_REASONS.includes(reason)
-    ? reason
-    : "other";
+export function buildSafeAbstentionModel(
+  reason: AbstentionReason = "irrelevant_evidence",
+): AssistantModelGenerationResponse {
+  const abstentionReason = isAbstentionReason(reason) ? reason : "other";
 
   return {
     claims: [
@@ -187,23 +187,20 @@ export function buildSafeAbstentionModel(reason = "irrelevant_evidence") {
   };
 }
 
-/**
- * @param {AssistantModelGenerationResponse} model
- * @param {EvidencePacket} packet
- * @returns {{
- *   recovered: boolean,
- *   model?: AssistantModelGenerationResponse,
- *   citations_normalized_count?: number,
- *   claims_removed_count?: number,
- * }}
- */
-export function tryDeterministicRecovery(model, packet) {
+export function tryDeterministicRecovery(
+  model: AssistantModelGenerationResponse,
+  packet: EvidencePacket,
+): {
+  recovered: boolean;
+  model?: AssistantModelGenerationResponse;
+  citations_normalized_count?: number;
+  claims_removed_count?: number;
+} {
   const working = cloneModel(model);
   let citationsNormalizedCount = 0;
   let claimsRemovedCount = 0;
 
-  /** @type {AssistantClaim[]} */
-  const nextClaims = [];
+  const nextClaims: AssistantClaim[] = [];
 
   for (const claim of working.claims) {
     const beforeCitations = claim.citations?.length ?? 0;
@@ -242,28 +239,25 @@ export function tryDeterministicRecovery(model, packet) {
   };
 }
 
-/**
- * @param {import("./response-schema").AbstentionReason | undefined} reason
- * @returns {import("./response-schema").AbstentionReason}
- */
-function resolveAbstentionReasonForRecovery(reason) {
-  if (reason && ABSTENTION_REASONS.includes(reason)) {
+function resolveAbstentionReasonForRecovery(reason: unknown): AbstentionReason {
+  if (typeof reason === "string" && isAbstentionReason(reason)) {
     return reason;
   }
   return "other";
 }
 
-/**
- * @param {AssistantModelGenerationResponse} model
- * @param {EvidencePacket} packet
- * @returns {{ recovered: boolean, model?: AssistantModelGenerationResponse, claims_removed_count?: number }}
- */
-function tryGracefulDegradationForAbstained(model, packet) {
+function tryGracefulDegradationForAbstained(
+  model: AssistantModelGenerationResponse,
+  packet: EvidencePacket,
+): {
+  recovered: boolean;
+  model?: AssistantModelGenerationResponse;
+  claims_removed_count?: number;
+} {
   const abstentionReason = resolveAbstentionReasonForRecovery(
     model.abstention_reason,
   );
-  /** @type {AssistantClaim[]} */
-  const normalizedClaims = [];
+  const normalizedClaims: AssistantClaim[] = [];
 
   for (const claim of model.claims) {
     const normalized = normalizeClaimForRecovery(claim, packet);
@@ -273,9 +267,9 @@ function tryGracefulDegradationForAbstained(model, packet) {
   }
 
   if (normalizedClaims.length > 0) {
-    const repaired = {
+    const repaired: AssistantModelGenerationResponse = {
       claims: normalizedClaims,
-      support_level: /** @type {const} */ "none",
+      support_level: "none",
       abstained: true,
       abstention_reason: abstentionReason,
     };
@@ -300,34 +294,32 @@ function tryGracefulDegradationForAbstained(model, packet) {
   return { recovered: false, claims_removed_count: model.claims.length };
 }
 
-/**
- * @param {AssistantModelGenerationResponse} model
- * @param {EvidencePacket} packet
- * @returns {{ recovered: boolean, model?: AssistantModelGenerationResponse, claims_removed_count?: number }}
- */
-export function tryGracefulDegradation(model, packet) {
+export function tryGracefulDegradation(
+  model: AssistantModelGenerationResponse,
+  packet: EvidencePacket,
+): {
+  recovered: boolean;
+  model?: AssistantModelGenerationResponse;
+  claims_removed_count?: number;
+} {
   if (model.abstained === true) {
     return tryGracefulDegradationForAbstained(model, packet);
   }
 
-  /** @type {AssistantClaim[]} */
-  const kept = [];
+  const kept: AssistantClaim[] = [];
 
   for (const claim of model.claims) {
     const candidate = normalizeClaimForRecovery(claim, packet);
     if (!candidate) {
       continue;
     }
-    const singleModel = {
+    const singleModel: AssistantModelGenerationResponse = {
       ...model,
       claims: [candidate],
       abstained: false,
       abstention_reason: undefined,
+      support_level: inferSupportLevelFromClaims([candidate], false),
     };
-    singleModel.support_level = inferSupportLevelFromClaims(
-      singleModel.claims,
-      false,
-    );
     if (validateGenerationResponse(singleModel, packet).valid) {
       kept.push(candidate);
     }
@@ -345,7 +337,7 @@ export function tryGracefulDegradation(model, packet) {
     return { recovered: false, claims_removed_count: model.claims.length };
   }
 
-  const degraded = {
+  const degraded: AssistantModelGenerationResponse = {
     ...model,
     claims: kept,
     abstained: false,
@@ -364,28 +356,12 @@ export function tryGracefulDegradation(model, packet) {
   };
 }
 
-/**
- * @param {unknown} modelJson
- * @param {EvidencePacket} packet
- * @param {RecoveryDiagnostics} recovery
- * @returns {{
- *   ok: true,
- *   model: AssistantModelGenerationResponse,
- *   recovery: RecoveryDiagnostics,
- * } | {
- *   ok: false,
- *   stage: string,
- *   errors: string[],
- *   recovery: RecoveryDiagnostics,
- * }}
- */
 export function resolveValidatedModelResponse(
-  modelJson,
-  packet,
-  recovery = {},
-) {
-  /** @type {RecoveryDiagnostics} */
-  const meta = {
+  modelJson: unknown,
+  packet: EvidencePacket,
+  recovery: Partial<RecoveryDiagnostics> = {},
+): ResolveValidatedModelResponseResult {
+  const meta: RecoveryDiagnostics = {
     deterministic_repair_applied:
       recovery.deterministic_repair_applied ?? false,
     model_retry_attempted: recovery.model_retry_attempted ?? false,
@@ -444,11 +420,10 @@ export function resolveValidatedModelResponse(
   };
 }
 
-/**
- * @param {RecoveryDiagnostics} recovery
- * @param {string[]} [errors]
- */
-export function logGenerationRecoveryDiagnostics(recovery, errors = []) {
+export function logGenerationRecoveryDiagnostics(
+  recovery: RecoveryDiagnostics,
+  errors: string[] = [],
+) {
   const summary = summarizeValidationIssues(errors);
   console.warn(
     `[assistant-generation recovery] ${JSON.stringify({

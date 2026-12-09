@@ -1,4 +1,3 @@
-// @ts-nocheck — behavior port from scripts; structural typing lands in zod-structural.
 import { requireOpenAIApiKey } from "@/lib/assistant/providers/embedding-config";
 import { buildOpenAIRequestHeaders } from "@/lib/assistant/providers/openai-headers";
 import { GenerationParseError } from "@/lib/assistant/generation/errors";
@@ -7,19 +6,16 @@ import { resolveGenerationConfig } from "@/lib/assistant/generation/generation-c
 export const OPENAI_CHAT_COMPLETIONS_URL =
   "https://api.openai.com/v1/chat/completions";
 
-/** @typedef {typeof fetch} FetchFn */
+type FetchFn = typeof fetch;
 
 const RETRYABLE_STATUS = new Set([429, 500, 502, 503, 504]);
 
-/**
- * @template T
- * @param {Promise<T>} promise
- * @param {number} budgetMs
- * @param {number} requestTimeoutMs
- * @param {() => void} [onTimeout]
- * @returns {Promise<T>}
- */
-function raceWithReadDeadline(promise, budgetMs, requestTimeoutMs, onTimeout) {
+function raceWithReadDeadline<T>(
+  promise: Promise<T>,
+  budgetMs: number,
+  requestTimeoutMs: number,
+  onTimeout?: () => void,
+): Promise<T> {
   return new Promise((resolve, reject) => {
     const timeoutId = setTimeout(() => {
       onTimeout?.();
@@ -41,10 +37,7 @@ function raceWithReadDeadline(promise, budgetMs, requestTimeoutMs, onTimeout) {
   });
 }
 
-/**
- * @param {Response} response
- */
-function cancelResponseBody(response) {
+function cancelResponseBody(response: Response) {
   if (!response?.body || response.bodyUsed) {
     return;
   }
@@ -60,12 +53,12 @@ function cancelResponseBody(response) {
   }
 }
 
+export type ChatRequestDeadline = ReturnType<typeof createChatRequestDeadline>;
+
 /**
  * End-to-end budget for one chat completion call (all attempts, retries, and body reads).
- *
- * @param {number} requestTimeoutMs
  */
-export function createChatRequestDeadline(requestTimeoutMs) {
+export function createChatRequestDeadline(requestTimeoutMs: number) {
   const startedAt = Date.now();
 
   const remainingMs = () =>
@@ -79,12 +72,9 @@ export function createChatRequestDeadline(requestTimeoutMs) {
     }
   };
 
-  /** @type {AbortController | null} */
-  let attemptController = null;
-  /** @type {ReturnType<typeof setTimeout> | null} */
-  let attemptAbortTimer = null;
-  /** @type {Response | null} */
-  let attemptResponse = null;
+  let attemptController: AbortController | null = null;
+  let attemptAbortTimer: ReturnType<typeof setTimeout> | null = null;
+  let attemptResponse: Response | null = null;
 
   const clearAttemptAbort = () => {
     if (attemptAbortTimer) {
@@ -95,9 +85,12 @@ export function createChatRequestDeadline(requestTimeoutMs) {
     attemptResponse = null;
   };
 
-  const abortActiveAttempt = (response) => {
+  const abortActiveAttempt = (response?: Response | null) => {
     attemptController?.abort();
-    cancelResponseBody(response ?? attemptResponse);
+    const target = response ?? attemptResponse;
+    if (target) {
+      cancelResponseBody(target);
+    }
   };
 
   const armAttemptAbort = () => {
@@ -129,21 +122,13 @@ export function createChatRequestDeadline(requestTimeoutMs) {
   return {
     remainingMs,
     assertRemaining,
-    /**
-     * @param {number} ms
-     */
-    async sleep(ms) {
+    async sleep(ms: number) {
       assertRemaining();
       const waitMs = Math.min(ms, remainingMs());
       await new Promise((resolve) => setTimeout(resolve, waitMs));
       assertRemaining();
     },
-    /**
-     * @param {FetchFn} fetchFn
-     * @param {string} url
-     * @param {RequestInit} init
-     */
-    async fetch(fetchFn, url, init) {
+    async fetch(fetchFn: FetchFn, url: string, init: RequestInit) {
       assertRemaining();
       const controller = armAttemptAbort();
       try {
@@ -161,10 +146,7 @@ export function createChatRequestDeadline(requestTimeoutMs) {
         throw error;
       }
     },
-    /**
-     * @param {Response} response
-     */
-    async readJson(response) {
+    async readJson(response: Response): Promise<unknown> {
       assertRemaining();
       const budgetMs = remainingMs();
       try {
@@ -186,10 +168,7 @@ export function createChatRequestDeadline(requestTimeoutMs) {
         finishAttempt();
       }
     },
-    /**
-     * @param {Response} response
-     */
-    async readText(response) {
+    async readText(response: Response): Promise<string> {
       assertRemaining();
       const budgetMs = remainingMs();
       try {
@@ -214,16 +193,22 @@ export function createChatRequestDeadline(requestTimeoutMs) {
   };
 }
 
-/**
- * @param {Response} response
- * @param {ReturnType<typeof createChatRequestDeadline>} deadline
- * @returns {Promise<string>}
- */
-async function readErrorBody(response, deadline) {
+async function readErrorBody(
+  response: Response,
+  deadline: ChatRequestDeadline,
+): Promise<string> {
   try {
     const json = await deadline.readJson(response);
-    if (json && typeof json.error?.message === "string") {
-      return json.error.message;
+    if (
+      json &&
+      typeof json === "object" &&
+      "error" in json &&
+      json.error &&
+      typeof json.error === "object" &&
+      "message" in json.error &&
+      typeof (json.error as { message?: unknown }).message === "string"
+    ) {
+      return (json.error as { message: string }).message;
     }
     return JSON.stringify(json);
   } catch {
@@ -235,30 +220,38 @@ async function readErrorBody(response, deadline) {
   }
 }
 
-/**
- * @param {unknown} payload
- * @returns {{ content: string, finishReason: string | null, usage: { prompt_tokens?: number, completion_tokens?: number, total_tokens?: number } }}
- */
-export function parseChatCompletionResponse(payload) {
+export type ChatCompletionUsage = {
+  prompt_tokens?: number;
+  completion_tokens?: number;
+  total_tokens?: number;
+};
+
+export function parseChatCompletionResponse(payload: unknown): {
+  content: string;
+  finishReason: string | null;
+  usage: ChatCompletionUsage;
+} {
   if (!payload || typeof payload !== "object") {
     throw new GenerationParseError("OpenAI chat response was not an object");
   }
 
-  const choices = /** @type {{ choices?: unknown }} */ payload.choices;
+  const choices = (payload as { choices?: unknown }).choices;
   if (!Array.isArray(choices) || choices.length === 0) {
     throw new GenerationParseError("OpenAI chat response missing choices");
   }
 
-  const first = choices[0];
+  const first = choices[0] as {
+    message?: { content?: unknown };
+    finish_reason?: unknown;
+  };
   const message = first?.message;
   const content =
     message && typeof message.content === "string" ? message.content : "";
   const finishReason =
     typeof first?.finish_reason === "string" ? first.finish_reason : null;
 
-  const usageRaw =
-    /** @type {{ usage?: Record<string, unknown> }} */ payload.usage;
-  const usage = {
+  const usageRaw = (payload as { usage?: Record<string, unknown> }).usage;
+  const usage: ChatCompletionUsage = {
     prompt_tokens:
       typeof usageRaw?.prompt_tokens === "number"
         ? usageRaw.prompt_tokens
@@ -276,24 +269,29 @@ export function parseChatCompletionResponse(payload) {
   return { content, finishReason, usage };
 }
 
-/**
- * @param {{
- *   system: string,
- *   user: string,
- *   model?: string,
- *   maxOutputTokens?: number,
- *   requestTimeoutMs?: number,
- *   maxModelResponseJsonChars?: number,
- *   apiKey?: string,
- *   fetch?: FetchFn,
- *   url?: string,
- *   maxRetries?: number,
- *   baseRetryDelayMs?: number,
- *   deadline?: ReturnType<typeof createChatRequestDeadline>,
- * }} options
- * @returns {Promise<{ content: string, usage: ReturnType<typeof parseChatCompletionResponse>['usage'], finishReason: string | null, model: string }>}
- */
-export async function requestChatCompletionJson(options) {
+export type RequestChatCompletionJsonOptions = {
+  system: string;
+  user: string;
+  model?: string;
+  maxOutputTokens?: number;
+  requestTimeoutMs?: number;
+  maxModelResponseJsonChars?: number;
+  apiKey?: string;
+  fetch?: FetchFn;
+  url?: string;
+  maxRetries?: number;
+  baseRetryDelayMs?: number;
+  deadline?: ChatRequestDeadline;
+};
+
+export async function requestChatCompletionJson(
+  options: RequestChatCompletionJsonOptions,
+): Promise<{
+  content: string;
+  usage: ChatCompletionUsage;
+  finishReason: string | null;
+  model: string;
+}> {
   const resolved = resolveGenerationConfig();
   const apiKey = options.apiKey ?? requireOpenAIApiKey();
   const model = options.model ?? resolved.model;

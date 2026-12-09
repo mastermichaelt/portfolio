@@ -1,14 +1,11 @@
-// @ts-nocheck — behavior port from scripts; structural typing lands in zod-structural.
 import { QueryValidationError } from "./errors";
 
 const NULL_BYTE = /\0/;
 
-/**
- * @param {string} question
- * @param {number} maxLength
- * @returns {string}
- */
-export function validateAndNormalizeQuestion(question, maxLength) {
+export function validateAndNormalizeQuestion(
+  question: string,
+  maxLength: number,
+): string {
   if (typeof question !== "string") {
     throw new QueryValidationError("question must be a string");
   }

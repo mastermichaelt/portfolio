@@ -1,20 +1,32 @@
-// @ts-nocheck — behavior port from scripts; structural typing lands in zod-structural.
 import { createAssistantDb, createPool } from "@/db/client";
 import { getAssistantDatabaseUrl } from "@/lib/assistant/env/database-url";
-import { embedTexts } from "@/lib/assistant/providers/embeddings";
+import {
+  embedTexts,
+  type EmbedTextsOptions,
+} from "@/lib/assistant/providers/embeddings";
 import { searchRetrievalUnits } from "@/lib/assistant/db/search";
+import type { Pool } from "pg";
+import type { ChatCompletionUsage } from "@/lib/assistant/providers/llm";
 import { classifyGenerationFailure } from "./classify-generation-failure";
 import { fetchParentUnitsForConcept } from "./fetch-parent-units";
-import { assembleEvidencePacket, ASSEMBLY_MODES } from "./evidence-packet";
+import {
+  assembleEvidencePacket,
+  ASSEMBLY_MODES,
+  type AssemblyMode,
+  type EvidencePacket,
+} from "./evidence-packet";
 import { GenerationParseError, GenerationValidationError } from "./errors";
 import {
   checkApproximatePromptTokenBudget,
   resolveGenerationConfig,
+  type GenerationResourceConfig,
 } from "./generation-config";
 import {
   createGenerationTelemetry,
   flattenAttributionCounts,
   outputTokenUtilization,
+  type GenerationExecutionContext,
+  type GenerationTelemetry,
 } from "./generation-telemetry";
 import {
   createChatRequestDeadline,
@@ -27,6 +39,8 @@ import {
 import {
   logGenerationRecoveryDiagnostics,
   resolveValidatedModelResponse,
+  type RecoveryDiagnostics,
+  type ResolveValidatedModelResponseResult,
 } from "./recover-generation-response";
 import { repairAssistantModelGenerationJson } from "./repair-model-response";
 import {
@@ -35,6 +49,29 @@ import {
   type AssistantGenerationDiagnostics,
 } from "./response-schema";
 import { validateAndNormalizeQuestion } from "./validate-query";
+import type { ParentRetrievalUnitRow } from "@/lib/assistant/db/fetch-parent-units";
+
+export type RunRagGenerationOptions = {
+  question: string;
+  assemblyMode?: AssemblyMode;
+  topK?: number;
+  noRetrieval?: boolean;
+  dryRunRetrieval?: boolean;
+  sourceClass?: string;
+  pool?: Pool;
+  databaseUrl?: string;
+  embedTexts?: (
+    texts: string[],
+    options?: EmbedTextsOptions,
+  ) => Promise<number[][]>;
+  fetchParentUnits?: (conceptId: string) => Promise<ParentRetrievalUnitRow[]>;
+  fetch?: typeof fetch;
+  apiKey?: string;
+  evidencePacket?: EvidencePacket;
+  executionContext?: GenerationExecutionContext;
+  telemetry?: GenerationTelemetry;
+  config?: Partial<GenerationResourceConfig>;
+};
 
 /**
  * Per-completion canonical total for aggregation.
@@ -44,7 +81,9 @@ import { validateAndNormalizeQuestion } from "./validate-query";
  * @param {{ prompt_tokens?: number, completion_tokens?: number, total_tokens?: number } | undefined} usage
  * @returns {number | undefined}
  */
-function canonicalPassTotalForUsage(usage) {
+function canonicalPassTotalForUsage(
+  usage: ChatCompletionUsage | undefined,
+): number | undefined {
   if (!usage) {
     return undefined;
   }
@@ -65,7 +104,9 @@ function canonicalPassTotalForUsage(usage) {
  * @param {{ prompt_tokens?: number, completion_tokens?: number, total_tokens?: number } | undefined} usage
  * @returns {boolean}
  */
-function passReportsTotalOnlyMetadata(usage) {
+function passReportsTotalOnlyMetadata(
+  usage: ChatCompletionUsage | undefined,
+): boolean {
   if (!usage || typeof usage.total_tokens !== "number") {
     return false;
   }
@@ -92,9 +133,11 @@ function passReportsTotalOnlyMetadata(usage) {
  * @param {{ prompt_tokens?: number, completion_tokens?: number, total_tokens?: number }} second
  * @returns {{ prompt_tokens?: number, completion_tokens?: number, total_tokens?: number }}
  */
-export function accumulateChatCompletionUsage(first, second) {
-  /** @type {{ prompt_tokens?: number, completion_tokens?: number, total_tokens?: number }} */
-  const accumulated = {};
+export function accumulateChatCompletionUsage(
+  first: ChatCompletionUsage | undefined,
+  second: ChatCompletionUsage | undefined,
+): ChatCompletionUsage {
+  const accumulated: ChatCompletionUsage = {};
   const passes = [first, second];
 
   let promptTokens;
@@ -156,7 +199,10 @@ export function accumulateChatCompletionUsage(first, second) {
  * @param {import("./response-schema").AssistantGenerationDiagnostics} diagnostics
  * @param {import("./recover-generation-response").RecoveryDiagnostics} recovery
  */
-function applyRecoveryDiagnostics(diagnostics, recovery) {
+function applyRecoveryDiagnostics(
+  diagnostics: AssistantGenerationDiagnostics,
+  recovery: RecoveryDiagnostics,
+) {
   if (recovery.deterministic_repair_applied) {
     diagnostics.recovery_deterministic_repair_applied = true;
   }
@@ -189,27 +235,29 @@ function applyRecoveryDiagnostics(diagnostics, recovery) {
   }
 }
 
-/** @typedef {import("./response-schema").AssistantGenerationDiagnostics} AssistantGenerationDiagnostics */
-
 /** Duck-typed attachment for evaluation persistence when generation throws. */
 export const GENERATION_FAILURE_DIAGNOSTICS = Symbol(
   "generationFailureDiagnostics",
 );
 
+/** Symbol-keyed diagnostics attachment (pre-strict-typing contract; not JSON-serializable). */
+type ErrorWithGenerationDiagnostics = Error & Record<symbol, unknown>;
+
 /**
  * @param {unknown} error
  * @returns {AssistantGenerationDiagnostics | undefined}
  */
-export function readGenerationFailureDiagnostics(error) {
+export function readGenerationFailureDiagnostics(
+  error: unknown,
+): AssistantGenerationDiagnostics | undefined {
   if (!(error instanceof Error)) {
     return undefined;
   }
-  const attached =
-    /** @type {Record<symbol, unknown>} */ error[
-      GENERATION_FAILURE_DIAGNOSTICS
-    ];
+  const attached = (error as ErrorWithGenerationDiagnostics)[
+    GENERATION_FAILURE_DIAGNOSTICS
+  ];
   return typeof attached === "object" && attached !== null
-    ? /** @type {AssistantGenerationDiagnostics} */ attached
+    ? attached
     : undefined;
 }
 
@@ -217,8 +265,11 @@ export function readGenerationFailureDiagnostics(error) {
  * @param {Error} error
  * @param {AssistantGenerationDiagnostics} diagnostics
  */
-function attachGenerationFailureDiagnostics(error, diagnostics) {
-  /** @type {Record<symbol, unknown>} */ error[GENERATION_FAILURE_DIAGNOSTICS] =
+function attachGenerationFailureDiagnostics(
+  error: Error,
+  diagnostics: AssistantGenerationDiagnostics,
+) {
+  (error as ErrorWithGenerationDiagnostics)[GENERATION_FAILURE_DIAGNOSTICS] =
     diagnostics;
   return error;
 }
@@ -231,16 +282,24 @@ function attachGenerationFailureDiagnostics(error, diagnostics) {
  *   fallbackCompletion: { usage?: Record<string, number>, model?: string },
  * }} sources
  */
-function assignCumulativeUsageToDiagnostics(diagnostics, sources) {
-  const usageForDiagnostics = sources.retryCompletion
-    ? accumulateChatCompletionUsage(
-        sources.initialCompletion.usage,
-        sources.retryCompletion.usage,
-      )
-    : sources.fallbackCompletion.usage;
-  diagnostics.prompt_tokens = usageForDiagnostics.prompt_tokens;
-  diagnostics.completion_tokens = usageForDiagnostics.completion_tokens;
-  diagnostics.total_tokens = usageForDiagnostics.total_tokens;
+function assignCumulativeUsageToDiagnostics(
+  diagnostics: AssistantGenerationDiagnostics,
+  sources: {
+    initialCompletion: { usage?: ChatCompletionUsage; model?: string };
+    retryCompletion?: { usage?: ChatCompletionUsage; model?: string };
+    fallbackCompletion: { usage?: ChatCompletionUsage; model?: string };
+  },
+) {
+  const usageForDiagnostics =
+    sources.retryCompletion != null
+      ? accumulateChatCompletionUsage(
+          sources.initialCompletion.usage,
+          sources.retryCompletion.usage,
+        )
+      : sources.fallbackCompletion.usage;
+  diagnostics.prompt_tokens = usageForDiagnostics!.prompt_tokens;
+  diagnostics.completion_tokens = usageForDiagnostics!.completion_tokens;
+  diagnostics.total_tokens = usageForDiagnostics!.total_tokens;
   diagnostics.model =
     sources.fallbackCompletion.model ?? diagnostics.model ?? undefined;
 }
@@ -248,7 +307,9 @@ function assignCumulativeUsageToDiagnostics(diagnostics, sources) {
 /**
  * @param {AssistantGenerationDiagnostics | undefined} diagnostics
  */
-function recoveryTelemetryPropertiesFromDiagnostics(diagnostics) {
+function recoveryTelemetryPropertiesFromDiagnostics(
+  diagnostics: AssistantGenerationDiagnostics | undefined,
+) {
   if (!diagnostics) {
     return {};
   }
@@ -276,7 +337,11 @@ function recoveryTelemetryPropertiesFromDiagnostics(diagnostics) {
  *   recovery?: import("./recover-generation-response").RecoveryDiagnostics,
  * }} input
  */
-function parseRepairAndResolveModelResponse(input) {
+function parseRepairAndResolveModelResponse(input: {
+  content: string;
+  packet: EvidencePacket;
+  recovery?: Partial<RecoveryDiagnostics>;
+}): ResolveValidatedModelResponseResult {
   let modelJson;
   try {
     modelJson = JSON.parse(input.content);
@@ -305,18 +370,10 @@ function parseRepairAndResolveModelResponse(input) {
   return resolveValidatedModelResponse(modelJson, input.packet, input.recovery);
 }
 
-/** @typedef {import("./evidence-packet.mjs").AssemblyMode} AssemblyMode */
-/** @typedef {import("./evidence-packet.mjs").EvidencePacket} EvidencePacket */
-/** @typedef {import("./response-schema").AssistantGenerationResponse} AssistantGenerationResponse */
-/** @typedef {import("./generation-telemetry.mjs").GenerationTelemetry} GenerationTelemetry */
-/** @typedef {import("./generation-telemetry.mjs").GenerationExecutionContext} GenerationExecutionContext */
-
-/**
- * @param {number} characterBudget
- * @param {AssemblyMode} assemblyMode
- * @returns {EvidencePacket}
- */
-export function createEmptyEvidencePacket(characterBudget, assemblyMode) {
+export function createEmptyEvidencePacket(
+  characterBudget: number,
+  assemblyMode: AssemblyMode,
+): EvidencePacket {
   return {
     assembly_mode: assemblyMode,
     matched_hits: [],
@@ -337,7 +394,16 @@ export function createEmptyEvidencePacket(characterBudget, assemblyMode) {
  *   diagnostics: import("./response-schema").AssistantGenerationDiagnostics,
  * }} context
  */
-function maybeEmitRetrievalTelemetry(telemetry, state, context) {
+function maybeEmitRetrievalTelemetry(
+  telemetry: GenerationTelemetry,
+  state: { retrievalTelemetryEmitted: boolean },
+  context: {
+    skip: boolean;
+    assemblyMode: AssemblyMode;
+    topK: number;
+    diagnostics: AssistantGenerationDiagnostics;
+  },
+) {
   if (context.skip || state.retrievalTelemetryEmitted) {
     return;
   }
@@ -368,7 +434,22 @@ function maybeEmitRetrievalTelemetry(telemetry, state, context) {
  *   diagnostics?: AssistantGenerationDiagnostics,
  * }} context
  */
-function captureGenerationFailureTelemetry(telemetry, state, error, context) {
+function captureGenerationFailureTelemetry(
+  telemetry: GenerationTelemetry,
+  state: {
+    failureTelemetryEmitted: boolean;
+    truncationTelemetryEmitted: boolean;
+  },
+  error: unknown,
+  context: {
+    model: string;
+    assemblyMode: AssemblyMode;
+    maxOutputTokens: number;
+    totalLatencyMs: number;
+    generationLatencyMs?: number;
+    diagnostics?: AssistantGenerationDiagnostics;
+  },
+) {
   if (state.failureTelemetryEmitted) {
     return;
   }
@@ -435,7 +516,7 @@ function captureGenerationFailureTelemetry(telemetry, state, error, context) {
  *   flushTelemetry: () => Promise<void>,
  * }>}
  */
-export async function runRagGeneration(options) {
+export async function runRagGeneration(options: RunRagGenerationOptions) {
   const runStarted = performance.now();
   const config = { ...resolveGenerationConfig(), ...options.config };
   const question = validateAndNormalizeQuestion(
@@ -518,7 +599,7 @@ export async function runRagGeneration(options) {
         throw new Error("Embedding API returned no vector for the question");
       }
 
-      const hits = await searchRetrievalUnits(db, {
+      const hits = await searchRetrievalUnits(db!, {
         queryEmbedding,
         topK,
         sourceClass: options.sourceClass,
@@ -531,7 +612,7 @@ export async function runRagGeneration(options) {
       const assemblyStarted = performance.now();
       const fetchParentUnits =
         options.fetchParentUnits ??
-        (async (conceptId) => fetchParentUnitsForConcept(db, conceptId));
+        (async (conceptId) => fetchParentUnitsForConcept(db!, conceptId));
 
       packet = await assembleEvidencePacket({
         matchedHits: hits,
@@ -585,7 +666,7 @@ export async function runRagGeneration(options) {
       graceful_degradation_applied: false,
     };
 
-    const runCompletionPass = async (userMessage) => {
+    const runCompletionPass = async (userMessage: string) => {
       generationDeadline.assertRemaining();
       return requestChatCompletionJson({
         system: messages.system,
@@ -667,7 +748,13 @@ export async function runRagGeneration(options) {
         diagnostics.total_latency_ms = Math.round(
           performance.now() - runStarted,
         );
-        logGenerationRecoveryDiagnostics(recoveryMeta, resolved.errors);
+        logGenerationRecoveryDiagnostics(
+          recoveryMeta,
+          !resolved.ok ? resolved.errors : [],
+        );
+        if (!(retryError instanceof Error)) {
+          throw retryError;
+        }
         throw attachGenerationFailureDiagnostics(retryError, diagnostics);
       }
     }

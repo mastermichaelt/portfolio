@@ -1,28 +1,22 @@
-// @ts-nocheck — behavior port from scripts; structural typing lands in zod-structural.
 import { createHash } from "node:crypto";
 
 import { loadEnvFiles } from "@/lib/assistant/env/load-env";
 
-/** @typedef {'cli' | 'eval' | 'api'} GenerationExecutionContext */
+export type GenerationExecutionContext = "cli" | "eval" | "api";
 
-/**
- * @typedef {object} GenerationTelemetry
- * @property {(event: string, properties: Record<string, string | number | boolean>) => void} capture
- * @property {() => Promise<void>} flush
- */
+export type TelemetryCaptureProperties = Record<
+  string,
+  string | number | boolean | undefined
+>;
+
+export type GenerationTelemetry = {
+  capture: (event: string, properties: TelemetryCaptureProperties) => void;
+  flush: () => Promise<void>;
+};
 
 const DEFAULT_DISTINCT_ID = "assistant_generation_cli";
 const DEFAULT_FLUSH_MS = 3_000;
 
-/**
- * @returns {{
- *   enabled: boolean,
- *   projectToken?: string,
- *   apiHost: string,
- *   distinctId: string,
- *   flushTimeoutMs: number,
- * }}
- */
 export function resolveGenerationTelemetryConfig() {
   loadEnvFiles();
   const projectToken =
@@ -56,13 +50,10 @@ export function resolveGenerationTelemetryConfig() {
   };
 }
 
-/**
- * @param {Record<string, string | number | boolean | undefined>} properties
- * @returns {Record<string, string | number | boolean>}
- */
-export function sanitizeTelemetryProperties(properties) {
-  /** @type {Record<string, string | number | boolean>} */
-  const sanitized = {};
+export function sanitizeTelemetryProperties(
+  properties: Record<string, string | number | boolean | undefined>,
+): Record<string, string | number | boolean> {
+  const sanitized: Record<string, string | number | boolean> = {};
   for (const [key, value] of Object.entries(properties)) {
     if (value === undefined) {
       continue;
@@ -78,13 +69,10 @@ export function sanitizeTelemetryProperties(properties) {
   return sanitized;
 }
 
-/**
- * @param {Record<string, number>} counts
- * @returns {Record<string, number>}
- */
-export function flattenAttributionCounts(counts) {
-  /** @type {Record<string, number>} */
-  const flat = {};
+export function flattenAttributionCounts(
+  counts: Record<string, number>,
+): Record<string, number> {
+  const flat: Record<string, number> = {};
   for (const [key, value] of Object.entries(counts)) {
     if (Number.isFinite(value)) {
       flat[`attribution_${key}`] = value;
@@ -93,19 +81,14 @@ export function flattenAttributionCounts(counts) {
   return flat;
 }
 
-/**
- * @param {number | undefined} completionTokens
- * @param {number} maxOutputTokens
- * @returns {number | undefined}
- */
-/**
- * @param {string} message
- */
-export function warnTelemetryDeliveryFailure(message) {
+export function warnTelemetryDeliveryFailure(message: string) {
   console.warn(`[assistant-generation telemetry] ${message}`);
 }
 
-export function outputTokenUtilization(completionTokens, maxOutputTokens) {
+export function outputTokenUtilization(
+  completionTokens: number | undefined,
+  maxOutputTokens: number,
+): number | undefined {
   if (
     typeof completionTokens !== "number" ||
     !Number.isFinite(completionTokens) ||
@@ -130,45 +113,43 @@ export const GENERATION_TELEMETRY_FORBIDDEN_PROPERTY_KEYS = [
   "user_prompt",
   "citation_text",
   "claim_text",
-];
+] as const;
 
-/**
- * @param {Record<string, unknown>} properties
- * @returns {string[]}
- */
-export function findForbiddenGenerationTelemetryPropertyKeys(properties) {
-  /** @type {string[]} */
-  const found = [];
+export function findForbiddenGenerationTelemetryPropertyKeys(
+  properties: Record<string, unknown>,
+): string[] {
+  const found: string[] = [];
   for (const key of Object.keys(properties)) {
-    if (GENERATION_TELEMETRY_FORBIDDEN_PROPERTY_KEYS.includes(key)) {
+    if (
+      (
+        GENERATION_TELEMETRY_FORBIDDEN_PROPERTY_KEYS as readonly string[]
+      ).includes(key)
+    ) {
       found.push(key);
     }
   }
   return found;
 }
 
-/**
- * @returns {GenerationTelemetry}
- */
-export function createNoOpGenerationTelemetry() {
+export function createNoOpGenerationTelemetry(): GenerationTelemetry {
   return {
     capture() {},
     async flush() {},
   };
 }
 
-/**
- * @param {{
- *   executionContext?: GenerationExecutionContext,
- *   fetch?: typeof fetch,
- *   onCapture?: (
- *     event: string,
- *     properties: Record<string, string | number | boolean>,
- *   ) => void,
- * }} [options]
- * @returns {GenerationTelemetry}
- */
-export function createGenerationTelemetry(options = {}) {
+export type CreateGenerationTelemetryOptions = {
+  executionContext?: GenerationExecutionContext;
+  fetch?: typeof fetch;
+  onCapture?: (
+    event: string,
+    properties: Record<string, string | number | boolean>,
+  ) => void; // Post-sanitize snapshot for tests
+};
+
+export function createGenerationTelemetry(
+  options: CreateGenerationTelemetryOptions = {},
+): GenerationTelemetry {
   const config = resolveGenerationTelemetryConfig();
   if (!config.enabled || !config.projectToken) {
     return createNoOpGenerationTelemetry();
@@ -176,11 +157,13 @@ export function createGenerationTelemetry(options = {}) {
 
   const executionContext = options.executionContext ?? "cli";
   const fetchFn = options.fetch ?? globalThis.fetch;
-  /** @type {Array<{ event: string, properties: Record<string, string | number | boolean> }>} */
-  const queue = [];
+  const queue: Array<{
+    event: string;
+    properties: Record<string, string | number | boolean>;
+  }> = [];
 
   return {
-    capture(event, properties) {
+    capture(event: string, properties: TelemetryCaptureProperties) {
       try {
         const sanitized = sanitizeTelemetryProperties({
           ...properties,
@@ -205,7 +188,13 @@ export function createGenerationTelemetry(options = {}) {
       const batch = queue.splice(0, queue.length);
       const captureUrl = `${config.apiHost}/capture/`;
 
-      const sendOne = async (item) => {
+      type SendOutcome =
+        { ok: true } | { ok: false; status: number; event: string };
+
+      const sendOne = async (item: {
+        event: string;
+        properties: Record<string, string | number | boolean>;
+      }): Promise<SendOutcome> => {
         const body = JSON.stringify({
           api_key: config.projectToken,
           event: item.event,
@@ -227,7 +216,7 @@ export function createGenerationTelemetry(options = {}) {
       };
 
       try {
-        const outcomes = await new Promise((resolve, reject) => {
+        const outcomes = await new Promise<SendOutcome[]>((resolve, reject) => {
           const timeoutId = setTimeout(() => {
             reject(new Error("telemetry flush timeout"));
           }, config.flushTimeoutMs);
@@ -265,12 +254,6 @@ export function createGenerationTelemetry(options = {}) {
   };
 }
 
-/**
- * Stable anonymous id helper (optional rotation salt from env hostname).
- *
- * @param {string} seed
- * @returns {string}
- */
-export function hashOperationalDistinctId(seed) {
+export function hashOperationalDistinctId(seed: string): string {
   return createHash("sha256").update(seed).digest("hex").slice(0, 32);
 }
