@@ -17,19 +17,22 @@ isProject: false
 
 **Created:** 2026-10-30 (filename date = plan authorship, not last edit).
 
-**Current phase:** **Phase 3 — Conversational UI verification** (**active next** — functional pass against consolidated backend; [03-conversational-ui](./2026-10-29-assistant-03-conversational-ui.plan.md)). Phases **0–2 complete** (Phase 2 archived 2026-12-09). Off-roadmap **[Terra migration](./archive/2026-11-26-assistant-gpt-5-6-terra-migration.plan.md)** shipped on `main` ([PR #145](https://github.com/mastermichaelt/portfolio/pull/145)).
-**Public generation:** Maintenance gate **shipped** on `main` (`ASSISTANT_PUBLIC_ENABLED`; default enabled until operator sets `false`). Operator policy while Phases 1–4 run: keep public generation off via env — [maintenance-mode.md](../../docs/assistant/maintenance-mode.md).
+**Reconciliation date:** 2026-12-09 — **baseline** `f0c011995ab00f8ad1ac98143fe20d5ab8972b40` (merge of [PR #166](https://github.com/mastermichaelt/portfolio/pull/166) Phase 2 `plan-closure`; Phase 2 verification [PR #165](https://github.com/mastermichaelt/portfolio/pull/165)).
+
+**Current phase:** **Phase 3 — Conversational UI verification** (**active** — `functional-verification` outstanding; [03-conversational-ui](./2026-10-29-assistant-03-conversational-ui.plan.md)). Phases **0–2 complete** (2026-12-09 — Phase 2 exit [PR #165](https://github.com/mastermichaelt/portfolio/pull/165) architecture verification; child plan archive [PR #166](https://github.com/mastermichaelt/portfolio/pull/166)). **Do not reopen Phase 2.** Off-roadmap **[Terra migration](./archive/2026-11-26-assistant-gpt-5-6-terra-migration.plan.md)** on `main` ([PR #145](https://github.com/mastermichaelt/portfolio/pull/145)).
+
+**Public generation:** Gate **shipped** on `main` ([maintenance-mode.md](../../docs/assistant/maintenance-mode.md)). **Production policy (O2):** keep `ASSISTANT_PUBLIC_ENABLED=false` on **production** until Phase 4 `operational-acceptance` pass and explicit operator re-enable. Local/preview may enable for verification. Code default when unset remains enabled.
 
 ## Child implementation plans
 
-| Phase | Child plan                                                                                                                             | PR / other                                                                                                                                     |
-| ----- | -------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0     | [archive/2026-10-30-assistant-00-maintenance-mode.plan.md](./archive/2026-10-30-assistant-00-maintenance-mode.plan.md)                 | [PR #109](https://github.com/mastermichaelt/portfolio/pull/109) merged 2026-10-30                                                              |
-| 1     | [archive/2026-10-29-assistant-01-quality-observability.plan.md](./archive/2026-10-29-assistant-01-quality-observability.plan.md)       | [PR #107](https://github.com/mastermichaelt/portfolio/pull/107) merged 2026-10-30                                                              |
-| 2     | [archive/2026-10-30-assistant-02-typescript-consolidation.plan.md](./archive/2026-10-30-assistant-02-typescript-consolidation.plan.md) | [PR #159](https://github.com/mastermichaelt/portfolio/pull/159)–[#165](https://github.com/mastermichaelt/portfolio/pull/165) merged 2026-12-09 |
-| 3     | [2026-10-29-assistant-03-conversational-ui.plan.md](./2026-10-29-assistant-03-conversational-ui.plan.md)                               | verify/reconcile (UI shipped)                                                                                                                  |
-| 4     | [2026-10-30-assistant-04-production-reopening.plan.md](./2026-10-30-assistant-04-production-reopening.plan.md)                         | —                                                                                                                                              |
-| 5     | —                                                                                                                                      | Ongoing iteration (see Phase 5); ops runbook [evaluation-observability.md](../../docs/assistant/evaluation-observability.md)                   |
+| Phase | Child plan                                                                                                                             | PR / other                                                                                                                                                                                                                             |
+| ----- | -------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0     | [archive/2026-10-30-assistant-00-maintenance-mode.plan.md](./archive/2026-10-30-assistant-00-maintenance-mode.plan.md)                 | [PR #109](https://github.com/mastermichaelt/portfolio/pull/109) merged 2026-10-30                                                                                                                                                      |
+| 1     | [archive/2026-10-29-assistant-01-quality-observability.plan.md](./archive/2026-10-29-assistant-01-quality-observability.plan.md)       | [PR #107](https://github.com/mastermichaelt/portfolio/pull/107) merged 2026-10-30                                                                                                                                                      |
+| 2     | [archive/2026-10-30-assistant-02-typescript-consolidation.plan.md](./archive/2026-10-30-assistant-02-typescript-consolidation.plan.md) | Implementation [PR #159](https://github.com/mastermichaelt/portfolio/pull/159)–[#165](https://github.com/mastermichaelt/portfolio/pull/165); docs archive [PR #166](https://github.com/mastermichaelt/portfolio/pull/166) (2026-12-09) |
+| 3     | [2026-10-29-assistant-03-conversational-ui.plan.md](./2026-10-29-assistant-03-conversational-ui.plan.md)                               | UI [PR #104](https://github.com/mastermichaelt/portfolio/pull/104); **`functional-verification` pending**                                                                                                                              |
+| 4     | [2026-10-30-assistant-04-production-reopening.plan.md](./2026-10-30-assistant-04-production-reopening.plan.md)                         | —                                                                                                                                                                                                                                      |
+| 5     | —                                                                                                                                      | Ongoing iteration (see Phase 5); ops runbook [evaluation-observability.md](../../docs/assistant/evaluation-observability.md)                                                                                                           |
 
 **Shipped off-roadmap (does not advance phase number):** [archive/2026-11-26-assistant-gpt-5-6-terra-migration.plan.md](./archive/2026-11-26-assistant-gpt-5-6-terra-migration.plan.md) — generation default `gpt-5.6-terra` on `main`; consolidation target Phase 2.
 
@@ -99,11 +102,11 @@ Detail and acceptance criteria: [04-production-reopening — Transferred obligat
 | Drizzle / pgvector       | `db/schema.ts`, `drizzle/`, `lib/assistant/db/*`, operator `assistant:db:*`                                                                                                                                                   |
 | Ingest / retrieve ops    | `assistant:ingest`, `assistant:retrieve`, `okf:build`, `assistant:derive`                                                                                                                                                     |
 | Evaluation observability | `assistant_generation_evaluations`, `lib/assistant/evaluation/*`, review/cleanup CLIs                                                                                                                                         |
-| Tests                    | ~29 `tests/assistant-*.test.ts`; production paths import `lib/assistant/**`; `scripts/**` for CLI/DB contracts                                                                                                                |
+| Tests                    | 31 `tests/assistant-*.test.ts` (~9k LOC); Playwright `e2e/` has **no** `/assistant` spec ([Playwright assessment](#playwright-coverage-phases-35))                                                                            |
 | Generation model         | `gpt-5.6-terra` default on `main` (Terra migration [PR #145](https://github.com/mastermichaelt/portfolio/pull/145))                                                                                                           |
 | Layering enforcement     | [application-layering.md](../standards/application-layering.md) — tier 1 permanent deny (empty baseline), tier 2 generation-tree allowlist, negative guard tests in CI                                                        |
 
-**Architecture docs:** Phase 2 steady state documented in [architecture-direction.md](../../docs/assistant/architecture-direction.md) and [archive/02-typescript-consolidation](./archive/2026-10-30-assistant-02-typescript-consolidation.plan.md). Phase 4 `plan-closure` retains broader doc reconciliation for reopening.
+**Architecture docs:** Phase 2 steady state in [architecture-direction.md](../../docs/assistant/architecture-direction.md) and [archive/02-typescript-consolidation](./archive/2026-10-30-assistant-02-typescript-consolidation.plan.md). Phases 3–5 orchestration reconciled in [PR #167](https://github.com/mastermichaelt/portfolio/pull/167) (`architecture-direction` + `maintenance-mode` partial alignment); Phase 4 `plan-closure` still owns the final post-reopen doc sweep (inventory drift, `rag-generation-direction`, eval findings).
 
 ---
 
@@ -113,14 +116,14 @@ Detail and acceptance criteria: [04-production-reopening — Transferred obligat
 Phase 0 → Phase 1 (01-quality-observability + #107) → Phase 2 (TS/Zod) → Phase 3 (UI verify) → Phase 4 (reopen) → Phase 5 (iterate)
 ```
 
-| Phase | Name                                            | Status                                                      | Implementation                                                                                                                                                              |
-| ----- | ----------------------------------------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **0** | Maintenance mode                                | **Complete** (2026-10-30)                                   | [archive/00-maintenance-mode](./archive/2026-10-30-assistant-00-maintenance-mode.plan.md) — [PR #109](https://github.com/mastermichaelt/portfolio/pull/109)                 |
-| **1** | Reliability & Observability                     | **Complete** (2026-10-30)                                   | [archive/01-quality-observability](./archive/2026-10-29-assistant-01-quality-observability.plan.md) — [PR #107](https://github.com/mastermichaelt/portfolio/pull/107)       |
-| **2** | TypeScript consolidation & layering enforcement | **Complete** (2026-12-09)                                   | [archive/02-typescript-consolidation](./archive/2026-10-30-assistant-02-typescript-consolidation.plan.md) — [PR #165](https://github.com/mastermichaelt/portfolio/pull/165) |
-| **3** | Conversational UI verification                  | **Active next** — verification against consolidated backend | [03-conversational-ui](./2026-10-29-assistant-03-conversational-ui.plan.md)                                                                                                 |
-| **4** | Production reopening                            | Queued                                                      | [04-production-reopening](./2026-10-30-assistant-04-production-reopening.plan.md)                                                                                           |
-| **5** | Quality iteration                               | Ongoing after reopen                                        | Evidence-driven; no numbered child plan until scoped                                                                                                                        |
+| Phase | Name                                            | Status                                                                              | Implementation                                                                                                                                                                                                                                        |
+| ----- | ----------------------------------------------- | ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **0** | Maintenance mode                                | **Complete** (2026-10-30)                                                           | [archive/00-maintenance-mode](./archive/2026-10-30-assistant-00-maintenance-mode.plan.md) — [PR #109](https://github.com/mastermichaelt/portfolio/pull/109)                                                                                           |
+| **1** | Reliability & Observability                     | **Complete** (2026-10-30)                                                           | [archive/01-quality-observability](./archive/2026-10-29-assistant-01-quality-observability.plan.md) — [PR #107](https://github.com/mastermichaelt/portfolio/pull/107)                                                                                 |
+| **2** | TypeScript consolidation & layering enforcement | **Complete** (2026-12-09)                                                           | [archive/02-typescript-consolidation](./archive/2026-10-30-assistant-02-typescript-consolidation.plan.md) — verify [#165](https://github.com/mastermichaelt/portfolio/pull/165); archive [#166](https://github.com/mastermichaelt/portfolio/pull/166) |
+| **3** | Conversational UI verification                  | **Active** — UI shipped; **`functional-verification` + `plan-closure` outstanding** | [03-conversational-ui](./2026-10-29-assistant-03-conversational-ui.plan.md)                                                                                                                                                                           |
+| **4** | Production reopening                            | Queued                                                                              | [04-production-reopening](./2026-10-30-assistant-04-production-reopening.plan.md)                                                                                                                                                                     |
+| **5** | Quality iteration                               | Ongoing after reopen                                                                | Evidence-driven; no numbered child plan until scoped                                                                                                                                                                                                  |
 
 ---
 
@@ -157,7 +160,7 @@ Detail: [archive/01-quality-observability — generation-recovery-pr107](./archi
 |                    |                                                                                                                                                                                                                                            |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **Objective**      | TS-first reusable logic; Zod structural validation; **proactive layering enforcement** ([application-layering.md](../standards/application-layering.md)); retire obsolete test-only CLIs; keep operational ingest/DB tooling.              |
-| **Status**         | **Complete** (2026-12-09 — [PR #165](https://github.com/mastermichaelt/portfolio/pull/165) merged; [archive/02-typescript-consolidation](./archive/2026-10-30-assistant-02-typescript-consolidation.plan.md) archived)                     |
+| **Status**         | **Complete** (2026-12-09 — [PR #165](https://github.com/mastermichaelt/portfolio/pull/165) `architecture-verification`; child plan archived [PR #166](https://github.com/mastermichaelt/portfolio/pull/166))                               |
 | **Implementation** | [archive/2026-10-30-assistant-02-typescript-consolidation.plan.md](./archive/2026-10-30-assistant-02-typescript-consolidation.plan.md)                                                                                                     |
 | **Entry criteria** | **Phase 0 complete** (maintenance shipped); **Phase 1 complete** on `main` ([exit criteria](./archive/2026-10-29-assistant-01-quality-observability.plan.md#phase-1-exit-criteria), including **#107 merged**) — **satisfied 2026-10-30**. |
 | **Dependencies**   | Phase 0 before **any Phase 2 implementation** PRs; **merged #107 recovery baseline on `main`** before `generation-services` / `zod-structural` (port, do not reimplement).                                                                 |
@@ -167,31 +170,35 @@ Detail: [archive/01-quality-observability — generation-recovery-pr107](./archi
 
 ## Phase 3 — Conversational UI verification
 
-|                    |                                                                                                                                                                                                                                                     |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Objective**      | Reconcile and verify existing conversational UI against consolidated backend — **not** a full rebuild.                                                                                                                                              |
-| **Status**         | Implementation on `main`; verification queued after Phase 2 if API changes                                                                                                                                                                          |
-| **Implementation** | [2026-10-29-assistant-03-conversational-ui.plan.md](./2026-10-29-assistant-03-conversational-ui.plan.md)                                                                                                                                            |
-| **Entry criteria** | Phase 2 complete (prefer verify after Phase 2 if API changes).                                                                                                                                                                                      |
-| **Dependencies**   | Phase 2 if generation envelope or errors change.                                                                                                                                                                                                    |
-| **Exit criteria**  | **Functional verification pass** against live API (grounding, citations, abstention, observability preserved). **`plan-closure`** (required docs-only archive PR) may follow verification — Phase 3 is not archived until `plan-closure` completes. |
+|                    |                                                                                                                                                                                                                                                                                                                    |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Objective**      | Verify session-local conversational **presentation** against consolidated backend — **not** contextual multi-turn AI ([Product direction](#product-direction--contextual-multi-turn-known-future-not-committed-work)).                                                                                             |
+| **Status**         | **Implementation complete** ([PR #104](https://github.com/mastermichaelt/portfolio/pull/104)); **`functional-verification` outstanding**                                                                                                                                                                           |
+| **Implementation** | [2026-10-29-assistant-03-conversational-ui.plan.md](./2026-10-29-assistant-03-conversational-ui.plan.md)                                                                                                                                                                                                           |
+| **Entry criteria** | Phase 2 complete — **met** (2026-12-09 — [PR #165](https://github.com/mastermichaelt/portfolio/pull/165) verification + [PR #166](https://github.com/mastermichaelt/portfolio/pull/166) Phase 2 `plan-closure`).                                                                                                   |
+| **Dependencies**   | Phase 2 on `main`; public envelope unchanged — **do not reopen Phase 2**.                                                                                                                                                                                                                                          |
+| **Exit criteria**  | **Technical acceptance:** `functional-verification` pass in [Verification record](./2026-10-29-assistant-03-conversational-ui.plan.md#verification-record). **Roadmap Phase 3 complete:** technical acceptance + merged 03 **`plan-closure`** (plan in `archive/`). Phase 4 must not start until Phase 3 complete. |
+
+**Reconciliation note:** Durable verification evidence is the child plan Verification record (not chat/Savepoints-only). Production acceptance is Phase 4.
 
 ---
 
 ## Phase 4 — Production reopening
 
-|                    |                                                                                                                                                                                                        |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Objective**      | End-to-end verification, **operational acceptance** (from archived grounded RAG plan), evaluation persistence verification (from archived quality plan), explicit approval; restore public generation. |
-| **Status**         | Queued                                                                                                                                                                                                 |
-| **Implementation** | [2026-10-30-assistant-04-production-reopening.plan.md](./2026-10-30-assistant-04-production-reopening.plan.md)                                                                                         |
-| **Entry criteria** | Phases 0–2 complete; Phase 3 verification pass.                                                                                                                                                        |
-| **Dependencies**   | All prior phases; operator sign-off for re-enable.                                                                                                                                                     |
-| **Exit criteria**  | Reopening checklist complete; public generation **re-enabled** via `ASSISTANT_PUBLIC_ENABLED` after operator approval; operational acceptance pass; production smoke passed.                           |
+|                    |                                                                                                                                                                                                               |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Objective**      | End-to-end verification, **operational acceptance** (from archived grounded RAG plan), evaluation persistence verification (from archived quality plan), explicit approval; restore public generation.        |
+| **Status**         | Queued                                                                                                                                                                                                        |
+| **Implementation** | [2026-10-30-assistant-04-production-reopening.plan.md](./2026-10-30-assistant-04-production-reopening.plan.md)                                                                                                |
+| **Entry criteria** | Phases 0–2 complete; **Phase 3 complete** — [Verification record](./2026-10-29-assistant-03-conversational-ui.plan.md#verification-record) signed off **and** 03 plan archived via merged **`plan-closure`**. |
+| **Dependencies**   | All prior phases; operator sign-off for re-enable.                                                                                                                                                            |
+| **Exit criteria**  | **Re-open:** `reopening-checklist` + `operational-acceptance` pass + operator production re-enable. **Phase 4 complete:** above + `plan-closure` (administrative — **not** blocking re-enable).               |
 
-**Owns transferred acceptance:** grounded `operational-acceptance`; grounded `plan-closure` doc updates; quality observability production verification.
+**Reconciliation (2026-12-09):** Full requirement matrix, blockers, and environment-dependent steps in [04 — Reconciliation matrix](./2026-10-30-assistant-04-production-reopening.plan.md#reconciliation-matrix-2026-12-09). Outstanding code slice: **`reopening-checklist`** (`docs/assistant/production-reopening.md`). Most backend/UI capabilities are **on `main`** but **production-unverified**.
 
-**Public access (timeline):** Maintenance gate **shipped** on `main` (Phase 0). While Phases 1–4 run, operators set `ASSISTANT_PUBLIC_ENABLED=false` for public-off policy. **After Phase 4** operational acceptance and explicit re-enable, public generation is **on** again via env.
+**Owns transferred acceptance:** grounded `operational-acceptance`; grounded `plan-closure` doc updates; quality observability **production** verification ([Transferred obligations](./2026-10-30-assistant-04-production-reopening.plan.md#transferred-obligations-historical-plans)).
+
+**Public access (timeline — O2):** Production stays **public-off** (`ASSISTANT_PUBLIC_ENABLED=false`) through Phase 3–4 work until `operational-acceptance` pass. Re-enable is an explicit production env + deploy step documented in [04 reopening-checklist](./2026-10-30-assistant-04-production-reopening.plan.md#slice--reopening-checklist).
 
 ---
 
@@ -208,15 +215,109 @@ Detail: [archive/01-quality-observability — generation-recovery-pr107](./archi
 
 **Deferred from quality plan (Phase 5 only when evidence warrants):** composer retention disclosure polish; visitor feedback API ([evaluation-observability.md](../../docs/assistant/evaluation-observability.md#future-feedback-explicit-integration-task)).
 
+**Reconciliation (2026-12-09):**
+
+| Mechanism                                             | Role                                        | Status on `main`                                                                                                                 |
+| ----------------------------------------------------- | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `assistant_generation_evaluations` + review CLIs      | Primary qualitative evidence                | **Shipped** — requires `DATABASE_URL` + collection enabled                                                                       |
+| PostHog `assistant_generation_*` / retrieval events   | Aggregate latency, tokens, outcomes         | **Shipped** — no question/answer text                                                                                            |
+| `assistant:generation:eval` / retrieval-eval fixtures | Regression harness (not production traffic) | **Shipped** — credentials-gated locally                                                                                          |
+| Corpus automation                                     | Reduce operator ingest toil                 | **Deferred** — [architecture-direction](../../docs/assistant/architecture-direction.md#future-direction--corpus-synchronization) |
+
+**Entry criteria (confirmed):** Phase 4 complete **and** evaluation rows accumulating in production or sustained preview traffic. **No numbered Phase 5 child plan** until a concrete evidence gap is scoped.
+
+**Iteration discipline:** Open a fresh `.cursor/plans/*.plan.md` only when evaluation/telemetry shows a repeatable failure mode (retrieval miss, abstention rate, citation gap, latency). Do not stock speculative backlog items here.
+
+---
+
+## Phase gate definitions (Phase 3 → 4)
+
+| Term                             | Meaning                                                                                                                                      | Unblocks                                       |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| **Phase 3 technical acceptance** | `functional-verification` pass recorded in [03 Verification record](./2026-10-29-assistant-03-conversational-ui.plan.md#verification-record) | 03 `plan-closure` slice only — **not** Phase 4 |
+| **Phase 3 milestone complete**   | Technical acceptance **and** merged 03 `plan-closure` ([03 plan](./2026-10-29-assistant-03-conversational-ui.plan.md) in `archive/`)         | Phase 4 `reopening-checklist` and later slices |
+
+**Sequential model:** Do not open 04 `reopening-checklist` until Phase 3 milestone complete.
+
+---
+
+## Remaining execution sequence (Phases 3–5)
+
+```text
+Phase 3 functional-verification (local live API; record in 03 plan)
+  → Phase 3 plan-closure (archive 03; update roadmap + 04 refs)
+  → Phase 4 reopening-checklist (production-reopening.md + Playwright smoke O3)
+  → Phase 4 operational-acceptance (Phase A ingest + Phase B production smoke O4; record in 04 plan)
+  → Operator production re-enable (ASSISTANT_PUBLIC_ENABLED)
+  → Phase 4 plan-closure (archive 04 — may follow re-enable; not a re-open gate)
+  → Phase 5 ongoing (evidence-only; contextual multi-turn only via separate plan after O1)
+```
+
+| Step | Slice                         | Authority                | Blocks public re-enable?                               |
+| ---- | ----------------------------- | ------------------------ | ------------------------------------------------------ |
+| 1    | `functional-verification`     | Manual gate              | **Yes** (indirect — Phase 4 blocked until steps 1–2)   |
+| 2    | 03 `plan-closure`             | Open PR only             | **Yes** (Phase 4 entry — blocks `reopening-checklist`) |
+| 3    | 04 `reopening-checklist`      | Open PR only             | **Yes** (before acceptance)                            |
+| 4    | 04 `operational-acceptance`   | Manual gate              | **Yes** (until pass + approval)                        |
+| 5    | Operator production re-enable | Operator                 | — (action after step 4 pass)                           |
+| 6    | 04 `plan-closure`             | Open PR only             | No (milestone admin)                                   |
+| 7    | Phase 5 ad-hoc                | Open PR only when scoped | No                                                     |
+
+**Cross-phase deduplication:** Phase 3 covers **local** UI + live generate regression. Phase 4 **re-opening checklist** conversational UI rows are **deployed** confirmation only — not a repeat of Phase 3 if Verification record is signed. Phase 4 observability production checks overlap Phase 1 shipped code — owner is **`operational-acceptance`**, not a new Phase 1 slice.
+
+---
+
+## Playwright coverage (Phases 3–5)
+
+| Surface                | Today                                                                                                 | Policy (resolved)                                                                                                                            |
+| ---------------------- | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/assistant` chat path | **No** `e2e/*.spec.ts` yet                                                                            | **O3:** add in Phase 4 `reopening-checklist` — submit, loading, success + citations via **mocked** generate API; **no** live DB/OpenAI in CI |
+| Phase 3 verification   | Manual [Verification record](./2026-10-29-assistant-03-conversational-ui.plan.md#verification-record) | Playwright **not** required for Phase 3 technical acceptance                                                                                 |
+| Portfolio `e2e/` suite | Existing specs                                                                                        | New assistant spec runs in CI on non-docs PRs                                                                                                |
+| Phase 5                | —                                                                                                     | Expand coverage only with evidence-driven plan slices                                                                                        |
+
+**Contract testing (Phase 3 verification scope):** Do **not** add automated `{ question }`-only fetch assertions during `functional-verification`. The [Verification record](./2026-10-29-assistant-03-conversational-ui.plan.md#verification-record) uses **manual** DevTools observation for the stateless request body. That deferral is independent of [O1](#resolved-owner-decisions-2026-12-09) (contextual multi-turn product direction only).
+
+---
+
+## Product direction — contextual multi-turn (known future; not committed work)
+
+**Shipped:** Session-local transcript + **stateless** backend ([03 plan](./2026-10-29-assistant-03-conversational-ui.plan.md)).
+
+**Contextual multi-turn** (model-visible history / coreference) requires API, privacy, evaluation, and cost design — **not** Phase 3 or Phase 4 scope.
+
+---
+
+## Resolved owner decisions (2026-12-09)
+
+| ID     | Decision                                                                                                                                                                                                                                                 | Planning implication                                                                                                                                                                                                      |
+| ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **O1** | **Defer** contextual multi-turn until **after production reopening**. Preserve as known future direction; **separate `.cursor/plans/` slice** before implementation. Production evidence may inform priority but is **not** mandatory to decide pursuit. | Remain stateless through Phase 4; Phase 5 may sponsor evidence review only                                                                                                                                                |
+| **O2** | Keep **production public-off** (`ASSISTANT_PUBLIC_ENABLED=false`) until Phase 4 `operational-acceptance` pass and explicit operator re-enable. **Do not** change production env in planning PRs.                                                         | Aligned across roadmap, [03](./2026-10-29-assistant-03-conversational-ui.plan.md), [04](./2026-10-30-assistant-04-production-reopening.plan.md), [architecture-direction](../../docs/assistant/architecture-direction.md) |
+| **O3** | **Require** small deterministic Playwright `/assistant` smoke in `reopening-checklist` — mocked responses; no paid model/DB in CI.                                                                                                                       | Blocks acceptance until slice merges                                                                                                                                                                                      |
+| **O4** | Phase 3: **local** live verification primary; preview for deployment-specific checks. Phase 4 final sign-off: **production** verification required.                                                                                                      | Record tested commit SHA + environment in each plan's verification record                                                                                                                                                 |
+
+---
+
+## Resumption checklist (whole roadmap)
+
+1. `git fetch origin` — work from current `origin/main`; record **commit tested** in verification records (reconciliation baseline `f0c01199` is planning history only).
+2. Confirm **production** still public-off (O2) unless operational acceptance already passed.
+3. Read [03](./2026-10-29-assistant-03-conversational-ui.plan.md) and [04](./2026-10-30-assistant-04-production-reopening.plan.md) **active slices** and agent prompts — not historical §1–11 in 03.
+4. Phase 3: if [Verification record](./2026-10-29-assistant-03-conversational-ui.plan.md#verification-record) unsigned → `functional-verification` with [drift check](./2026-10-29-assistant-03-conversational-ui.plan.md#before-running-functional-verification); **stop** — do not start 03 `plan-closure` until pass.
+5. After technical acceptance → 03 `plan-closure` (merged PR); archive 03; update roadmap/04 references — **stop** if not merged; **do not** start Phase 4 until this completes.
+6. Phase 4: `reopening-checklist` (incl. Playwright O3) → `operational-acceptance` + [Operational acceptance record](./2026-10-30-assistant-04-production-reopening.plan.md#operational-acceptance-record) → production re-enable → 04 `plan-closure` (non-blocking for re-enable).
+7. Phase 5: only after Phase 4; use eval + PostHog; contextual multi-turn needs **new plan** (O1).
+
 ---
 
 ## Execution rules
 
-1. **Sequencing and parallel work** — **Phases 0–2 complete** on `main` ([#109](https://github.com/mastermichaelt/portfolio/pull/109), [#107](https://github.com/mastermichaelt/portfolio/pull/107), Phase 2 [#159](https://github.com/mastermichaelt/portfolio/pull/159)–[#165](https://github.com/mastermichaelt/portfolio/pull/165)). **Phase 3** owns the next **implementation/verification** focus. At most one phase owns **new implementation PRs** at a time.
+1. **Sequencing and parallel work** — **Phases 0–2 complete** on `main` ([#109](https://github.com/mastermichaelt/portfolio/pull/109), [#107](https://github.com/mastermichaelt/portfolio/pull/107), Phase 2 implementation [#159](https://github.com/mastermichaelt/portfolio/pull/159)–[#165](https://github.com/mastermichaelt/portfolio/pull/165) with administrative archive [#166](https://github.com/mastermichaelt/portfolio/pull/166)). **Phase 3** owns the next **verification** focus. At most one phase owns **new implementation PRs** at a time.
 2. **Small PRs** — clear objective, verification, rollback per slice.
 3. **Explicit dependencies** — prerequisites in child plans and above.
 4. **No automatic merging** — default **Open PR only**.
-5. **Verification before progression** — phase exit criteria before next phase.
+5. **Verification before progression** — milestone-complete exit criteria before the next phase’s slices ([Phase gate definitions](#phase-gate-definitions-phase-3-4)). Phase 4 `reopening-checklist` requires merged 03 `plan-closure`, not verification alone.
 6. **Roadmap stays concise** — detail in child plans.
 7. **Living plans** — update phase status here; archive completed child plans with `# Shipped` per [planning-standards.md](../standards/planning-standards.md).
 
@@ -224,14 +325,15 @@ Detail: [archive/01-quality-observability — generation-recovery-pr107](./archi
 
 ## What we're working on now
 
-|                                |                                                                                                                                                                                             |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Now**                        | Phase 3 conversational UI **functional verification** ([03-conversational-ui](./2026-10-29-assistant-03-conversational-ui.plan.md)) against consolidated `lib/assistant/generation` backend |
-| **Completed (recent)**         | Phase 2 [archive/02-typescript-consolidation](./archive/2026-10-30-assistant-02-typescript-consolidation.plan.md) (#159–#165, 2026-12-09); Phases 0–1; Terra #145                           |
-| **Next implementation slice**  | Phase 3 verification (then `plan-closure` archive when pass)                                                                                                                                |
-| **Parallel (allowed)**         | Operator maintains public-off env from Phase 0 gate while Phases 3–4 run (merge/deploy policy separate from phase sequencing)                                                               |
-| **Blocked**                    | Phase 4 public reopen until Phase 3 verification pass                                                                                                                                       |
-| **Active execution authority** | This roadmap + **one** child plan slice at a time on `main` (default **Open PR only**)                                                                                                      |
+|                                |                                                                                                                                                           |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Now**                        | Phase 3 **`functional-verification`** — record in [03 Verification record](./2026-10-29-assistant-03-conversational-ui.plan.md#verification-record)       |
+| **Completed (on `main`)**      | Phase 2 #165 `architecture-verification` + #166 plan-closure archive (2026-12-09); conversational UI #104; Phases 0–1; Terra #145                         |
+| **Reconciliation track**       | Phases 3–5 plan/docs orchestration reconciled in [PR #167](https://github.com/mastermichaelt/portfolio/pull/167) (docs-only; not an implementation slice) |
+| **Next implementation slice**  | Phase 3 `functional-verification` → merged 03 `plan-closure` → Phase 4 `reopening-checklist` (sequential — no skip)                                       |
+| **Parallel (allowed)**         | Operator maintains public-off env from Phase 0 gate while Phases 3–4 run (merge/deploy policy separate from phase sequencing)                             |
+| **Blocked**                    | Phase 4 (including `reopening-checklist`) until Phase 3 **milestone complete** ([Phase gate definitions](#phase-gate-definitions-phase-3-4))              |
+| **Active execution authority** | This roadmap + **one** child plan slice at a time on `main` (default **Open PR only**)                                                                    |
 
 **Active implementation focus:** Phase 3 verify/reconcile — grounding, citations, abstention, observability with TS-first generation on `main`.
 
