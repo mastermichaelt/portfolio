@@ -1,6 +1,6 @@
 ---
 name: Assistant TypeScript consolidation
-overview: TypeScript-first RAG under lib/assistant with thin HTTP/CLI adapters, Zod structural validation, and proactive layering enforcement (tier-1 repo-wide import rule, assistant tier-2 checks, negative guard verification) alongside debt migration; preserve Phase 1 recovery and shipped Terra generation defaults.
+overview: Phase 2 child plan — TypeScript-first RAG under lib/assistant, Zod structural validation, permanent tier-1 layering enforcement, operational CLI shims. Archived 2026-12-09 after architecture-verification (#165) on main.
 todos:
   - id: module-boundaries
     content: "PR: tier-1/tier-2 verifiers, shrinking baseline, negative guard tests, AGENTS + doc reconciliation, generation-tree freeze"
@@ -28,9 +28,27 @@ todos:
     status: completed
   - id: plan-closure
     content: "Docs-only PR — # Shipped note, archive plan, roadmap Phase 2 complete"
-    status: pending
+    status: completed
 isProject: false
 ---
+
+# Shipped
+
+**Archived 2026-12-09.** [Phase 2 exit criteria](#phase-2-exit-criteria) met on `main`; [architecture-verification](https://github.com/mastermichaelt/portfolio/pull/165) merged 2026-12-09 (`efc6c57`).
+
+| Slice                     | Delivered                                                                                                                          |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| module-boundaries         | Tier 1 + tier 2 verifiers, negative guard suite, baseline shrink — [PR #159](https://github.com/mastermichaelt/portfolio/pull/159) |
+| layering-alignment        | Same PR as module-boundaries — AGENTS + assistant doc reconciliation                                                               |
+| generation-services       | `lib/assistant/generation/**`, HTTP→lib only — [PR #160](https://github.com/mastermichaelt/portfolio/pull/160)                     |
+| zod-structural            | Zod structural schemas, schema-derived types, parity tests — [PR #161](https://github.com/mastermichaelt/portfolio/pull/161)       |
+| generation-strict-typing  | Strict TS for generation ports, providers, env — [PR #162](https://github.com/mastermichaelt/portfolio/pull/162)                   |
+| evaluation-and-supporting | Remaining lib consolidation, embeddings/providers — [PR #163](https://github.com/mastermichaelt/portfolio/pull/163)                |
+| cli-retirement            | `assistant:answer` retired; thin operational adapters — [PR #164](https://github.com/mastermichaelt/portfolio/pull/164)            |
+| architecture-verification | Zero tier-1 edges, steady-state docs, full verification — [PR #165](https://github.com/mastermichaelt/portfolio/pull/165)          |
+| plan-closure              | This archive; [roadmap](../2026-10-30-assistant-roadmap.plan.md) Phase 2 marked **complete**                                       |
+
+**Exit criteria verified on `main` (2026-12-09):** TS generation under `lib/assistant/generation/`; permanent tier-1 deny (empty baseline); Zod structural validation; Phase 1 recovery and Terra defaults preserved; `assistant:answer` removed; operational CLIs functional; `npm run lint`, `typecheck`, `test`, `build` and negative layering guards pass. Production E2E acceptance remains Phase 4.
 
 # Assistant TypeScript consolidation (Phase 2)
 
@@ -38,10 +56,10 @@ isProject: false
 
 |                         |                                                                                                                                                                                                                                                             |
 | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Parent roadmap**      | [2026-10-30-assistant-roadmap.plan.md](./2026-10-30-assistant-roadmap.plan.md)                                                                                                                                                                              |
+| **Parent roadmap**      | [2026-10-30-assistant-roadmap.plan.md](../2026-10-30-assistant-roadmap.plan.md)                                                                                                                                                                             |
 | **Phase**               | **2** — TypeScript consolidation & layering enforcement                                                                                                                                                                                                     |
 | **Phase objective**     | Shared TypeScript application services; **proactive** dependency enforcement ([application-layering.md](../standards/application-layering.md)); Zod structural validation; preserve behavior (including Phase 1 recovery and **Terra** defaults on `main`). |
-| **Entry criteria**      | **Phase 0 complete** (maintenance shipped); **Phase 1 complete** on `main` ([archive/01-quality-observability](./archive/2026-10-29-assistant-01-quality-observability.plan.md#phase-1-exit-criteria), including **#107 merged** — satisfied 2026-10-30).   |
+| **Entry criteria**      | **Phase 0 complete** (maintenance shipped); **Phase 1 complete** on `main` ([archive/01-quality-observability](./2026-10-29-assistant-01-quality-observability.plan.md#phase-1-exit-criteria), including **#107 merged** — satisfied 2026-10-30).           |
 | **Dependencies**        | **Merged #107 recovery baseline on `main`** before `generation-services` / `zod-structural`. Phase 0 before **any Phase 2 implementation** PRs. Phase 0 policy recommended before **production deploy** of migration PRs (deploy ≠ merge).                  |
 | **Completion criteria** | [Phase 2 exit criteria](#phase-2-exit-criteria) and all slices through `architecture-verification`.                                                                                                                                                         |
 
@@ -55,7 +73,7 @@ isProject: false
 
 **PR #107** ([merged 2026-10-30](https://github.com/mastermichaelt/portfolio/pull/107)): recovery behavior ported to `lib/assistant/generation/recover-generation-response.ts` during earlier slices — preserved on `main`.
 
-**Terra migration (shipped 2026-11-26):** [archive/2026-11-26-assistant-gpt-5-6-terra-migration.plan.md](./archive/2026-11-26-assistant-gpt-5-6-terra-migration.plan.md) — `gpt-5.6-terra`, `reasoning_effort: "none"`, `max_completion_tokens` on `main` ([PR #145](https://github.com/mastermichaelt/portfolio/pull/145)).
+**Terra migration (shipped 2026-11-26):** [archive/2026-11-26-assistant-gpt-5-6-terra-migration.plan.md](./2026-11-26-assistant-gpt-5-6-terra-migration.plan.md) — `gpt-5.6-terra`, `reasoning_effort: "none"`, `max_completion_tokens` on `main` ([PR #145](https://github.com/mastermichaelt/portfolio/pull/145)).
 
 ### Entry points
 
@@ -571,7 +589,7 @@ Each slice: fresh branch from `origin/main`; PR base **`main`**; diff only that 
 ### module-boundaries
 
 ```text
-@.cursor/plans/2026-10-30-assistant-02-typescript-consolidation.plan.md
+@.cursor/plans/archive/2026-10-30-assistant-02-typescript-consolidation.plan.md
 
 Implement slices module-boundaries and layering-alignment in one PR. Do not start generation-services.
 
@@ -587,7 +605,7 @@ Verification: npm test (negative guard cases + positive controls); document base
 ### layering-alignment
 
 ```text
-@.cursor/plans/2026-10-30-assistant-02-typescript-consolidation.plan.md
+@.cursor/plans/archive/2026-10-30-assistant-02-typescript-consolidation.plan.md
 
 Complete layering-alignment in the same PR as module-boundaries (do not open a separate PR). Do not start generation-services.
 
@@ -603,7 +621,7 @@ Verification: same as module-boundaries.
 ### generation-services
 
 ```text
-@.cursor/plans/2026-10-30-assistant-02-typescript-consolidation.plan.md
+@.cursor/plans/archive/2026-10-30-assistant-02-typescript-consolidation.plan.md
 
 Implement slice generation-services only. Prerequisites: module-boundaries merged; PR #107 merged to main. Do not start zod-structural.
 
@@ -619,7 +637,7 @@ Verification: npm test (assistant-generation-*); npm run build.
 ### zod-structural
 
 ```text
-@.cursor/plans/2026-10-30-assistant-02-typescript-consolidation.plan.md
+@.cursor/plans/archive/2026-10-30-assistant-02-typescript-consolidation.plan.md
 
 Implement slice zod-structural only. Prerequisite: generation-services merged.
 
@@ -635,7 +653,7 @@ Verification: npm test (assistant-generation-contract, recovery, repair, eval, a
 ### generation-strict-typing
 
 ```text
-@.cursor/plans/2026-10-30-assistant-02-typescript-consolidation.plan.md
+@.cursor/plans/archive/2026-10-30-assistant-02-typescript-consolidation.plan.md
 
 Implement slice generation-strict-typing only. Prerequisite: zod-structural merged.
 
@@ -651,7 +669,7 @@ Verification: npm run typecheck; npm run lint; npm run format:check; npm test; n
 ### evaluation-and-supporting
 
 ```text
-@.cursor/plans/2026-10-30-assistant-02-typescript-consolidation.plan.md
+@.cursor/plans/archive/2026-10-30-assistant-02-typescript-consolidation.plan.md
 
 Implement slice evaluation-and-supporting only. Prerequisite: generation-services merged.
 
@@ -667,7 +685,7 @@ Verification: npm test (assistant-ingest, assistant-retrieve, assistant-evaluati
 ### cli-retirement
 
 ```text
-@.cursor/plans/2026-10-30-assistant-02-typescript-consolidation.plan.md
+@.cursor/plans/archive/2026-10-30-assistant-02-typescript-consolidation.plan.md
 
 Implement slice cli-retirement only. Prerequisite: generation-services merged.
 
@@ -683,7 +701,7 @@ Verification: npm test; grep for assistant:answer and parseAnswerArgs.
 ### architecture-verification
 
 ```text
-@.cursor/plans/2026-10-30-assistant-02-typescript-consolidation.plan.md
+@.cursor/plans/archive/2026-10-30-assistant-02-typescript-consolidation.plan.md
 
 Implement slice architecture-verification only. Prerequisites: prior slices merged.
 
@@ -699,7 +717,7 @@ Verification: npm run lint, typecheck, test, build.
 ### plan-closure
 
 ```text
-@.cursor/plans/2026-10-30-assistant-02-typescript-consolidation.plan.md
+@.cursor/plans/archive/2026-10-30-assistant-02-typescript-consolidation.plan.md
 
 Execute only plan-closure after architecture-verification merges.
 
