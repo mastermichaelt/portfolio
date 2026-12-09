@@ -546,10 +546,12 @@ export async function runGenerationEvalCli() {
   /**
    * @param {string} fileName
    */
-  function loadPacket(fileName: string): EvidencePacket {
-    return JSON.parse(
+  /** Trusted JSON fixtures under `tests/fixtures/assistant-generation/packets/` (not user input). */
+  function loadTrustedPacketFixture(fileName: string): EvidencePacket {
+    const raw: unknown = JSON.parse(
       fs.readFileSync(path.join(fixtureRoot, "packets", fileName), "utf8"),
-    ) as EvidencePacket;
+    );
+    return raw as EvidencePacket;
   }
 
   /** @type {Array<Record<string, unknown>>} */
@@ -559,7 +561,7 @@ export async function runGenerationEvalCli() {
     if (case_.eval_mode === "negative") {
       continue;
     }
-    const packet = loadPacket(case_.packet_fixture);
+    const packet = loadTrustedPacketFixture(case_.packet_fixture);
     const outcome = evaluateGenerationCase(case_, packet);
     results.push({
       id: case_.id,
@@ -569,13 +571,12 @@ export async function runGenerationEvalCli() {
   }
 
   if (fixture.assembly_comparison?.packet_fixtures) {
-    const packetsByMode = {} as Record<
-      GenerationEvalAssemblyMode,
-      EvidencePacket
-    >;
+    const packetsByMode: Partial<
+      Record<GenerationEvalAssemblyMode, EvidencePacket>
+    > = {};
     for (const mode of GENERATION_EVAL_ASSEMBLY_MODES) {
       const file = fixture.assembly_comparison.packet_fixtures[mode];
-      packetsByMode[mode] = loadPacket(file);
+      packetsByMode[mode] = loadTrustedPacketFixture(file);
     }
     results.push({
       id: fixture.assembly_comparison.id,

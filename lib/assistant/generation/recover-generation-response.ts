@@ -239,10 +239,8 @@ export function tryDeterministicRecovery(
   };
 }
 
-function resolveAbstentionReasonForRecovery(
-  reason: AbstentionReason | undefined,
-): AbstentionReason {
-  if (reason && isAbstentionReason(reason)) {
+function resolveAbstentionReasonForRecovery(reason: unknown): AbstentionReason {
+  if (typeof reason === "string" && isAbstentionReason(reason)) {
     return reason;
   }
   return "other";
@@ -257,7 +255,7 @@ function tryGracefulDegradationForAbstained(
   claims_removed_count?: number;
 } {
   const abstentionReason = resolveAbstentionReasonForRecovery(
-    model.abstention_reason as AbstentionReason | undefined,
+    model.abstention_reason,
   );
   const normalizedClaims: AssistantClaim[] = [];
 

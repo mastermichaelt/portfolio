@@ -4,10 +4,7 @@ import {
   embedTexts,
   type EmbedTextsOptions,
 } from "@/lib/assistant/providers/embeddings";
-import {
-  searchRetrievalUnits,
-  type RankedRetrievalHit,
-} from "@/lib/assistant/db/search";
+import { searchRetrievalUnits } from "@/lib/assistant/db/search";
 import type { Pool } from "pg";
 import type { ChatCompletionUsage } from "@/lib/assistant/providers/llm";
 import { classifyGenerationFailure } from "./classify-generation-failure";
@@ -17,7 +14,6 @@ import {
   ASSEMBLY_MODES,
   type AssemblyMode,
   type EvidencePacket,
-  type MatchedRetrievalHit,
 } from "./evidence-packet";
 import { GenerationParseError, GenerationValidationError } from "./errors";
 import {
@@ -29,7 +25,6 @@ import {
   createGenerationTelemetry,
   flattenAttributionCounts,
   outputTokenUtilization,
-  sanitizeTelemetryProperties,
   type GenerationExecutionContext,
   type GenerationTelemetry,
 } from "./generation-telemetry";
@@ -55,31 +50,6 @@ import {
 } from "./response-schema";
 import { validateAndNormalizeQuestion } from "./validate-query";
 import type { ParentRetrievalUnitRow } from "@/lib/assistant/db/fetch-parent-units";
-
-function rankedHitToMatched(hit: RankedRetrievalHit): MatchedRetrievalHit {
-  let metadata: Record<string, unknown> | undefined;
-  if (
-    hit.metadata !== null &&
-    typeof hit.metadata === "object" &&
-    !Array.isArray(hit.metadata)
-  ) {
-    metadata = hit.metadata as Record<string, unknown>;
-  }
-  return {
-    rank: hit.rank,
-    cosine_distance: hit.cosine_distance,
-    similarity: hit.similarity,
-    unit_id: hit.unit_id,
-    okf_concept_id: hit.okf_concept_id,
-    source_class: hit.source_class,
-    type: hit.type,
-    title: hit.title,
-    resource: hit.resource,
-    retrieval_text: hit.retrieval_text,
-    sources: hit.sources,
-    metadata,
-  };
-}
 
 export type RunRagGenerationOptions = {
   question: string;
@@ -270,6 +240,7 @@ export const GENERATION_FAILURE_DIAGNOSTICS = Symbol(
   "generationFailureDiagnostics",
 );
 
+/** Symbol-keyed diagnostics attachment (pre-strict-typing contract; not JSON-serializable). */
 type ErrorWithGenerationDiagnostics = Error & Record<symbol, unknown>;
 
 /**
@@ -325,10 +296,10 @@ function assignCumulativeUsageToDiagnostics(
           sources.initialCompletion.usage,
           sources.retryCompletion.usage,
         )
-      : (sources.fallbackCompletion.usage ?? {});
-  diagnostics.prompt_tokens = usageForDiagnostics.prompt_tokens;
-  diagnostics.completion_tokens = usageForDiagnostics.completion_tokens;
-  diagnostics.total_tokens = usageForDiagnostics.total_tokens;
+      : sources.fallbackCompletion.usage;
+  diagnostics.prompt_tokens = usageForDiagnostics!.prompt_tokens;
+  diagnostics.completion_tokens = usageForDiagnostics!.completion_tokens;
+  diagnostics.total_tokens = usageForDiagnostics!.total_tokens;
   diagnostics.model =
     sources.fallbackCompletion.model ?? diagnostics.model ?? undefined;
 }
@@ -493,36 +464,30 @@ function captureGenerationFailureTelemetry(
     !state.truncationTelemetryEmitted
   ) {
     state.truncationTelemetryEmitted = true;
-    telemetry.capture(
-      "assistant_generation_truncated",
-      sanitizeTelemetryProperties({
-        model: context.model,
-        assembly_mode: context.assemblyMode,
-        finish_reason: classified.finish_reason ?? "length",
-        max_output_tokens: context.maxOutputTokens,
-        completion_tokens: classified.completion_tokens,
-      }),
-    );
+    telemetry.capture("assistant_generation_truncated", {
+      model: context.model,
+      assembly_mode: context.assemblyMode,
+      finish_reason: classified.finish_reason ?? "length",
+      max_output_tokens: context.maxOutputTokens,
+      completion_tokens: classified.completion_tokens,
+    });
   }
 
   const failureDiagnostics = context.diagnostics;
-  telemetry.capture(
-    "assistant_generation_failed",
-    sanitizeTelemetryProperties({
-      model: context.model,
-      assembly_mode: context.assemblyMode,
-      failure_category: classified.failure_category,
-      finish_reason: classified.finish_reason ?? undefined,
-      total_latency_ms: context.totalLatencyMs,
-      generation_latency_ms: context.generationLatencyMs,
-      max_output_tokens: context.maxOutputTokens,
-      prompt_tokens: failureDiagnostics?.prompt_tokens,
-      completion_tokens:
-        failureDiagnostics?.completion_tokens ?? classified.completion_tokens,
-      total_tokens: failureDiagnostics?.total_tokens,
-      ...recoveryTelemetryPropertiesFromDiagnostics(failureDiagnostics),
-    }),
-  );
+  telemetry.capture("assistant_generation_failed", {
+    model: context.model,
+    assembly_mode: context.assemblyMode,
+    failure_category: classified.failure_category,
+    finish_reason: classified.finish_reason ?? undefined,
+    total_latency_ms: context.totalLatencyMs,
+    generation_latency_ms: context.generationLatencyMs,
+    max_output_tokens: context.maxOutputTokens,
+    prompt_tokens: failureDiagnostics?.prompt_tokens,
+    completion_tokens:
+      failureDiagnostics?.completion_tokens ?? classified.completion_tokens,
+    total_tokens: failureDiagnostics?.total_tokens,
+    ...recoveryTelemetryPropertiesFromDiagnostics(failureDiagnostics),
+  });
 }
 
 /**
@@ -634,11 +599,7 @@ export async function runRagGeneration(options: RunRagGenerationOptions) {
         throw new Error("Embedding API returned no vector for the question");
       }
 
-      if (!db) {
-        throw new Error("Database client is required for retrieval");
-      }
-
-      const hits = await searchRetrievalUnits(db, {
+      const hits = await searchRetrievalUnits(db!, {
         queryEmbedding,
         topK,
         sourceClass: options.sourceClass,
@@ -651,10 +612,10 @@ export async function runRagGeneration(options: RunRagGenerationOptions) {
       const assemblyStarted = performance.now();
       const fetchParentUnits =
         options.fetchParentUnits ??
-        (async (conceptId) => fetchParentUnitsForConcept(db, conceptId));
+        (async (conceptId) => fetchParentUnitsForConcept(db!, conceptId));
 
       packet = await assembleEvidencePacket({
-        matchedHits: hits.map(rankedHitToMatched),
+        matchedHits: hits,
         assemblyMode,
         characterBudget: config.evidenceCharacterBudget,
         fetchParentUnits,
@@ -791,11 +752,10 @@ export async function runRagGeneration(options: RunRagGenerationOptions) {
           recoveryMeta,
           !resolved.ok ? resolved.errors : [],
         );
-        const retryFailure =
-          retryError instanceof Error
-            ? retryError
-            : new Error(String(retryError));
-        throw attachGenerationFailureDiagnostics(retryFailure, diagnostics);
+        if (!(retryError instanceof Error)) {
+          throw retryError;
+        }
+        throw attachGenerationFailureDiagnostics(retryError, diagnostics);
       }
     }
 
@@ -861,7 +821,7 @@ export async function runRagGeneration(options: RunRagGenerationOptions) {
           initialCompletion.usage,
           retryCompletion.usage,
         )
-      : (completion.usage ?? {});
+      : completion.usage;
     diagnostics.prompt_tokens = usageForDiagnostics.prompt_tokens;
     diagnostics.completion_tokens = usageForDiagnostics.completion_tokens;
     diagnostics.total_tokens = usageForDiagnostics.total_tokens;
@@ -877,29 +837,26 @@ export async function runRagGeneration(options: RunRagGenerationOptions) {
       config.maxOutputTokens,
     );
 
-    telemetry.capture(
-      "assistant_generation_completed",
-      sanitizeTelemetryProperties({
-        model: diagnostics.model ?? config.model,
-        assembly_mode: assemblyMode,
-        support_level: response.support_level,
-        abstained: response.abstained,
-        claim_count: response.claims.length,
-        ...flattenAttributionCounts(diagnostics.attribution_counts ?? {}),
-        prompt_tokens: diagnostics.prompt_tokens,
-        completion_tokens: diagnostics.completion_tokens,
-        total_tokens: diagnostics.total_tokens,
-        max_output_tokens: config.maxOutputTokens,
-        output_token_utilization: utilization,
-        retrieval_latency_ms: diagnostics.retrieval_latency_ms,
-        assembly_latency_ms: diagnostics.assembly_latency_ms,
-        generation_latency_ms: diagnostics.generation_latency_ms,
-        total_latency_ms: diagnostics.total_latency_ms,
-        evidence_entry_count: diagnostics.evidence_entry_count,
-        evidence_character_count: diagnostics.evidence_character_count,
-        ...recoveryTelemetryPropertiesFromDiagnostics(diagnostics),
-      }),
-    );
+    telemetry.capture("assistant_generation_completed", {
+      model: diagnostics.model ?? config.model,
+      assembly_mode: assemblyMode,
+      support_level: response.support_level,
+      abstained: response.abstained,
+      claim_count: response.claims.length,
+      ...flattenAttributionCounts(diagnostics.attribution_counts ?? {}),
+      prompt_tokens: diagnostics.prompt_tokens,
+      completion_tokens: diagnostics.completion_tokens,
+      total_tokens: diagnostics.total_tokens,
+      max_output_tokens: config.maxOutputTokens,
+      output_token_utilization: utilization,
+      retrieval_latency_ms: diagnostics.retrieval_latency_ms,
+      assembly_latency_ms: diagnostics.assembly_latency_ms,
+      generation_latency_ms: diagnostics.generation_latency_ms,
+      total_latency_ms: diagnostics.total_latency_ms,
+      evidence_entry_count: diagnostics.evidence_entry_count,
+      evidence_character_count: diagnostics.evidence_character_count,
+      ...recoveryTelemetryPropertiesFromDiagnostics(diagnostics),
+    });
 
     return { response, packet, diagnostics, flushTelemetry };
   } catch (error) {

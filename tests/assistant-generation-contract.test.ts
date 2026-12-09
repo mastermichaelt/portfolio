@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import type { EvidencePacketEntry } from "@/lib/assistant/generation/evidence-packet";
+import type { RankedRetrievalHit } from "@/lib/assistant/db/search";
 import { EvidenceBudgetExceeded } from "@/lib/assistant/generation/errors";
 import {
   collectApprovedEvidenceUrls,
@@ -71,6 +72,38 @@ function parentRow(
 }
 
 describe("assistant generation evidence assembly", () => {
+  it("passes ranked retrieval hits through without field stripping (metadata preserved)", async () => {
+    const matchedHits: RankedRetrievalHit[] = [
+      {
+        rank: 1,
+        cosine_distance: 0.05,
+        similarity: 0.95,
+        unit_id: "unit/meta#0",
+        okf_concept_id: "meta",
+        source_class: "portfolio",
+        type: "test",
+        title: "Title meta",
+        resource: "https://example.test/meta",
+        retrieval_text: "Ranked body",
+        sources: [{ resource: "https://example.test/meta" }],
+        metadata: { chunk_index: 2, trace_id: "keep-me" },
+      },
+    ];
+
+    const packet = await assembleEvidencePacket({
+      matchedHits,
+      assemblyMode: "top_k_only",
+      characterBudget: 10_000,
+    });
+
+    expect(packet.matched_hits).toHaveLength(1);
+    expect(packet.matched_hits[0].metadata).toEqual({
+      chunk_index: 2,
+      trace_id: "keep-me",
+    });
+    expect(packet.entries[0]?.unit_id).toBe("unit/meta#0");
+  });
+
   it("assembles top_k_only packets in retrieval rank order", async () => {
     const matchedHits = [
       hit(1, "unit/a#intro", "a", "Alpha intro"),

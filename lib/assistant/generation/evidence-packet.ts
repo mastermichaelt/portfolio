@@ -1,3 +1,5 @@
+import type { RankedRetrievalHit } from "@/lib/assistant/db/search";
+
 import { EvidenceBudgetExceeded } from "./errors";
 
 /** @typedef {'full_parent' | 'top_k_only'} AssemblyMode */
@@ -49,6 +51,7 @@ export const ASSEMBLY_MODES = /** @type {const} */ [
 ];
 
 export type AssemblyMode = (typeof ASSEMBLY_MODES)[number];
+/** `RankedRetrievalHit` from search satisfies this shape (metadata stays opaque until assembly). */
 export type MatchedRetrievalHit = {
   rank: number;
   cosine_distance?: number;
@@ -62,8 +65,31 @@ export type MatchedRetrievalHit = {
   retrieval_text: string;
   content_hash?: string;
   sources?: unknown;
-  metadata?: Record<string, unknown>;
+  metadata?: unknown;
 };
+
+/** Compile-time check: live search rows pass through without an adapter. */
+export type AssertRankedRetrievalHitFitsAssembly =
+  RankedRetrievalHit extends MatchedRetrievalHit ? true : never;
+
+function metadataRecordFromUnknown(value: unknown): Record<string, unknown> {
+  if (value !== null && typeof value === "object" && !Array.isArray(value)) {
+    return value as Record<string, unknown>;
+  }
+  return {};
+}
+
+function chunkIndexFromMetadata(metadata: unknown): number | null {
+  if (
+    metadata === null ||
+    typeof metadata !== "object" ||
+    Array.isArray(metadata)
+  ) {
+    return null;
+  }
+  const chunkIndex = (metadata as { chunk_index?: unknown }).chunk_index;
+  return typeof chunkIndex === "number" ? chunkIndex : null;
+}
 export type EvidencePacketEntry = {
   evidence_id: string;
   unit_id: string;
@@ -174,17 +200,11 @@ function toCandidateUnit(
       retrieval_text: row.retrieval_text,
       content_hash: String(content_hash),
       sources: row.sources,
-      metadata: row.metadata ?? {},
+      metadata: metadataRecordFromUnknown(row.metadata),
       chunk_index:
         "chunk_index" in row && row.chunk_index != null
           ? row.chunk_index
-          : typeof row.metadata === "object" &&
-              row.metadata !== null &&
-              "chunk_index" in row.metadata &&
-              typeof (row.metadata as { chunk_index?: unknown }).chunk_index ===
-                "number"
-            ? (row.metadata as { chunk_index: number }).chunk_index
-            : null,
+          : chunkIndexFromMetadata(row.metadata),
     },
     matched,
     retrieval_rank,

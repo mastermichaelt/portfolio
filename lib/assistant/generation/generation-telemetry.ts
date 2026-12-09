@@ -4,11 +4,13 @@ import { loadEnvFiles } from "@/lib/assistant/env/load-env";
 
 export type GenerationExecutionContext = "cli" | "eval" | "api";
 
+export type TelemetryCaptureProperties = Record<
+  string,
+  string | number | boolean | undefined
+>;
+
 export type GenerationTelemetry = {
-  capture: (
-    event: string,
-    properties: Record<string, string | number | boolean>,
-  ) => void;
+  capture: (event: string, properties: TelemetryCaptureProperties) => void;
   flush: () => Promise<void>;
 };
 
@@ -142,7 +144,7 @@ export type CreateGenerationTelemetryOptions = {
   onCapture?: (
     event: string,
     properties: Record<string, string | number | boolean>,
-  ) => void;
+  ) => void; // Post-sanitize snapshot for tests
 };
 
 export function createGenerationTelemetry(
@@ -161,7 +163,7 @@ export function createGenerationTelemetry(
   }> = [];
 
   return {
-    capture(event, properties) {
+    capture(event: string, properties: TelemetryCaptureProperties) {
       try {
         const sanitized = sanitizeTelemetryProperties({
           ...properties,
