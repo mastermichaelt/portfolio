@@ -24,7 +24,7 @@ isProject: false
 | **Reconciliation baseline commit** | `f0c011995ab00f8ad1ac98143fe20d5ab8972b40` — merge of [PR #166](https://github.com/mastermichaelt/portfolio/pull/166) (Phase 2 `plan-closure`); Phase 2 verification [PR #165](https://github.com/mastermichaelt/portfolio/pull/165). Planning anchor only — record **commit tested** separately. |
 | **Prerequisite**                   | Phase 2 complete — **do not reopen** Phase 2                                                                                                                                                                                                                                                      |
 
-**Implementation vs milestone:** `conversational-ui` marks **shipped UI scope** on `main`. Phase 3 **exit** requires `functional-verification` **pass recorded below** plus `plan-closure`. Do not treat `conversational-ui: completed` as Phase 3 roadmap complete.
+**Implementation vs milestone:** `conversational-ui` marks **shipped UI scope** on `main`. **Technical acceptance:** `functional-verification` pass in the [Verification record](#verification-record). **Roadmap Phase 3 complete:** technical acceptance **and** merged **`plan-closure`** (this plan in `archive/`). Phase 4 must not start until both. Do not treat `conversational-ui: completed` as Phase 3 roadmap complete.
 
 ## Reconciliation findings (2026-12-09)
 
@@ -79,14 +79,14 @@ Complete when `functional-verification` runs. **Do not** mark the slice `complet
 
 ## Parent plan
 
-|                         |                                                                                                                                                                                                                                     |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Parent roadmap**      | [2026-10-30-assistant-roadmap.plan.md](./2026-10-30-assistant-roadmap.plan.md)                                                                                                                                                      |
-| **Phase**               | **3** — Conversational UI verification                                                                                                                                                                                              |
-| **Phase objective**     | Reconcile and verify conversational UI against consolidated backend (UI already shipped).                                                                                                                                           |
-| **Entry criteria**      | Phase 2 complete — **met** (2026-12-09 — [PR #165](https://github.com/mastermichaelt/portfolio/pull/165) `architecture-verification`; Phase 2 child plan archived [PR #166](https://github.com/mastermichaelt/portfolio/pull/166)). |
-| **Dependencies**        | Phase 2 on `main`; **do not reopen Phase 2**. `functional-verification` is required regardless of whether the public API envelope changed since shipping.                                                                           |
-| **Completion criteria** | **Functional verification pass** (roadmap Phase 3 exit criteria); required **`plan-closure`** docs-only PR before this plan is archived — verification may pass before closure merges.                                              |
+|                         |                                                                                                                                                                                                                                                                                        |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Parent roadmap**      | [2026-10-30-assistant-roadmap.plan.md](./2026-10-30-assistant-roadmap.plan.md)                                                                                                                                                                                                         |
+| **Phase**               | **3** — Conversational UI verification                                                                                                                                                                                                                                                 |
+| **Phase objective**     | Reconcile and verify conversational UI against consolidated backend (UI already shipped).                                                                                                                                                                                              |
+| **Entry criteria**      | Phase 2 complete — **met** (2026-12-09 — [PR #165](https://github.com/mastermichaelt/portfolio/pull/165) `architecture-verification`; Phase 2 child plan archived [PR #166](https://github.com/mastermichaelt/portfolio/pull/166)).                                                    |
+| **Dependencies**        | Phase 2 on `main`; **do not reopen Phase 2**. `functional-verification` is required regardless of whether the public API envelope changed since shipping.                                                                                                                              |
+| **Completion criteria** | **Technical acceptance:** `functional-verification` pass recorded below. **Milestone complete:** technical acceptance + merged **`plan-closure`** docs-only PR (plan archived). Verification may complete before closure merges, but **Phase 4 entry requires merged `plan-closure`**. |
 
 | Item                      | Status                                                                                                                                 |
 | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
@@ -95,7 +95,7 @@ Complete when `functional-verification` runs. **Do not** mark the slice `complet
 | `plan-closure`            | **Required** after `functional-verification` pass — docs-only `# Shipped` archive (**do not archive** until closure completes)         |
 | This plan                 | **Active** until **`plan-closure`** completes                                                                                          |
 
-**Phase 3 milestone vs archive:** Roadmap Phase 3 **exit** (functional verification) can be recorded **before** the `plan-closure` PR merges. **Do not move this plan to `archive/`** until **`plan-closure`** completes.
+**Sequential gates:** Record technical acceptance when `functional-verification` passes. Open 03 `plan-closure` only after that pass. **Do not** start Phase 4 `reopening-checklist` until **`plan-closure` merges** and this plan lives under `archive/`.
 
 **Goal:** Make `/assistant` feel like a **conversation** (visible turns, scrollable thread, persistent composer) while the backend remains **stateless** — one independent `POST /api/assistant/generate` per submitted question, no model memory, no streaming, no retrieval changes.
 
@@ -553,7 +553,7 @@ If investigating regressions only: compare origin/main components/assistant/* an
 ```text
 @.cursor/plans/2026-10-29-assistant-03-conversational-ui.plan.md
 
-Plan-closure only after Phase 3 functional verification pass (roadmap exit criteria). Do not implement UI in this PR.
+Plan-closure only after Phase 3 functional verification pass (technical acceptance). Completes Phase 3 milestone for roadmap/Phase 4 entry. Do not implement UI in this PR. Do not start Phase 4 slices until this PR merges.
 
 Authority: Open PR only — open docs PR; do not merge.
 
@@ -573,5 +573,5 @@ Verification: confirm Verification record sign-off before archiving; npm run val
 1. `git fetch origin` — test from current `origin/main`; run [drift check](#before-running-functional-verification) if assistant UI/API client paths changed.
 2. Read [roadmap resumption checklist](./2026-10-30-assistant-roadmap.plan.md#resumption-checklist-whole-roadmap).
 3. If [Verification record](#verification-record) unsigned → run `functional-verification` (local live API; preview for deployment-only checks).
-4. After sign-off → `plan-closure` → archive; apply reference updates in deliverables above.
-5. Phase 4 entry: signed Verification record ([04 plan](./2026-10-30-assistant-04-production-reopening.plan.md)).
+4. After sign-off → `plan-closure` → archive; apply reference updates in deliverables above — **stop** until merged.
+5. Phase 4 entry (including `reopening-checklist`): Verification record signed **and** 03 plan archived ([04 plan](./2026-10-30-assistant-04-production-reopening.plan.md)).
