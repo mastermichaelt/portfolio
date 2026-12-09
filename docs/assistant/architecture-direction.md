@@ -2,8 +2,8 @@
 title: Portfolio assistant architecture direction
 subtitle: Another view over published knowledge — not a site redesign
 status: draft
-version: 0.4.3
-updated: 2026-10-30
+version: 0.4.4
+updated: 2026-12-09
 related:
   - docs/assistant/prior-art.md
   - docs/assistant/rag-generation-direction.md
@@ -75,24 +75,24 @@ app/ pages → PortfolioRepository → content/ modules
 
 **Current implementation (assistant — shipped on `main`).**
 
-| Capability                         | Evidence                                                                                                                                                                    |
-| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Grounded RAG generation**        | Shared service under `lib/assistant/generation/**` (orchestration, evidence packet, validation, diagnostics); thin `scripts/assistant/generation/*.mjs` re-exports for CLIs |
-| **`POST /api/assistant/generate`** | `app/api/assistant/generate/route.ts`, `lib/assistant/api/handle-generate-post.ts`                                                                                          |
-| **Visitor `/assistant` UI**        | Conversational transcript + composer (`AssistantExperience` and related components)                                                                                         |
-| **Evaluation observability**       | `assistant_generation_evaluations`, fail-open API persist, review/cleanup CLIs — [evaluation-observability.md](./evaluation-observability.md)                               |
-| **Retrieval index**                | Drizzle + pgvector (`lib/assistant/db/*`, `db/schema.ts`); operator `okf:build`, `assistant:derive`, `assistant:ingest`, `assistant:retrieve`                               |
+| Capability                         | Evidence                                                                                                                                                                                                                                                              |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Grounded RAG generation**        | TypeScript service under `lib/assistant/generation/**` (orchestration, evidence packet, Zod structural + evidence validation, Phase 1 recovery); thin `scripts/assistant/generation/{eval,run-generation,openai-chat}.mjs` re-exports for plain-Node operator tooling |
+| **`POST /api/assistant/generate`** | `app/api/assistant/generate/route.ts`, `lib/assistant/api/handle-generate-post.ts`                                                                                                                                                                                    |
+| **Visitor `/assistant` UI**        | Conversational transcript + composer (`AssistantExperience` and related components)                                                                                                                                                                                   |
+| **Evaluation observability**       | `assistant_generation_evaluations`, fail-open API persist, review/cleanup CLIs — [evaluation-observability.md](./evaluation-observability.md)                                                                                                                         |
+| **Retrieval index**                | Drizzle + pgvector (`lib/assistant/db/*`, `db/schema.ts`); operator `okf:build`, `assistant:derive`, `assistant:ingest`, `assistant:retrieve`                                                                                                                         |
 
 Design background for the generation contract: [rag-generation-direction.md](./rag-generation-direction.md). Historical milestone: [archived grounded RAG plan](../../.cursor/plans/archive/2026-10-08-assistant-grounded-rag-generation.plan.md).
 
 **Planned work (roadmap — not implied shipped).** Orchestration: [2026-10-30-assistant-roadmap.plan.md](../../.cursor/plans/2026-10-30-assistant-roadmap.plan.md).
 
-| Phase | Intent                                                                                                                                               | Status on `main`                                                                                        |
-| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| **0** | Reversible **maintenance mode** (public generation off)                                                                                              | **Shipped** — `ASSISTANT_PUBLIC_ENABLED` ([maintenance-mode.md](./maintenance-mode.md))                 |
-| **1** | Generation **validation recovery** ([PR #107](https://github.com/mastermichaelt/portfolio/pull/107)) + observability                                 | **Shipped** (2026-10-30)                                                                                |
-| **2** | TypeScript **service consolidation**, **layering enforcement** ([application-layering.md](../../.cursor/standards/application-layering.md)), **Zod** | **Active** — `module-boundaries` enforcement landed; migration slices (`generation-services`, …) queued |
-| **4** | Production **operational acceptance** and public **reopen**                                                                                          | Queued after Phase 2                                                                                    |
+| Phase | Intent                                                                                                                                               | Status on `main`                                                                                                                                                 |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **0** | Reversible **maintenance mode** (public generation off)                                                                                              | **Shipped** — `ASSISTANT_PUBLIC_ENABLED` ([maintenance-mode.md](./maintenance-mode.md))                                                                          |
+| **1** | Generation **validation recovery** ([PR #107](https://github.com/mastermichaelt/portfolio/pull/107)) + observability                                 | **Shipped** (2026-10-30)                                                                                                                                         |
+| **2** | TypeScript **service consolidation**, **layering enforcement** ([application-layering.md](../../.cursor/standards/application-layering.md)), **Zod** | **Shipped** — generation and shared providers in `lib/assistant/**`; tier-1 deny permanent (empty baseline); active plan awaits docs-only `plan-closure` archive |
+| **4** | Production **operational acceptance** and public **reopen**                                                                                          | Queued after Phase 2                                                                                                                                             |
 
 **Public access today:** Generation and `/assistant` are **enabled** on `main` unless operators set `ASSISTANT_PUBLIC_ENABLED=false`.
 
@@ -148,7 +148,7 @@ future live web retrieval
 - **Selected repo runbook** — pinned Renovate workflow fixture (not whole-repo ingestion).
 - **Published DEV bodies** — slug-aligned fixtures synced from the editorial hub master (`editorial-workflow/docs/dev.to/published/`).
 
-**Cross-repository corpus (shipped 2026-10-08):** career inventory snapshots, marketplace engineering docs, Savepoints architecture excerpt, and bounded Codenames engineering docs are in OKF via pinned fixtures and deterministic producers — research: [cross-repository-source-inventory.md](./cross-repository-source-inventory.md); eval: [cross-repository-corpus-eval-findings.md](./cross-repository-corpus-eval-findings.md); archived plan: [2026-10-08-assistant-cross-repository-corpus.plan.md](../../.cursor/plans/archive/2026-10-08-assistant-cross-repository-corpus.plan.md). **Remaining before visitor-facing generation:** RAG answer assembly — [rag-generation-direction.md](./rag-generation-direction.md).
+**Cross-repository corpus (shipped 2026-10-08):** career inventory snapshots, marketplace engineering docs, Savepoints architecture excerpt, and bounded Codenames engineering docs are in OKF via pinned fixtures and deterministic producers — research: [cross-repository-source-inventory.md](./cross-repository-source-inventory.md); eval: [cross-repository-corpus-eval-findings.md](./cross-repository-corpus-eval-findings.md); archived plan: [2026-10-08-assistant-cross-repository-corpus.plan.md](../../.cursor/plans/archive/2026-10-08-assistant-cross-repository-corpus.plan.md). **Visitor-facing generation:** shipped on `main` via `lib/assistant/generation/**` and `POST /api/assistant/generate` — design background [rag-generation-direction.md](./rag-generation-direction.md).
 
 **Out of scope (for now):** `content/timeline.ts` (empty placeholder), homepage/production-line metaphor copy, additional sibling-repo runbooks, live DEV/network fetch at build time, whole-resumes-repo ingestion. `tests/okf-content-coverage.test.ts` pins `content/` module hashes so producer updates stay paired with content edits.
 
@@ -492,6 +492,7 @@ later experiments as justified:
 
 | Date       | Change                                                                                                                                                                                                                                                                                                                 |
 | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-09 | Phase 2 steady state — TS-first `lib/assistant/generation/**`, permanent tier-1 layering, trimmed generation CLI shims                                                                                                                                                                                                 |
 | 2026-10-30 | Reconcile **current implementation** with shipped RAG API/UI; distinguish roadmap phases 0–4; defer [cross-repository-source-inventory.md](./cross-repository-source-inventory.md) reconciliation to Phase 4 plan-closure                                                                                              |
 | 2026-10-12 | Point field-report follow-ons to rag-generation-direction (avoid duplicating hypotheses in this note)                                                                                                                                                                                                                  |
 | 2026-10-08 | Shipped cross-repository corpus ([cross-repository-source-inventory.md](./cross-repository-source-inventory.md), [archived plan](../../.cursor/plans/archive/2026-10-08-assistant-cross-repository-corpus.plan.md), [eval findings](./cross-repository-corpus-eval-findings.md)); superseded career-only plan archived |

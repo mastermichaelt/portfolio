@@ -25,7 +25,7 @@ todos:
     status: completed
   - id: architecture-verification
     content: "PR: dependency-direction verification, tests/build, architecture doc updates"
-    status: pending
+    status: completed
   - id: plan-closure
     content: "Docs-only PR — # Shipped note, archive plan, roadmap Phase 2 complete"
     status: pending
@@ -51,71 +51,43 @@ isProject: false
 
 ## 1. Current architecture (repository evidence)
 
-**As of `origin/main`:** Production generation is implemented in `scripts/assistant/generation/*.mjs`. The Next.js API **imports those modules directly** — inverted dependency direction.
+**As of `architecture-verification` (Phase 2 steady state):** Production RAG orchestration, validation, recovery, and providers live under **`lib/assistant/**`** (TypeScript). The HTTP adapter imports **`lib/assistant/generation/*`** only — no `app/` or `lib/` imports resolve under `scripts/**` (tier-1 baseline empty; verifier permanent in CI). Plain-Node operator entry points keep thin re-export shims: `scripts/assistant/generation/{eval,run-generation,openai-chat}.mjs`.
 
-**PR #107** ([merged 2026-10-30](https://github.com/mastermichaelt/portfolio/pull/107)): `recover-generation-response.mjs`, bounded model retry, graceful degradation, recovery diagnostics, and extended tests are on **`main`**. Phase 2 **must not reimplement** recovery; **port the merged baseline** during `generation-services` / `zod-structural`.
+**PR #107** ([merged 2026-10-30](https://github.com/mastermichaelt/portfolio/pull/107)): recovery behavior ported to `lib/assistant/generation/recover-generation-response.ts` during earlier slices — preserved on `main`.
 
-**Terra migration (shipped 2026-11-26):** [archive/2026-11-26-assistant-gpt-5-6-terra-migration.plan.md](./archive/2026-11-26-assistant-gpt-5-6-terra-migration.plan.md) — `gpt-5.6-terra`, `reasoning_effort: "none"`, `max_completion_tokens` on `main` ([PR #145](https://github.com/mastermichaelt/portfolio/pull/145)). **`generation-services` ports current `main`** (including Terra request shape); public re-enable remains Phase 4.
+**Terra migration (shipped 2026-11-26):** [archive/2026-11-26-assistant-gpt-5-6-terra-migration.plan.md](./archive/2026-11-26-assistant-gpt-5-6-terra-migration.plan.md) — `gpt-5.6-terra`, `reasoning_effort: "none"`, `max_completion_tokens` on `main` ([PR #145](https://github.com/mastermichaelt/portfolio/pull/145)).
 
 ### Entry points
 
-| Layer           | Location                                                                   | Role today                                                                                   |
-| --------------- | -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| HTTP            | `app/api/assistant/generate/route.ts`                                      | Thin — delegates to `handleAssistantGeneratePost`                                            |
-| HTTP handler    | `lib/assistant/api/handle-generate-post.ts`                                | Rate limit, validation, **`runRagGeneration` from scripts**, evaluation persist              |
-| HTTP envelope   | `lib/assistant/api/public-envelope.ts`, `errors.ts`, `citation-display.ts` | Public JSON; imports generation types/helpers from **scripts**                               |
-| Client UI       | `lib/assistant/client/*`, `lib/assistant/ui/*`                             | Browser-only; no RAG orchestration                                                           |
-| Operational CLI | `scripts/assistant/*.mjs` + `package.json`                                 | Ingest, retrieve, OKF, DB ops, evaluation review                                             |
-| Interactive CLI | —                                                                          | **`assistant:answer` retired** (`cli-retirement`); use API + Vitest                          |
-| Tests           | `tests/assistant-*.test.ts`                                                | Heavy direct imports from **scripts** (acceptable during migration; target **lib services**) |
+| Layer           | Location                                                                   | Role today                                                                                         |
+| --------------- | -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| HTTP            | `app/api/assistant/generate/route.ts`                                      | Thin — delegates to `handleAssistantGeneratePost`                                                  |
+| HTTP handler    | `lib/assistant/api/handle-generate-post.ts`                                | Rate limit, validation, **`runRagGeneration` from `lib/assistant/generation`**, evaluation persist |
+| HTTP envelope   | `lib/assistant/api/public-envelope.ts`, `errors.ts`, `citation-display.ts` | Public JSON; generation types/helpers from **`lib/assistant/generation`**                          |
+| Client UI       | `lib/assistant/client/*`, `lib/assistant/ui/*`                             | Browser-only; no RAG orchestration                                                                 |
+| Operational CLI | `scripts/assistant/*.mjs` + `package.json`                                 | Ingest, retrieve, OKF, DB ops, evaluation review; generation eval via `generation/eval.mjs` shim   |
+| Interactive CLI | —                                                                          | **`assistant:answer` retired** (`cli-retirement`); use API + Vitest                                |
+| Tests           | `tests/assistant-*.test.ts`                                                | Import **`lib/assistant/**` services**; `scripts/**` for CLI/DB contracts only                     |
 
-### Already TypeScript (keep / extend)
+### Production services (TypeScript)
 
-| Module              | Location                                                 | Notes                                                            |
-| ------------------- | -------------------------------------------------------- | ---------------------------------------------------------------- |
-| Drizzle schema      | `db/schema.ts`, `db/client.ts`                           | Single authority                                                 |
-| Vector search       | `lib/assistant/db/search.ts`                             | Used via `retrieve/search.mjs` re-export                         |
-| Ingest sync         | `lib/assistant/db/ingest-sync.ts`                        | Used via `ingest/sync.mjs` re-export                             |
-| Parent fetch        | `lib/assistant/db/fetch-parent-units.ts`                 | Used via `generation/fetch-parent-units.mjs` re-export           |
-| Rate limits         | `lib/assistant/db/rate-limit.ts`, `rate-limit-policy.ts` | API uses TS                                                      |
-| Evaluation persist  | `lib/assistant/evaluation/*`                             | TS; still imports generation **types/classify from scripts**     |
-| App Drizzle factory | `scripts/assistant/db/app-client.mjs`                    | Re-exports `@/db/client.ts` (requires strip-types + path loader) |
-
-### Still JavaScript (production-critical)
-
-| Area                     | Key files                                                                              |
-| ------------------------ | -------------------------------------------------------------------------------------- |
-| Generation orchestration | `generation/run-generation.mjs`, `prompt-templates.mjs`, `openai-chat.mjs`             |
-| Response contract        | `generation/response-schema.mjs`, `validate-response.mjs`, `repair-model-response.mjs` |
-| Recovery (#107)          | `generation/recover-generation-response.mjs`, `validation-issues.mjs`                  |
-| Evidence assembly        | `generation/evidence-packet.mjs`, `approved-urls.mjs`, `generation-config.mjs`         |
-| Embeddings               | `embeddings/openai-embeddings.mjs`, configs                                            |
-| Ingest helpers           | `ingest/vector-format.mjs`, `ingest/manifest.mjs`                                      |
-| Unit types               | `retrieval/unit-schema.mjs`                                                            |
-| Shared errors            | `generation/errors.mjs`, `classify-generation-failure.mjs`, telemetry                  |
+| Concern                  | Location                                                                  |
+| ------------------------ | ------------------------------------------------------------------------- |
+| Generation orchestration | `lib/assistant/generation/**` (including Zod structural schema, recovery) |
+| LLM / embeddings         | `lib/assistant/providers/**`                                              |
+| Vector search / ingest   | `lib/assistant/db/search.ts`, `ingest-sync.ts`, `fetch-parent-units.ts`   |
+| Evaluation persist       | `lib/assistant/evaluation/*`                                              |
+| Drizzle                  | `db/schema.ts`, `db/client.ts`                                            |
 
 ### Operational-only JavaScript (may stay `.mjs`)
 
 Plain-Node DB scripts **without** `@/` path loader (contract: `tests/assistant-db-cli.test.ts`): `db/migrate.mjs`, `verify.mjs`, `baseline.mjs`, `client.mjs`, `load-env.mjs`, migration meta, integration test DB helpers.
 
-OKF corpus pipeline (`scripts/assistant/okf/**`) remains CLI-oriented; not in Next bundle. Phase 2 **does not** require moving producers to `lib/`.
+OKF corpus pipeline (`scripts/assistant/okf/**`) remains CLI-oriented; not in Next bundle. Thin `scripts/assistant/{ingest,retrieve,embeddings}/**` re-exports call `lib/` for shared behavior.
 
-### Production tier-1 edges (`lib/**` → `scripts/**` on `origin/main`)
+### Production tier-1 edges (`app/` + `lib/` → `scripts/**`)
 
-`app/**` has **no** tier-1 edges today. Every forbidden production import below must leave the baseline in the **named slice** (syntax-independent — includes `@/`, relative paths, re-exports). `module-boundaries` seeds the machine-readable baseline from this inventory; **no edge without an owner**.
-
-| Consumer (`lib/`)             | Resolves under `scripts/assistant/`                                                                                       | Owning slice                    | Target after migration                                                                                         |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `api/handle-generate-post.ts` | `db/client.mjs` (`createPool`)                                                                                            | **`generation-services`**       | `@/db/client.ts` (Drizzle factory in `db/` — not operational plain-Node `client.mjs`)                          |
-| `api/handle-generate-post.ts` | `generation/errors.mjs`, `generation-config.mjs`, `run-generation.mjs`, `validate-query.mjs`                              | **`generation-services`**       | `lib/assistant/generation/*`                                                                                   |
-| `api/errors.ts`               | `generation/errors.mjs`, `classify-generation-failure.mjs`                                                                | **`generation-services`**       | `lib/assistant/generation/*`                                                                                   |
-| `api/citation-display.ts`     | `generation/approved-urls.mjs`                                                                                            | **`generation-services`**       | `lib/assistant/generation/*`                                                                                   |
-| `api/public-envelope.ts`      | `generation/response-schema.mjs` (type)                                                                                   | **`generation-services`**       | `lib/assistant/generation/response-schema.ts`                                                                  |
-| `evaluation/build-record.ts`  | `generation/response-schema.mjs`, `classify-generation-failure.mjs`                                                       | **`generation-services`**       | `lib/assistant/generation/*`                                                                                   |
-| `db/ingest-sync.ts`           | `embeddings/index-config.mjs`, `embeddings/embedding-config.mjs`, `ingest/vector-format.mjs`, `retrieval/unit-schema.mjs` | **`evaluation-and-supporting`** | `lib/assistant/providers/*`, `lib/assistant/ingest/vector-format.ts`, `lib/assistant/retrieval/unit-schema.ts` |
-| `db/search.ts`                | `embeddings/index-config.mjs`, `ingest/vector-format.mjs`                                                                 | **`evaluation-and-supporting`** | `lib/assistant/providers/*`, ingest helpers in `lib/`                                                          |
-
-**`architecture-verification`:** Confirm this table is **empty** (computed tier-1 edge set has zero `lib/` + `app/` → `scripts/**` entries). Any new edge discovered during migration gets a row here **before** the shrinking baseline is updated.
+**Empty** — verified in `architecture-verification` (`computeForbiddenTier1Edges` returns zero edges; `.cursor/baselines/application-layering-tier1.json` has `"edges": []`). New product imports resolving under `scripts/**` fail CI without baseline widening.
 
 ---
 

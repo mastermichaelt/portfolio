@@ -314,7 +314,7 @@ Verify in PostHog: filter `analytics_environment = assistant_generation_tooling`
 | `ASSISTANT_GENERATION_MAX_QUESTION_LENGTH`     | `4000`          | Question validation                                                                 |
 | `ASSISTANT_GENERATION_MAX_RESPONSE_JSON_CHARS` | `24000`         | Reject overlong model JSON                                                          |
 
-Canonical generation implementation: `lib/assistant/generation/**` (orchestration, validation, telemetry). `lib/assistant/api/handle-generate-post.ts` is the HTTP adapter; it calls `runRagGeneration` from `lib/` (no shell-out). `scripts/assistant/generation/*.mjs` are thin re-exports for plain-Node operator tooling (`assistant:generation:eval`, evaluation review).
+Canonical generation implementation: `lib/assistant/generation/**` (orchestration, validation, telemetry). `lib/assistant/api/handle-generate-post.ts` is the HTTP adapter; it calls `runRagGeneration` from `lib/` (no shell-out). Plain-Node operator entry points: `scripts/assistant/generation/eval.mjs` (`assistant:generation:eval`), plus `run-generation.mjs` and `openai-chat.mjs` re-export shims for strip-types + `@/` loading in tests and ad hoc tooling.
 
 ### 10. Generation API (`POST /api/assistant/generate`)
 
