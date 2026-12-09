@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { resetEnvFileLoader } from "@/scripts/assistant/db/load-env.mjs";
+import { resetEnvFileLoader } from "@/lib/assistant/env/load-env";
 import {
   EXPECTED_EMBEDDING_DIMENSIONS,
   SUPPORTED_EMBEDDING_MODEL,

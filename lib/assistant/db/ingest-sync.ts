@@ -2,10 +2,10 @@ import { notInArray, sql } from "drizzle-orm";
 
 import type { AssistantDb } from "@/db/client";
 import { assistantIngestionRuns, assistantRetrievalUnits } from "@/db/schema";
-import { assertEmbeddingDimensions } from "@/scripts/assistant/embeddings/index-config.mjs";
-import { resolveEmbeddingConfig } from "@/scripts/assistant/embeddings/embedding-config.mjs";
-import { formatVectorLiteral } from "@/scripts/assistant/ingest/vector-format.mjs";
-import type { RetrievalUnit } from "@/scripts/assistant/retrieval/unit-schema.mjs";
+import { formatVectorLiteral } from "@/lib/assistant/ingest/vector-format";
+import { resolveEmbeddingConfig } from "@/lib/assistant/providers/embedding-config";
+import { assertEmbeddingDimensions } from "@/lib/assistant/providers/index-config";
+import type { RetrievalUnit } from "@/lib/assistant/retrieval/unit-schema";
 
 type AssistantDbTx = Parameters<Parameters<AssistantDb["transaction"]>[0]>[0];
 

@@ -2,8 +2,8 @@ import { eq, sql } from "drizzle-orm";
 
 import { assistantRetrievalUnits } from "@/db/schema";
 import type { AssistantDb } from "@/db/client";
-import { assertEmbeddingDimensions } from "@/scripts/assistant/embeddings/index-config.mjs";
-import { formatVectorLiteral } from "@/scripts/assistant/ingest/vector-format.mjs";
+import { formatVectorLiteral } from "@/lib/assistant/ingest/vector-format";
+import { assertEmbeddingDimensions } from "@/lib/assistant/providers/index-config";
 
 import {
   PGVECTOR_COSINE_DISTANCE_OPERATOR,
