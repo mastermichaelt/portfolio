@@ -1,16 +1,10 @@
-// @ts-nocheck — behavior port from scripts; structural typing lands in zod-structural.
-/** @typedef {import("./evidence-packet.mjs").EvidencePacket} EvidencePacket */
+import type { EvidencePacket } from "./evidence-packet";
 
-/**
- * @typedef {object} RetrievalSourceLike
- * @property {string} [resource]
- */
+type RetrievalSourceLike = {
+  resource?: string;
+};
 
-/**
- * @param {string} url
- * @returns {string | null}
- */
-export function normalizeEvidenceUrl(url) {
+export function normalizeEvidenceUrl(url: string): string | null {
   const trimmed = url.trim();
   if (!trimmed) {
     return null;
@@ -28,20 +22,14 @@ export function normalizeEvidenceUrl(url) {
   }
 }
 
-/**
- * @param {string} text
- * @returns {string[]}
- */
-export function extractHttpUrlsFromText(text) {
+export function extractHttpUrlsFromText(text: string): string[] {
   if (typeof text !== "string" || text === "") {
     return [];
   }
 
   const pattern = /https?:\/\/[^\s<>"')\]]+/gi;
-  /** @type {string[]} */
-  const found = [];
-  /** @type {Set<string>} */
-  const seen = new Set();
+  const found: string[] = [];
+  const seen = new Set<string>();
   for (const match of text.matchAll(pattern)) {
     const raw = match[0].replace(/[.,;:!?)]+$/, "");
     const normalized = normalizeEvidenceUrl(raw);
@@ -53,22 +41,17 @@ export function extractHttpUrlsFromText(text) {
   return found;
 }
 
-/**
- * @param {unknown} sources
- * @returns {string[]}
- */
-function urlsFromSourcesJson(sources) {
+function urlsFromSourcesJson(sources: unknown): string[] {
   if (!Array.isArray(sources)) {
     return [];
   }
 
-  /** @type {string[]} */
-  const urls = [];
+  const urls: string[] = [];
   for (const item of sources) {
     if (!item || typeof item !== "object") {
       continue;
     }
-    const resource = /** @type {RetrievalSourceLike} */ item.resource;
+    const resource = (item as RetrievalSourceLike).resource;
     if (typeof resource === "string") {
       const normalized = normalizeEvidenceUrl(resource);
       if (normalized) {
@@ -79,13 +62,10 @@ function urlsFromSourcesJson(sources) {
   return urls;
 }
 
-/**
- * @param {EvidencePacket} packet
- * @returns {Set<string>}
- */
-export function collectApprovedEvidenceUrls(packet) {
-  /** @type {Set<string>} */
-  const approved = new Set();
+export function collectApprovedEvidenceUrls(
+  packet: EvidencePacket,
+): Set<string> {
+  const approved = new Set<string>();
 
   for (const entry of packet.entries) {
     if (typeof entry.resource === "string") {
@@ -107,15 +87,12 @@ export function collectApprovedEvidenceUrls(packet) {
   return approved;
 }
 
-/**
- * @param {string} answerText
- * @param {Set<string>} approvedUrls
- * @returns {string[]}
- */
-export function findUnapprovedUrlsInAnswer(answerText, approvedUrls) {
+export function findUnapprovedUrlsInAnswer(
+  answerText: string,
+  approvedUrls: Set<string>,
+): string[] {
   const cited = extractHttpUrlsFromText(answerText);
-  /** @type {string[]} */
-  const unapproved = [];
+  const unapproved: string[] = [];
 
   for (const url of cited) {
     if (!approvedUrls.has(url)) {

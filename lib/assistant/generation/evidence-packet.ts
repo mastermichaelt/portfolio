@@ -1,4 +1,3 @@
-// @ts-nocheck — behavior port from scripts; structural typing lands in zod-structural.
 import { EvidenceBudgetExceeded } from "./errors";
 
 /** @typedef {'full_parent' | 'top_k_only'} AssemblyMode */
@@ -93,7 +92,7 @@ export const DEFAULT_EVIDENCE_CHARACTER_BUDGET = 120_000;
  * @param {string} text
  * @returns {number}
  */
-export function characterCostForRetrievalText(text) {
+export function characterCostForRetrievalText(text: string): number {
   return text.length;
 }
 
@@ -101,7 +100,7 @@ export function characterCostForRetrievalText(text) {
  * @param {EvidencePacketEntry[]} entries
  * @returns {number}
  */
-export function totalCharacterCost(entries) {
+export function totalCharacterCost(entries: EvidencePacketEntry[]): number {
   return entries.reduce(
     (sum, entry) => sum + characterCostForRetrievalText(entry.retrieval_text),
     0,
@@ -112,7 +111,7 @@ export function totalCharacterCost(entries) {
  * @param {MatchedRetrievalHit[]} hits
  * @returns {Map<string, number>}
  */
-function bestRankByUnitId(hits) {
+function bestRankByUnitId(hits: MatchedRetrievalHit[]): Map<string, number> {
   /** @type {Map<string, number>} */
   const ranks = new Map();
   for (const hit of hits) {
@@ -128,7 +127,7 @@ function bestRankByUnitId(hits) {
  * @param {MatchedRetrievalHit[]} hits
  * @returns {string[]}
  */
-function distinctParentsByBestRank(hits) {
+function distinctParentsByBestRank(hits: MatchedRetrievalHit[]): string[] {
   /** @type {Map<string, number>} */
   const bestRank = new Map();
   for (const hit of hits) {
@@ -151,7 +150,12 @@ function distinctParentsByBestRank(hits) {
  * @param {Map<string, number>} rankByUnitId
  * @returns {{ unit: ParentRetrievalUnitRow, matched: boolean, retrieval_rank?: number }}
  */
-function toCandidateUnit(row, rankByUnitId) {
+function toCandidateUnit(
+  row:
+    | import("@/lib/assistant/db/fetch-parent-units").ParentRetrievalUnitRow
+    | MatchedRetrievalHit,
+  rankByUnitId: Map<string, number>,
+) {
   const unit_id = row.unit_id;
   const retrieval_rank = rankByUnitId.get(unit_id);
   const matched = retrieval_rank !== undefined;
@@ -172,10 +176,15 @@ function toCandidateUnit(row, rankByUnitId) {
       sources: row.sources,
       metadata: row.metadata ?? {},
       chunk_index:
-        row.chunk_index ??
-        (typeof row.metadata?.chunk_index === "number"
-          ? row.metadata.chunk_index
-          : null),
+        "chunk_index" in row && row.chunk_index != null
+          ? row.chunk_index
+          : typeof row.metadata === "object" &&
+              row.metadata !== null &&
+              "chunk_index" in row.metadata &&
+              typeof (row.metadata as { chunk_index?: unknown }).chunk_index ===
+                "number"
+            ? (row.metadata as { chunk_index: number }).chunk_index
+            : null,
     },
     matched,
     retrieval_rank,
@@ -190,7 +199,15 @@ function toCandidateUnit(row, rankByUnitId) {
  * @param {Array<{ unit: ParentRetrievalUnitRow, matched: boolean, retrieval_rank?: number }>} candidates
  * @returns {Array<{ unit: ParentRetrievalUnitRow, matched: boolean, retrieval_rank?: number }>}
  */
-export function dedupeCandidatesWithinConcept(candidates) {
+type EvidenceCandidate = {
+  unit: import("@/lib/assistant/db/fetch-parent-units").ParentRetrievalUnitRow;
+  matched: boolean;
+  retrieval_rank?: number;
+};
+
+export function dedupeCandidatesWithinConcept(
+  candidates: EvidenceCandidate[],
+): EvidenceCandidate[] {
   /** @type {Set<string>} */
   const matchedUnitIds = new Set();
   /** @type {Set<string>} */
@@ -234,7 +251,10 @@ export function dedupeCandidatesWithinConcept(candidates) {
  * @param {number} characterBudget
  * @returns {{ included: typeof candidates, truncated: boolean }}
  */
-function applyEvidenceBudget(candidates, characterBudget) {
+function applyEvidenceBudget(
+  candidates: EvidenceCandidate[],
+  characterBudget: number,
+): { included: EvidenceCandidate[]; truncated: boolean } {
   const matched = candidates.filter((c) => c.matched);
   const unmatched = candidates.filter((c) => !c.matched);
 
@@ -282,7 +302,9 @@ function applyEvidenceBudget(candidates, characterBudget) {
  * @param {Array<{ unit: ParentRetrievalUnitRow, matched: boolean, retrieval_rank?: number }>} included
  * @returns {EvidencePacketEntry[]}
  */
-function assignEvidenceIds(included) {
+function assignEvidenceIds(
+  included: EvidenceCandidate[],
+): EvidencePacketEntry[] {
   return included.map((candidate, index) => ({
     evidence_id: `E${index + 1}`,
     unit_id: candidate.unit.unit_id,

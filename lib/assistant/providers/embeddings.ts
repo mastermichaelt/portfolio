@@ -1,4 +1,3 @@
-// @ts-nocheck — behavior port from scripts; structural typing lands in zod-structural.
 import {
   DEFAULT_EMBEDDING_BATCH_SIZE,
   EXPECTED_EMBEDDING_DIMENSIONS,
@@ -12,37 +11,36 @@ import {
 } from "./embedding-config";
 import { buildOpenAIRequestHeaders } from "./openai-headers";
 
-/** @typedef {typeof fetch} FetchFn */
+type FetchFn = typeof fetch;
 
-/** @typedef {(ms: number) => Promise<void>} SleepFn */
+type SleepFn = (ms: number) => Promise<void>;
 
 const RETRYABLE_STATUS = new Set([429, 500, 502, 503, 504]);
 
-/**
- * @param {string[]} texts
- * @param {number} size
- * @returns {string[][]}
- */
-export function chunkTexts(texts, size) {
+export function chunkTexts(texts: string[], size: number): string[][] {
   if (size < 1) {
     throw new Error(`batch size must be at least 1, received ${size}`);
   }
-  const batches = [];
+  const batches: string[][] = [];
   for (let i = 0; i < texts.length; i += size) {
     batches.push(texts.slice(i, i + size));
   }
   return batches;
 }
 
-/**
- * @param {Response} response
- * @returns {Promise<string>}
- */
-async function readErrorBody(response) {
+async function readErrorBody(response: Response): Promise<string> {
   try {
-    const json = await response.json();
-    if (json && typeof json.error?.message === "string") {
-      return json.error.message;
+    const json: unknown = await response.json();
+    if (
+      json &&
+      typeof json === "object" &&
+      "error" in json &&
+      json.error &&
+      typeof json.error === "object" &&
+      "message" in json.error &&
+      typeof (json.error as { message?: unknown }).message === "string"
+    ) {
+      return (json.error as { message: string }).message;
     }
     return JSON.stringify(json);
   } catch {
@@ -54,16 +52,14 @@ async function readErrorBody(response) {
   }
 }
 
-/**
- * @param {unknown} payload
- * @param {number} expectedCount
- * @returns {number[][]}
- */
-export function parseEmbeddingsResponse(payload, expectedCount) {
+export function parseEmbeddingsResponse(
+  payload: unknown,
+  expectedCount: number,
+): number[][] {
   if (!payload || typeof payload !== "object") {
     throw new Error("OpenAI embeddings response was not an object");
   }
-  const data = /** @type {{ data?: unknown }} */ payload.data;
+  const data = (payload as { data?: unknown }).data;
   if (!Array.isArray(data)) {
     throw new Error("OpenAI embeddings response missing data array");
   }
@@ -73,11 +69,10 @@ export function parseEmbeddingsResponse(payload, expectedCount) {
     );
   }
 
-  /** @type {Map<number, number[]>} */
-  const byIndex = new Map();
+  const byIndex = new Map<number, number[]>();
 
   for (let i = 0; i < data.length; i++) {
-    const item = data[i];
+    const item = data[i] as { index?: unknown; embedding?: unknown };
     const rawIndex = item?.index;
     if (typeof rawIndex !== "number" || !Number.isInteger(rawIndex)) {
       throw new Error(
@@ -102,7 +97,7 @@ export function parseEmbeddingsResponse(payload, expectedCount) {
     byIndex.set(rawIndex, vector);
   }
 
-  const vectors = [];
+  const vectors: number[][] = [];
   for (let index = 0; index < expectedCount; index++) {
     const vector = byIndex.get(index);
     if (!vector) {
@@ -114,20 +109,20 @@ export function parseEmbeddingsResponse(payload, expectedCount) {
   return vectors;
 }
 
-/**
- * @param {{
- *   input: string[],
- *   model: string,
- *   apiKey: string,
- *   fetch: FetchFn,
- *   url?: string,
- *   maxRetries?: number,
- *   baseRetryDelayMs?: number,
- *   sleep?: SleepFn,
- * }} options
- * @returns {Promise<number[][]>}
- */
-export async function requestEmbeddingsBatch(options) {
+export type RequestEmbeddingsBatchOptions = {
+  input: string[];
+  model: string;
+  apiKey: string;
+  fetch: FetchFn;
+  url?: string;
+  maxRetries?: number;
+  baseRetryDelayMs?: number;
+  sleep?: SleepFn;
+};
+
+export async function requestEmbeddingsBatch(
+  options: RequestEmbeddingsBatchOptions,
+): Promise<number[][]> {
   const {
     input,
     model,
@@ -156,7 +151,7 @@ export async function requestEmbeddingsBatch(options) {
     });
 
     if (response.ok) {
-      const payload = await response.json();
+      const payload: unknown = await response.json();
       return parseEmbeddingsResponse(payload, input.length);
     }
 
@@ -174,23 +169,24 @@ export async function requestEmbeddingsBatch(options) {
   }
 }
 
+export type EmbedTextsOptions = {
+  apiKey?: string;
+  model?: string;
+  batchSize?: number;
+  fetch?: FetchFn;
+  url?: string;
+  maxRetries?: number;
+  baseRetryDelayMs?: number;
+  sleep?: SleepFn;
+};
+
 /**
  * Embed texts via the OpenAI API with batching and transient retries.
- *
- * @param {string[]} texts
- * @param {{
- *   apiKey?: string,
- *   model?: string,
- *   batchSize?: number,
- *   fetch?: FetchFn,
- *   url?: string,
- *   maxRetries?: number,
- *   baseRetryDelayMs?: number,
- *   sleep?: SleepFn,
- * }} [options]
- * @returns {Promise<number[][]>}
  */
-export async function embedTexts(texts, options = {}) {
+export async function embedTexts(
+  texts: string[],
+  options: EmbedTextsOptions = {},
+): Promise<number[][]> {
   if (!Array.isArray(texts)) {
     throw new Error("embedTexts expects an array of strings");
   }
@@ -211,7 +207,7 @@ export async function embedTexts(texts, options = {}) {
   validateEmbeddingModel(model);
 
   const batches = chunkTexts(texts, batchSize);
-  const vectors = [];
+  const vectors: number[][] = [];
 
   for (const batch of batches) {
     const batchVectors = await requestEmbeddingsBatch({

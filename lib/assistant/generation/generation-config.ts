@@ -1,4 +1,3 @@
-// @ts-nocheck — behavior port from scripts; structural typing lands in zod-structural.
 import { loadEnvFiles } from "@/lib/assistant/env/load-env";
 import { DEFAULT_EVIDENCE_CHARACTER_BUDGET } from "./evidence-packet";
 
@@ -12,25 +11,22 @@ export const DEV_DEFAULT_EVIDENCE_CHARACTER_BUDGET =
 /** Heuristic chars-per-token for approximate prompt budgeting (not tokenizer-exact). */
 export const APPROX_CHARS_PER_TOKEN = 4;
 
-/**
- * @typedef {object} GenerationResourceConfig
- * @property {string} model
- * @property {number} topK
- * @property {number} evidenceCharacterBudget
- * @property {number} approximatePromptTokenBudget
- * @property {number} maxOutputTokens
- * @property {number} requestTimeoutMs
- * @property {number} maxQuestionLength
- * @property {number} maxModelResponseJsonChars
- */
+export type GenerationResourceConfig = {
+  model: string;
+  topK: number;
+  evidenceCharacterBudget: number;
+  approximatePromptTokenBudget: number;
+  maxOutputTokens: number;
+  requestTimeoutMs: number;
+  maxQuestionLength: number;
+  maxModelResponseJsonChars: number;
+};
 
-/**
- * @param {string | undefined} raw
- * @param {string} name
- * @param {number} fallback
- * @returns {number}
- */
-function parsePositiveIntEnv(raw, name, fallback) {
+function parsePositiveIntEnv(
+  raw: string | undefined,
+  name: string,
+  fallback: number,
+): number {
   if (raw === undefined || raw === "") {
     return fallback;
   }
@@ -43,10 +39,8 @@ function parsePositiveIntEnv(raw, name, fallback) {
 
 /**
  * Load generation resource bounds from the environment (after `.env.local` / `.env`).
- *
- * @returns {GenerationResourceConfig}
  */
-export function resolveGenerationConfig() {
+export function resolveGenerationConfig(): GenerationResourceConfig {
   loadEnvFiles();
 
   const model =
@@ -92,13 +86,11 @@ export function resolveGenerationConfig() {
   };
 }
 
-/**
- * @param {string} system
- * @param {string} user
- * @param {number} tokenBudget
- * @returns {{ ok: true } | { ok: false, approximateTokens: number }}
- */
-export function checkApproximatePromptTokenBudget(system, user, tokenBudget) {
+export function checkApproximatePromptTokenBudget(
+  system: string,
+  user: string,
+  tokenBudget: number,
+): { ok: true } | { ok: false; approximateTokens: number } {
   const chars = system.length + user.length;
   const approximateTokens = Math.ceil(chars / APPROX_CHARS_PER_TOKEN);
   if (approximateTokens > tokenBudget) {

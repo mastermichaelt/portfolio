@@ -1,17 +1,17 @@
-// @ts-nocheck — behavior port from scripts; structural typing lands in zod-structural.
 import fs from "node:fs";
 import path from "node:path";
 
-/** @type {boolean} */
 let envFilesLoaded = false;
+
+export type LoadEnvFilesOptions = {
+  force?: boolean;
+};
 
 /**
  * Load `.env.local` then `.env` from the repo root without overriding existing
  * process environment variables.
- *
- * @param {{ force?: boolean }} [options]
  */
-export function loadEnvFiles(options = {}) {
+export function loadEnvFiles(options: LoadEnvFilesOptions = {}) {
   if (envFilesLoaded && !options.force) {
     return;
   }

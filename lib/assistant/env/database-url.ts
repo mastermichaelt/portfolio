@@ -1,5 +1,4 @@
-// @ts-nocheck — behavior port from scripts; structural typing lands in zod-structural.
-import { loadEnvFiles } from "@/lib/assistant/env/load-env.ts";
+import { loadEnvFiles } from "@/lib/assistant/env/load-env";
 
 export function resolveAssistantDatabaseUrl(): string | undefined {
   loadEnvFiles();

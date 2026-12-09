@@ -16,7 +16,7 @@ todos:
     status: completed
   - id: generation-strict-typing
     content: "PR: strict TypeScript for remaining generation-services ports (generation, providers, env)"
-    status: pending
+    status: completed
   - id: evaluation-and-supporting
     content: "PR: consolidate remaining production lib→scripts imports; providers/embeddings TS"
     status: pending
