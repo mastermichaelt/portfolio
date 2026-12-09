@@ -12,7 +12,10 @@ todos:
     content: "PR: migrate generation orchestration to lib/assistant/generation; API imports services only"
     status: completed
   - id: zod-structural
-    content: "PR: Zod owns structural model JSON; preserve evidence-integrity validators and recovery"
+    content: "PR: Zod owns structural model JSON; schema-derived types; legacy structural/recovery parity; typed structural modules only"
+    status: completed
+  - id: generation-strict-typing
+    content: "PR: strict TypeScript for remaining generation-services ports (generation, providers, env)"
     status: pending
   - id: evaluation-and-supporting
     content: "PR: consolidate remaining production lib→scripts imports; providers/embeddings TS"
@@ -335,7 +338,7 @@ Mark **`layering-alignment`** completed in frontmatter in the same PR as **`modu
 
 ## 10. Migration slices (PR sequence)
 
-Dependency order: **A → B → C → D → E → F → plan-closure**.
+Dependency order: **A → B → C → D → D₂ → E → F → plan-closure** (D = `zod-structural`, D₂ = `generation-strict-typing`).
 
 ## Slice — module-boundaries
 
@@ -422,11 +425,33 @@ Dependency order: **A → B → C → D → E → F → plan-closure**.
 
 **Prerequisites:** `generation-services` merged.
 
-**Goal:** Add `zod` dependency; implement structural schemas; wire into parse/recovery path; keep evidence-integrity in `validate-response.ts`. **Remove every temporary `@ts-nocheck`** introduced in **`generation-services`** across `lib/assistant/generation/**`, `lib/assistant/providers/**`, and `lib/assistant/env/{load-env,database-url}.ts` (replace with real types inferred from Zod where applicable); delete the matching `eslint.config.mjs` `ban-ts-comment` override once those files typecheck cleanly.
+**Goal:** Add `zod` dependency; implement **declarative** structural schemas (field-level constraints + independent abstention semantics); wire into parse/recovery path; keep evidence-integrity in `validate-response.ts`; derive structural types from schemas; fully type structural schema and validation modules (no suppression directives).
 
-**Acceptance:** Contract, repair, recovery, eval tests pass; no duplicate structural validation frameworks; zero `@ts-nocheck` in the modules above; `npm run typecheck` without generation-port lint exceptions.
+**Acceptance:** Contract, repair, recovery, eval **and structural characterization** tests pass; no duplicate structural validation frameworks; declarative Zod ownership of model JSON; schema-derived structural types; legacy structural error strings, ordering, abstention semantics, and recovery taxonomy preserved; structural schema / validation modules pass `ban-ts-comment` enforcement and `npm run typecheck`.
 
-**Verification:** `npm test` (generation contract/recovery/repair/eval); `npm run typecheck`.
+**Verification:** `npm test` (generation contract/recovery/repair/eval + `assistant-generation-structural-schema`); `npm run typecheck`.
+
+**Scope split:** Remaining `@ts-nocheck` on other generation-services ports (~150 unrelated strict errors) moves to **`generation-strict-typing`** — not a reduction in Phase 2 commitment.
+
+---
+
+## Slice — generation-strict-typing
+
+**Recommended authority:** Open PR only
+
+**Rationale:**
+
+- Completes strict typing for the generation-services port surface without coupling it to structural schema ownership.
+
+**Agent instruction:** Do not merge. Stop after opening the PR.
+
+**Prerequisites:** `zod-structural` merged.
+
+**Goal:** Reconcile and enumerate every remaining `@ts-nocheck` in generation-services ports (`lib/assistant/generation/**` except structural/validation modules already typed, `lib/assistant/providers/**`, `lib/assistant/env/{load-env,database-url}.ts`); remove suppressions and the temporary `eslint.config.mjs` `ban-ts-comment` override for those paths; establish typed boundaries for provider, retrieval, database, and orchestration dependencies without broad `any`, unchecked assertions, or replacement suppressions.
+
+**Acceptance:** Inventory documented in PR; zero `@ts-nocheck` / `@ts-expect-error` in scope; generation, recovery, repair, and eval behaviour unchanged; `npm run typecheck`, `npm run lint`, `npm run format:check`, full `npm test`, `npm run build`, and application-layering guards pass.
+
+**Verification:** Same as acceptance.
 
 ---
 
@@ -440,11 +465,11 @@ Dependency order: **A → B → C → D → E → F → plan-closure**.
 
 **Agent instruction:** Do not merge. Stop after opening the PR.
 
-**Prerequisites:** `generation-services` merged (prefer after `zod-structural` if types colocated).
+**Prerequisites:** `generation-services` merged; prefer after **`generation-strict-typing`** when provider modules are strictly typed.
 
 **Goal:** **`generation-services` already added `lib/assistant/providers/` and `lib/assistant/env/`** (brought forward for tier-1 non-expansion). This slice **does not re-implement** those modules — it **rewires** `db/ingest-sync.ts` and `db/search.ts` to import from `lib/`, **thin-re-exports** `scripts/assistant/embeddings/**` and `openai-request-headers.mjs` from `lib/` for plain-Node CLIs, and migrates remaining shared types (`unit-schema`, vector format) per §1. **Evaluation modules stay independently callable.** Clear the **six** remaining tier-1 baseline rows (`ingest-sync` + `search` → scripts). **Shrink** baseline in the **same PR** (exact correspondence).
 
-**Note:** Structural typing and `@ts-nocheck` removal for `lib/assistant/providers/**` belong to **`zod-structural`**, not this slice.
+**Note:** Strict typing for `lib/assistant/providers/**` belongs to **`generation-strict-typing`**, not this slice.
 
 **Acceptance:** Ingest/retrieve/evaluation tests pass; no production imports from generation scripts.
 
@@ -555,6 +580,7 @@ Phase 2 is **complete** when:
 | layering-alignment        | Open PR only          | Do not merge. Complete in **same PR** as module-boundaries. |
 | generation-services       | Open PR only          | Do not merge. Stop after opening the PR.                    |
 | zod-structural            | Open PR only          | Do not merge. Stop after opening the PR.                    |
+| generation-strict-typing  | Open PR only          | Do not merge. Stop after opening the PR.                    |
 | evaluation-and-supporting | Open PR only          | Do not merge. Stop after opening the PR.                    |
 | cli-retirement            | Open PR only          | Do not merge. Stop after opening the PR.                    |
 | architecture-verification | Open PR only          | Do not merge. Stop after opening the PR.                    |
@@ -629,9 +655,25 @@ Authority: Open PR only — implement and open the PR; do not merge.
 
 Topology: start from latest origin/main; branch represents only this slice; PR base must be main.
 
-Deliverables: Zod structural schemas; evidence-integrity validators unchanged in behavior; recovery compatibility; remove all generation-services @ts-nocheck from lib/assistant/generation/**, lib/assistant/providers/**, and lib/assistant/env/{load-env,database-url}.ts; drop the eslint ban-ts-comment override for those paths. Mark zod-structural completed in plan frontmatter in this PR.
+Deliverables: declarative Zod structural schemas (field-level constraints; independent abstention semantics); schema-derived types; legacy structural/recovery parity with characterization tests; fully typed structural schema and validation modules (no @ts-nocheck). Do not start generation-strict-typing. Mark zod-structural completed in plan frontmatter in this PR.
 
-Verification: npm test (assistant-generation-contract, recovery, repair, eval); npm run typecheck.
+Verification: npm test (assistant-generation-contract, recovery, repair, eval, assistant-generation-structural-schema); npm run typecheck.
+```
+
+### generation-strict-typing
+
+```text
+@.cursor/plans/2026-10-30-assistant-02-typescript-consolidation.plan.md
+
+Implement slice generation-strict-typing only. Prerequisite: zod-structural merged.
+
+Authority: Open PR only — implement and open the PR; do not merge.
+
+Topology: start from latest origin/main; branch represents only this slice; PR base must be main.
+
+Deliverables: enumerate remaining @ts-nocheck inventory; remove all suppressions from generation-services ports (lib/assistant/generation except already-typed structural modules, lib/assistant/providers/**, lib/assistant/env/{load-env,database-url}.ts); remove eslint ban-ts-comment override for those paths; typed provider/DB/orchestration boundaries without broad any or replacement suppressions; preserve generation/recovery/repair/eval behaviour. Mark generation-strict-typing completed in plan frontmatter in this PR.
+
+Verification: npm run typecheck; npm run lint; npm run format:check; npm test; npm run build; application-layering guards.
 ```
 
 ### evaluation-and-supporting

@@ -7,7 +7,6 @@ const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   prettier,
-  // Override default ignores of eslint-config-next.
   {
     files: [
       "lib/assistant/generation/**/*.ts",
@@ -16,8 +15,19 @@ const eslintConfig = defineConfig([
       "lib/assistant/env/database-url.ts",
     ],
     rules: {
-      // generation-services port; zod-structural removes @ts-nocheck from these paths.
+      // generation-services ports still on @ts-nocheck except structural/schema/validate modules.
       "@typescript-eslint/ban-ts-comment": "off",
+    },
+  },
+  {
+    files: [
+      "lib/assistant/generation/structural-schema.ts",
+      "lib/assistant/generation/response-schema.ts",
+      "lib/assistant/generation/validate-response.ts",
+      "lib/assistant/generation/validation-issues.ts",
+    ],
+    rules: {
+      "@typescript-eslint/ban-ts-comment": "error",
     },
   },
   globalIgnores([
