@@ -11,6 +11,8 @@ const eslintConfig = defineConfig([
     files: [
       "lib/assistant/generation/**/*.ts",
       "lib/assistant/providers/**/*.ts",
+      "lib/assistant/ingest/**/*.ts",
+      "lib/assistant/retrieval/**/*.ts",
       "lib/assistant/env/load-env.ts",
       "lib/assistant/env/database-url.ts",
     ],

@@ -7,7 +7,7 @@ import {
   SUPPORTED_EMBEDDING_MODEL,
   validateEmbeddingModel,
 } from "@/scripts/assistant/embeddings/index-config.mjs";
-import { resetEnvFileLoader } from "@/scripts/assistant/db/load-env.mjs";
+import { resetEnvFileLoader } from "@/lib/assistant/env/load-env";
 import { resolveEmbeddingConfig } from "@/scripts/assistant/embeddings/embedding-config.mjs";
 import {
   chunkTexts,
