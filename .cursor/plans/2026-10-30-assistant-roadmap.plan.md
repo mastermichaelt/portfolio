@@ -90,17 +90,17 @@ Detail and acceptance criteria: [04-production-reopening — Transferred obligat
 
 ## Current state (repository evidence)
 
-| Area                     | Evidence on `main`                                                                                                                                                   |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Area                     | Evidence on `main`                                                                                                                                                                                                            |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | RAG generation service   | `lib/assistant/generation/**`, API `lib/assistant/api/handle-generate-post.ts`, route `app/api/assistant/generate/route.ts`; thin `scripts/assistant/generation/{eval,run-generation,openai-chat}.mjs` for plain-Node tooling |
-| Public maintenance gate  | `ASSISTANT_PUBLIC_ENABLED`, [maintenance-mode.md](../../docs/assistant/maintenance-mode.md) — merged [PR #109](https://github.com/mastermichaelt/portfolio/pull/109) |
-| Visitor UI               | `/assistant` + `AssistantExperience` (conversational transcript shipped)                                                                                             |
-| Drizzle / pgvector       | `db/schema.ts`, `drizzle/`, `lib/assistant/db/*`, operator `assistant:db:*`                                                                                          |
-| Ingest / retrieve ops    | `assistant:ingest`, `assistant:retrieve`, `okf:build`, `assistant:derive`                                                                                            |
-| Evaluation observability | `assistant_generation_evaluations`, `lib/assistant/evaluation/*`, review/cleanup CLIs                                                                                |
-| Tests                    | ~29 `tests/assistant-*.test.ts`; production paths import `lib/assistant/**`; `scripts/**` for CLI/DB contracts                                                     |
-| Generation model         | `gpt-5.6-terra` default on `main` (Terra migration [PR #145](https://github.com/mastermichaelt/portfolio/pull/145))                                                  |
-| Layering enforcement     | [application-layering.md](../standards/application-layering.md) — tier 1 permanent deny (empty baseline), tier 2 generation-tree allowlist, negative guard tests in CI |
+| Public maintenance gate  | `ASSISTANT_PUBLIC_ENABLED`, [maintenance-mode.md](../../docs/assistant/maintenance-mode.md) — merged [PR #109](https://github.com/mastermichaelt/portfolio/pull/109)                                                          |
+| Visitor UI               | `/assistant` + `AssistantExperience` (conversational transcript shipped)                                                                                                                                                      |
+| Drizzle / pgvector       | `db/schema.ts`, `drizzle/`, `lib/assistant/db/*`, operator `assistant:db:*`                                                                                                                                                   |
+| Ingest / retrieve ops    | `assistant:ingest`, `assistant:retrieve`, `okf:build`, `assistant:derive`                                                                                                                                                     |
+| Evaluation observability | `assistant_generation_evaluations`, `lib/assistant/evaluation/*`, review/cleanup CLIs                                                                                                                                         |
+| Tests                    | ~29 `tests/assistant-*.test.ts`; production paths import `lib/assistant/**`; `scripts/**` for CLI/DB contracts                                                                                                                |
+| Generation model         | `gpt-5.6-terra` default on `main` (Terra migration [PR #145](https://github.com/mastermichaelt/portfolio/pull/145))                                                                                                           |
+| Layering enforcement     | [application-layering.md](../standards/application-layering.md) — tier 1 permanent deny (empty baseline), tier 2 generation-tree allowlist, negative guard tests in CI                                                        |
 
 **Architecture docs:** Accurate assistant phase status and entrypoint docs reconciled in Phase 2 `module-boundaries` / `layering-alignment` ([02-typescript-consolidation](./2026-10-30-assistant-02-typescript-consolidation.plan.md) §8). Phase 4 `plan-closure` retains broader doc reconciliation for reopening.
 

@@ -59,25 +59,25 @@ isProject: false
 
 ### Entry points
 
-| Layer           | Location                                                                   | Role today                                                                                   |
-| --------------- | -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| HTTP            | `app/api/assistant/generate/route.ts`                                      | Thin — delegates to `handleAssistantGeneratePost`                                            |
+| Layer           | Location                                                                   | Role today                                                                                         |
+| --------------- | -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| HTTP            | `app/api/assistant/generate/route.ts`                                      | Thin — delegates to `handleAssistantGeneratePost`                                                  |
 | HTTP handler    | `lib/assistant/api/handle-generate-post.ts`                                | Rate limit, validation, **`runRagGeneration` from `lib/assistant/generation`**, evaluation persist |
-| HTTP envelope   | `lib/assistant/api/public-envelope.ts`, `errors.ts`, `citation-display.ts` | Public JSON; generation types/helpers from **`lib/assistant/generation`**                    |
-| Client UI       | `lib/assistant/client/*`, `lib/assistant/ui/*`                             | Browser-only; no RAG orchestration                                                           |
-| Operational CLI | `scripts/assistant/*.mjs` + `package.json`                                 | Ingest, retrieve, OKF, DB ops, evaluation review; generation eval via `generation/eval.mjs` shim |
-| Interactive CLI | —                                                                          | **`assistant:answer` retired** (`cli-retirement`); use API + Vitest                          |
-| Tests           | `tests/assistant-*.test.ts`                                                | Import **`lib/assistant/**` services**; `scripts/**` for CLI/DB contracts only               |
+| HTTP envelope   | `lib/assistant/api/public-envelope.ts`, `errors.ts`, `citation-display.ts` | Public JSON; generation types/helpers from **`lib/assistant/generation`**                          |
+| Client UI       | `lib/assistant/client/*`, `lib/assistant/ui/*`                             | Browser-only; no RAG orchestration                                                                 |
+| Operational CLI | `scripts/assistant/*.mjs` + `package.json`                                 | Ingest, retrieve, OKF, DB ops, evaluation review; generation eval via `generation/eval.mjs` shim   |
+| Interactive CLI | —                                                                          | **`assistant:answer` retired** (`cli-retirement`); use API + Vitest                                |
+| Tests           | `tests/assistant-*.test.ts`                                                | Import **`lib/assistant/**` services**; `scripts/**` for CLI/DB contracts only                     |
 
 ### Production services (TypeScript)
 
-| Concern              | Location                                                                 |
-| -------------------- | ------------------------------------------------------------------------ |
+| Concern                  | Location                                                                  |
+| ------------------------ | ------------------------------------------------------------------------- |
 | Generation orchestration | `lib/assistant/generation/**` (including Zod structural schema, recovery) |
-| LLM / embeddings     | `lib/assistant/providers/**`                                           |
-| Vector search / ingest | `lib/assistant/db/search.ts`, `ingest-sync.ts`, `fetch-parent-units.ts` |
-| Evaluation persist   | `lib/assistant/evaluation/*`                                             |
-| Drizzle              | `db/schema.ts`, `db/client.ts`                                           |
+| LLM / embeddings         | `lib/assistant/providers/**`                                              |
+| Vector search / ingest   | `lib/assistant/db/search.ts`, `ingest-sync.ts`, `fetch-parent-units.ts`   |
+| Evaluation persist       | `lib/assistant/evaluation/*`                                              |
+| Drizzle                  | `db/schema.ts`, `db/client.ts`                                            |
 
 ### Operational-only JavaScript (may stay `.mjs`)
 
