@@ -282,31 +282,15 @@ npm run assistant:retrieve -- "your question"
 
 Options: `--top-k <n>` (default 5), `--filter-source-class <id>`, `--json` for machine-readable output. The CLI embeds the question with the same model as ingest (`text-embedding-3-small`), then runs exact pgvector cosine search using the `<=>` operator. Each hit reports `cosine_distance` (lower = more similar; OpenAI embeddings are unit-normalized so distance is typically in `[0, 2]`) and `similarity = 1 - cosine_distance` as a diagnostic only. Requires `OPENAI_API_KEY` from the `portfolio-assistant` project.
 
-### 9. RAG generation CLI (`assistant:answer`)
+### 9. RAG generation service
 
-**Slice:** `generation-cli` — shared RAG generation service + thin CLI adapter (no App Router API yet).
+**Slice:** `generation-cli` / `generation-api` — shared `runRagGeneration` in `lib/assistant/generation/**` with HTTP adapter on `main`.
 
-After ingest, run evidence-aware generation (retrieve → assemble → OpenAI Chat Completions → structural validation):
+After ingest, evidence-aware generation is retrieve → assemble → OpenAI Chat Completions → structural validation. **Operators** smoke via `POST /api/assistant/generate` (local `npm run dev` + curl in §10) or Vitest (`tests/assistant-generation-service.test.ts`, `tests/assistant-generation-api.test.ts`). Requires `DATABASE_URL` and `OPENAI_API_KEY` for live calls.
 
-```bash
-npm run assistant:answer -- "your question"
-```
+**Response contract:** the model returns canonical `claims[]` + `support_level` + `abstained` / `abstention_reason`. The service derives `answer_text` and deduped `citations[]` and runs deterministic citation-integrity checks. Evidence-backed links in `evidence_supported` / `evidence_inferred` claim text must appear in the evidence packet URL registry; `general_knowledge` and `uncertain` claims must not introduce arbitrary HTTP(S) URLs (prose-only explanations). `finish_reason=length` is a **hard generation failure** (`output_truncated`) — truncated JSON is never parsed or salvaged. Internal diagnostics stay on the service result object; the public API exposes the answer contract only.
 
-Requires `DATABASE_URL` (retrieval index) and `OPENAI_API_KEY` (`portfolio-assistant` project) unless `--no-retrieval` or `--dry-run-retrieval` with `--no-retrieval`.
-
-| Flag                          | Purpose                                                                          |
-| ----------------------------- | -------------------------------------------------------------------------------- |
-| `--assembly-mode full_parent` | Default production assembly at OKF concept boundary                              |
-| `--assembly-mode top_k_only`  | Eval baseline — matched hits only                                                |
-| `--top-k <n>`                 | Retrieval width before assembly (default **10**; retrieve CLI default remains 5) |
-| `--filter-source-class <id>`  | Same filter as `assistant:retrieve`                                              |
-| `--dry-run-retrieval`         | Retrieve + assemble only; no chat call                                           |
-| `--no-retrieval`              | Skip retrieval (model-only / eval baseline)                                      |
-| `--json`                      | Full structured response (claims, derived `answer_text`, citations, diagnostics) |
-
-**Response contract:** the model returns canonical `claims[]` + `support_level` + `abstained` / `abstention_reason`. The service derives `answer_text` and deduped `citations[]` and runs deterministic citation-integrity checks. Evidence-backed links in `evidence_supported` / `evidence_inferred` claim text must appear in the evidence packet URL registry; `general_knowledge` and `uncertain` claims must not introduce arbitrary HTTP(S) URLs (prose-only explanations). `finish_reason=length` is a **hard generation failure** (`output_truncated`) — truncated JSON is never parsed or salvaged. Internal diagnostics are returned only on the service result object (not on the public `response`); CLI `--json` merges diagnostics for operators; the future API adapter will expose the public contract only.
-
-**Server-side telemetry (PostHog):** `runRagGeneration` emits operational events when a project token is configured. Reuses `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` / `NEXT_PUBLIC_POSTHOG_HOST` or overrides via `ASSISTANT_GENERATION_POSTHOG_*`. Set `ASSISTANT_GENERATION_TELEMETRY=false` to disable. Events use a stable operational `distinct_id` (`assistant_generation_cli` by default) — not site visitor identity. **Never** includes raw questions, evidence, answers, citation text, API keys, or exception messages (only bounded `failure_category` values). Delivery is fail-open; inject `telemetry` in tests. CLI calls `flushTelemetry()` after success; failures flush before rethrow.
+**Server-side telemetry (PostHog):** `runRagGeneration` emits operational events when a project token is configured. Reuses `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` / `NEXT_PUBLIC_POSTHOG_HOST` or overrides via `ASSISTANT_GENERATION_POSTHOG_*`. Set `ASSISTANT_GENERATION_TELEMETRY=false` to disable. Events use a stable operational `distinct_id` (`assistant_generation_cli` by default) — not site visitor identity. **Never** includes raw questions, evidence, answers, citation text, API keys, or exception messages (only bounded `failure_category` values). Delivery is fail-open; inject `telemetry` in tests.
 
 | Event                            | When                                                                                                          | Key properties                                                                                                               |
 | -------------------------------- | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
@@ -330,7 +314,7 @@ Verify in PostHog: filter `analytics_environment = assistant_generation_tooling`
 | `ASSISTANT_GENERATION_MAX_QUESTION_LENGTH`     | `4000`          | Question validation                                                                 |
 | `ASSISTANT_GENERATION_MAX_RESPONSE_JSON_CHARS` | `24000`         | Reject overlong model JSON                                                          |
 
-Canonical generation implementation: `lib/assistant/generation/**` (orchestration, validation, telemetry). `lib/assistant/api/handle-generate-post.ts` is the HTTP adapter; it calls `runRagGeneration` from `lib/` (no shell-out). `scripts/assistant/generation/*.mjs` are thin re-exports for plain-Node operator tooling (`assistant:answer` until `cli-retirement`).
+Canonical generation implementation: `lib/assistant/generation/**` (orchestration, validation, telemetry). `lib/assistant/api/handle-generate-post.ts` is the HTTP adapter; it calls `runRagGeneration` from `lib/` (no shell-out). `scripts/assistant/generation/*.mjs` are thin re-exports for plain-Node operator tooling (`assistant:generation:eval`, evaluation review).
 
 ### 10. Generation API (`POST /api/assistant/generate`)
 
@@ -460,7 +444,6 @@ After [career-inventory snapshots](../../tests/fixtures/assistant-okf/career-inv
 | `npm run assistant:ingest`          | OKF build → derive → embed → upsert → delete stale                    |
 | `npm run assistant:retrieve`        | Embed question + pgvector search (inspect retrieval)                  |
 | `npm run assistant:generation:eval` | Frozen-packet generation eval harness (no live inference)             |
-| `npm run assistant:answer`          | Shared RAG generation service (CLI adapter)                           |
-| `POST /api/assistant/generate`      | Same service via App Router (production visitor API)                  |
+| `POST /api/assistant/generate`      | Shared RAG generation service via App Router (production visitor API) |
 
 Database commands are provider-neutral: they work against local Docker Postgres or hosted Neon depending solely on `DATABASE_URL`.

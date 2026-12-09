@@ -22,7 +22,7 @@ todos:
     status: completed
   - id: cli-retirement
     content: "PR: remove superseded CLIs; thin operational adapters; docs and package scripts"
-    status: pending
+    status: completed
   - id: architecture-verification
     content: "PR: dependency-direction verification, tests/build, architecture doc updates"
     status: pending
@@ -66,7 +66,7 @@ isProject: false
 | HTTP envelope   | `lib/assistant/api/public-envelope.ts`, `errors.ts`, `citation-display.ts` | Public JSON; imports generation types/helpers from **scripts**                               |
 | Client UI       | `lib/assistant/client/*`, `lib/assistant/ui/*`                             | Browser-only; no RAG orchestration                                                           |
 | Operational CLI | `scripts/assistant/*.mjs` + `package.json`                                 | Ingest, retrieve, OKF, DB ops, evaluation review                                             |
-| Interactive CLI | `assistant:answer`                                                         | Duplicates API generation path for manual experiments                                        |
+| Interactive CLI | —                                                                          | **`assistant:answer` retired** (`cli-retirement`); use API + Vitest                          |
 | Tests           | `tests/assistant-*.test.ts`                                                | Heavy direct imports from **scripts** (acceptable during migration; target **lib services**) |
 
 ### Already TypeScript (keep / extend)

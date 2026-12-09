@@ -45,7 +45,7 @@ npm run assistant:ingest   → OpenAI embeddings + Postgres pgvector (derived in
         ↓
 npm run assistant:retrieve → top-K vector hits + provenance metadata (CLI)
         ↓
-assistant:answer / POST /api/assistant/generate → grounded answers (/assistant UI)
+POST /api/assistant/generate → grounded answers (/assistant UI)
 ```
 
 **Current implementation.** Retrieval-unit derivation is **structure-aware 1:N** from OKF concept bodies: deterministic `unit_id`, `content_hash`, parent `okf_concept_id`, optional `section_heading`, `chunk_index` / `chunk_count`, and OKF `sources` / `resource` on every unit. Chunking lives in `scripts/assistant/retrieval/` only — not in OKF producers. Ingest is granularity-agnostic (upsert/skip/delete by derived `unit_id` set).
@@ -201,7 +201,7 @@ Observed behaviour is recorded in [cross-repository-corpus-eval-findings.md](./c
 
 **Architectural direction.** Findings from structure-aware chunking and retrieval-eval should **inform** parent-context expansion and citation design, not automatically add generation scope to the same plan.
 
-**Open decision.** Name and staging of the **first generation experiment** (API route vs CLI `assistant:answer` vs internal-only) — plan when retrieval-eval has baseline results.
+**Resolved.** The first generation experiment shipped as `POST /api/assistant/generate` and `/assistant`; the superseded `assistant:answer` CLI was retired in Phase 2 `cli-retirement`.
 
 ---
 

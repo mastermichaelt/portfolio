@@ -15,7 +15,7 @@ Parsing lives in [`resolveAssistantPublicEnabled()`](../../lib/assistant/api/con
 ## What stays available
 
 - `DATABASE_URL` retrieval index and evaluation tables
-- `npm run assistant:ingest`, `assistant:retrieve`, `assistant:answer`, `assistant:db:*`, and Vitest suites
+- `npm run assistant:ingest`, `assistant:retrieve`, `assistant:generation:eval`, `assistant:db:*`, and Vitest suites
 - Other site routes
 
 ## Operator toggle
