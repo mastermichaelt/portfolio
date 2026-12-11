@@ -2,7 +2,7 @@ import type { Article } from "@/domain/article";
 
 /**
  * Curated DEV.to inventory synced from sibling hub
- * `editorial-workflow/docs/dev.to/published/` (23 posts; portfolio lists full corpus).
+ * `editorial-workflow/docs/dev.to/published/` (24 posts; portfolio lists full corpus).
  * Titles/URLs from frontmatter; summaries compressed from openings — no invented claims.
  * `featured` marks a small curated subset (three reports today) used where
  * project-tied highlights matter; it is independent of homepage routing copy.
@@ -229,7 +229,7 @@ export const articles: Article[] = [
     relatedProjectSlug: "codenames-ai",
     line: "measurement",
   },
-  // Portability (4)
+  // Portability (6)
   {
     slug: "agent-portability-does-not-require-centralizing-methodology-behind-mcp",
     title: "I was solving agent portability at the wrong boundary",
@@ -251,6 +251,17 @@ export const articles: Article[] = [
     year: 2026,
     tags: ["ai", "agents", "workflow"],
     url: "https://dev.to/michaeltruong/the-first-cloud-agent-felt-less-like-pair-programming-and-more-like-hiring-an-engineer-18j4",
+    line: "portability",
+  },
+  {
+    slug: "cloud-agent-build-and-agent-session-are-separate-lifecycles",
+    title: "A working build isn't a working agent",
+    summary:
+      "Why a successful environment build doesn't guarantee that a coding agent is using the environment you prepared.",
+    year: 2026,
+    tags: ["ai", "agents", "workflow"],
+    url: "https://dev.to/michaeltruong/a-working-build-isnt-a-working-agent-3e66",
+    relatedProjectSlug: "codenames-ai",
     line: "portability",
   },
   {

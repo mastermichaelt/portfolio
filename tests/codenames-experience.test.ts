@@ -114,14 +114,14 @@ describe("codenames scroll experience content", () => {
     }
   });
 
-  it("resolves the door's four field reports dynamically by relatedProjectSlug", () => {
+  it("resolves the door's field reports dynamically by relatedProjectSlug", () => {
     const expected = articles
       .filter((article) => article.relatedProjectSlug === "codenames-ai")
       .map((article) => article.url);
-    expect(expected).toHaveLength(5);
+    expect(expected).toHaveLength(6);
 
     const reports = codenamesExperience.doors.reasoning.reports;
-    expect(reports).toHaveLength(5);
+    expect(reports).toHaveLength(6);
     expect(new Set(reports.map((report) => report.url))).toEqual(
       new Set(expected),
     );
@@ -129,9 +129,7 @@ describe("codenames scroll experience content", () => {
     expect(
       reports.some((report) => /The board came back/i.test(report.title)),
     ).toBe(true);
-    expect(codenamesExperience.doors.reasoning.title).toBe(
-      "Five field reports",
-    );
+    expect(codenamesExperience.doors.reasoning.title).toBe("Six field reports");
   });
 
   it("carries the corrected Solo description on the experience door", () => {

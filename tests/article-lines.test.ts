@@ -48,7 +48,7 @@ describe("groupArticleLines", () => {
       "04",
       "05",
     ]);
-    expect(bands.map((band) => band.count)).toEqual([6, 4, 5, 3, 5]);
+    expect(bands.map((band) => band.count)).toEqual([6, 4, 5, 3, 6]);
 
     for (const band of bands) {
       expect(band.lead.article.lineLead).toBe(true);

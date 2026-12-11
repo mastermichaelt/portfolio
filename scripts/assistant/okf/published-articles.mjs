@@ -9,6 +9,8 @@ import { FIXTURES_DIR } from "./constants.mjs";
 export const PUBLISHED_ARTICLE_HUB_FILES = {
   "cloud-agent-felt-like-hiring":
     "the-first-cloud-agent-felt-less-like-pair-programming-and-more-like-hiring-an-engineer.md",
+  "cloud-agent-build-and-agent-session-are-separate-lifecycles":
+    "cloud-agent-build-and-agent-session-are-separate-lifecycles.md",
   "model-experiments-architectural-stress-test":
     "model-experiments-became-an-architectural-stress-test.md",
   "evidence-driven-dependency-upgrades":

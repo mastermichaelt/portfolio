@@ -133,7 +133,7 @@ describe("content-foundation inventory", () => {
   });
 
   it("keeps the umbrella retrospective outside the field-report inventory", () => {
-    expect(articles).toHaveLength(23);
+    expect(articles).toHaveLength(24);
     expect(
       articles.some(
         (article) => article.url === articlesPageFeaturedRetrospective.url,
@@ -168,7 +168,7 @@ describe("content-foundation inventory", () => {
       expect(lineIds).toContain(article.line);
     }
 
-    // Membership counts are 6 / 4 / 5 / 3 / 5, and total 23.
+    // Membership counts are 6 / 4 / 5 / 3 / 6, and total 24.
     const counts = Object.fromEntries(lineIds.map((id) => [id, 0]));
     for (const article of listed) {
       counts[article.line] += 1;
@@ -178,9 +178,9 @@ describe("content-foundation inventory", () => {
       evals: 4,
       authority: 5,
       measurement: 3,
-      portability: 5,
+      portability: 6,
     });
-    expect(listed.length).toBe(23);
+    expect(listed.length).toBe(24);
 
     // Exactly one lead per line, each with a non-empty argument.
     for (const id of lineIds) {
