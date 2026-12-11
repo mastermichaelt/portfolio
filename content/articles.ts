@@ -257,7 +257,7 @@ export const articles: Article[] = [
     slug: "cloud-agent-build-and-agent-session-are-separate-lifecycles",
     title: "A working build isn't a working agent",
     summary:
-      "A succeeded Cloud Agent Build left a matching Node on disk while the session shell still resolved an older runtime.",
+      "Why a successful environment build doesn't guarantee that a coding agent is using the environment you prepared.",
     year: 2026,
     tags: ["ai", "agents", "workflow"],
     url: "https://dev.to/michaeltruong/a-working-build-isnt-a-working-agent-3e66",
@@ -308,7 +308,7 @@ export const articlesPageFeaturedRetrospective = {
   railLabel: "Start here · Six-month retrospective",
   title: "TEAM Portability: Six Months of Rebuilding How I Work with AI",
   description:
-    "How 24 field reports became a framework for engineering with AI, and what six months of experimentation changed about the way I work.",
+    "How 22 field reports became a framework for engineering with AI, and what six months of experimentation changed about the way I work.",
   ctaLabel: "Read retrospective",
   url: "https://dev.to/michaeltruong/team-portability-six-months-of-rebuilding-how-i-work-with-ai-eo1",
 } as const;
