@@ -6,7 +6,7 @@ todos:
     content: "Implementation in child plans (phases 0–4); Phase 1 = 01-quality-observability + PR #107; no parent implementation slices"
     status: cancelled
   - id: plan-closure
-    content: "Docs-only PR when phases 0–4 complete and Phase 5 is ongoing — archive roadmap and update references"
+    content: "Docs-only PR when phases 0–4 complete (incl. 04 plan-closure docs/assistant consolidation) and Phase 5 ongoing — archive roadmap and update references"
     status: pending
 isProject: false
 ---
@@ -106,7 +106,7 @@ Detail and acceptance criteria: [04-production-reopening — Transferred obligat
 | Generation model         | `gpt-5.6-terra` default on `main` (Terra migration [PR #145](https://github.com/mastermichaelt/portfolio/pull/145))                                                                                                                                                                                                                                                                                                                          |
 | Layering enforcement     | [application-layering.md](../standards/application-layering.md) — tier 1 permanent deny (empty baseline), tier 2 generation-tree allowlist, negative guard tests in CI                                                                                                                                                                                                                                                                       |
 
-**Architecture docs:** Phase 2 steady state in [architecture-direction.md](../../docs/assistant/architecture-direction.md) and [archive/02-typescript-consolidation](./archive/2026-10-30-assistant-02-typescript-consolidation.plan.md). Phases 3–5 orchestration reconciled in [PR #167](https://github.com/mastermichaelt/portfolio/pull/167) (`architecture-direction` + `maintenance-mode` partial alignment); Phase 4 `plan-closure` still owns the final post-reopen doc sweep (inventory drift, `rag-generation-direction`, eval findings).
+**Architecture docs:** Phase 2 steady state in [architecture-direction.md](../../docs/assistant/architecture-direction.md) and [archive/02-typescript-consolidation](./archive/2026-10-30-assistant-02-typescript-consolidation.plan.md). Phases 3–5 orchestration reconciled in [PR #167](https://github.com/mastermichaelt/portfolio/pull/167) and retrieval policy in merged [PR #169](https://github.com/mastermichaelt/portfolio/pull/169). Phase 4 **`plan-closure`** (after re-enable, not a reopen gate) owns the post-reopen doc sweep: named drift fixes **plus** a bounded [`docs/assistant/` consolidation pass](./2026-10-30-assistant-04-production-reopening.plan.md#slice--plan-closure) so Phase 5 ops have clear authoritative docs without reconstructing policy from historical plans.
 
 ---
 
@@ -185,14 +185,14 @@ Detail: [archive/01-quality-observability — generation-recovery-pr107](./archi
 
 ## Phase 4 — Production reopening
 
-|                    |                                                                                                                                                                                                               |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Objective**      | End-to-end verification, **operational acceptance** (from archived grounded RAG plan), evaluation persistence verification (from archived quality plan), explicit approval; restore public generation.        |
-| **Status**         | Queued                                                                                                                                                                                                        |
-| **Implementation** | [2026-10-30-assistant-04-production-reopening.plan.md](./2026-10-30-assistant-04-production-reopening.plan.md)                                                                                                |
-| **Entry criteria** | Phases 0–2 complete; **Phase 3 complete** — [Verification record](./2026-10-29-assistant-03-conversational-ui.plan.md#verification-record) signed off **and** 03 plan archived via merged **`plan-closure`**. |
-| **Dependencies**   | All prior phases; operator sign-off for re-enable.                                                                                                                                                            |
-| **Exit criteria**  | **Re-open:** `reopening-checklist` + `operational-acceptance` pass + operator production re-enable. **Phase 4 complete:** above + `plan-closure` (administrative — **not** blocking re-enable).               |
+|                    |                                                                                                                                                                                                                                                                                                                                                   |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Objective**      | End-to-end verification, **operational acceptance** (from archived grounded RAG plan), evaluation persistence verification (from archived quality plan), explicit approval; restore public generation.                                                                                                                                            |
+| **Status**         | Queued                                                                                                                                                                                                                                                                                                                                            |
+| **Implementation** | [2026-10-30-assistant-04-production-reopening.plan.md](./2026-10-30-assistant-04-production-reopening.plan.md)                                                                                                                                                                                                                                    |
+| **Entry criteria** | Phases 0–2 complete; **Phase 3 complete** — [Verification record](./2026-10-29-assistant-03-conversational-ui.plan.md#verification-record) signed off **and** 03 plan archived via merged **`plan-closure`**.                                                                                                                                     |
+| **Dependencies**   | All prior phases; operator sign-off for re-enable.                                                                                                                                                                                                                                                                                                |
+| **Exit criteria**  | **Re-open:** `reopening-checklist` + `operational-acceptance` pass + operator production re-enable. **Phase 4 complete:** above + merged 04 **`plan-closure`** (administrative — **not** blocking re-enable), including [`docs/assistant/` consolidation acceptance](./2026-10-30-assistant-04-production-reopening.plan.md#slice--plan-closure). |
 
 **Reconciliation (2026-12-09):** Full requirement matrix, blockers, and environment-dependent steps in [04 — Reconciliation matrix](./2026-10-30-assistant-04-production-reopening.plan.md#reconciliation-matrix-2026-12-09). Outstanding code slice: **`reopening-checklist`** (`docs/assistant/production-reopening.md`). Most backend/UI capabilities are **on `main`** but **production-unverified**.
 
@@ -355,7 +355,7 @@ Phase 3 functional-verification (local live API; record in 03 plan)
 
 ## Resolved owner decisions (2026-12-11 — retrieval regression)
 
-**Owner-approved** (operator, 2026-12-11). Decision is binding from the operator session; plan wording is recorded in open [PR #169](https://github.com/mastermichaelt/portfolio/pull/169) and **ratifies on `main` only after merge**. **Preserve** `tests/fixtures/assistant-retrieval/eval-cases.json` and harness thresholds — the known **`agent-memory-corpus-gap`** failure must remain **visible** until a scoped retrieval mitigation ships.
+**Owner-approved** (operator, 2026-12-11). Decision is binding from the operator session; plan wording **merged** on `main` via [PR #169](https://github.com/mastermichaelt/portfolio/pull/169). **Preserve** `tests/fixtures/assistant-retrieval/eval-cases.json` and harness thresholds — the known **`agent-memory-corpus-gap`** failure must remain **visible** until a scoped retrieval mitigation ships.
 
 **Retrieval quality policy (O6 scope):** The documented **`agent-memory-corpus-gap`** exception is **case-specific** for this known cliff after catch-up ingest; it is **not** a general reduction in retrieval quality expectations. **O6 gates on scored positives (x/12) and baseline 6/6** — not on Vitest pass ratio (y/25); a Vitest result worse than **24/25** (e.g. **23/25**) implies an **additional** failing `it()` and requires explicit review, not O6 option A by default. **Any additional** scored-positive failure, new failing case id, or regression beyond this documented exception requires **explicit operator review** before production re-enable or phase progression — do not treat O6 as blanket acceptance of partial retrieval-eval pass.
 
@@ -435,26 +435,29 @@ Repo default: **Open PR only** ([planning-standards.md](../standards/planning-st
 
 **Goal:** Archive this roadmap with a `# Shipped` note and update any remaining references after phases **0–4** complete. **Do not** mark Phase 5 completed merely to close the roadmap — Phase 5 continues as an evidence-driven workstream.
 
-**Acceptance:** Phase **0–4** exit criteria met; finite child plans (`00`–`04`, Phase 1 `01-quality-observability`) archived with `# Shipped`; Phase 5 documented as **ongoing** in [evaluation-observability.md](../../docs/assistant/evaluation-observability.md); no active duplicate execution authority.
+**Acceptance:** Phase **0–4** exit criteria met; finite child plans (`00`–`04`, Phase 1 `01-quality-observability`) archived with `# Shipped` — **including** 04 `plan-closure` with completed [`docs/assistant/` consolidation](./2026-10-30-assistant-04-production-reopening.plan.md#slice--plan-closure); Phase 5 documented as **ongoing** with authoritative entry points in consolidated `docs/assistant/` (at minimum [evaluation-observability.md](../../docs/assistant/evaluation-observability.md) until successors are named in the consolidation PR); no active duplicate execution authority.
 
 ---
 
 ## Agent prompts (copy/paste for Cursor)
 
-Retrieval regression reconciliation and **owner-approved O5–O7** (operator, 2026-12-11) — plan updates in open [PR #169](https://github.com/mastermichaelt/portfolio/pull/169) (docs-only; no extra frontmatter todo).
+Retrieval regression reconciliation and **owner-approved O5–O7** (operator, 2026-12-11) — merged [PR #169](https://github.com/mastermichaelt/portfolio/pull/169).
 
 ### plan-closure
 
 ```text
 @.cursor/plans/2026-10-30-assistant-roadmap.plan.md
+@.cursor/plans/2026-10-30-assistant-04-production-reopening.plan.md
 
-Execute only plan-closure after phases 0–4 complete and accepted, finite child plans archived, and Phase 5 transitioned to ongoing operation (do not mark Phase 5 completed merely to close the roadmap).
+Execute only plan-closure after phases 0–4 complete and accepted, finite child plans archived (04 plan-closure merged, including docs/assistant consolidation acceptance), and Phase 5 transitioned to ongoing operation (do not mark Phase 5 completed merely to close the roadmap).
 
 Authority: Open PR only — docs-only; do not merge.
 
 Topology: start from latest origin/main; branch represents only this slice; PR base must be main.
 
-Deliverables: # Shipped note; move roadmap to .cursor/plans/archive/; update references.
+Prerequisites: 04 plan-closure on main (docs/assistant consolidation + archive 04) — do not archive this roadmap until 04 closure merges.
+
+Deliverables: # Shipped note; move roadmap to .cursor/plans/archive/; update references; confirm authoritative docs/assistant entry points for Phase 5 (no policy buried only in archived plans).
 
 Verification: plan-validator passes; confirm no active child plan duplicates orchestration authority.
 ```
