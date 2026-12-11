@@ -9,7 +9,7 @@ todos:
     content: "Manual verification gate — Neon/index, smoke, deployed E2E, operator sign-off"
     status: pending
   - id: plan-closure
-    content: "Docs-only PR — archive this plan; update architecture/rag-generation docs + generation-eval-findings; roadmap Phase 4 complete"
+    content: "Docs-only PR — archive this plan; named doc drift fixes + docs/assistant consolidation pass; roadmap Phase 4 complete"
     status: pending
 isProject: false
 ---
@@ -58,19 +58,20 @@ Matrix rows describe **operational readiness at baseline** `f0c01199` plus doc r
 | Doc: `architecture-direction` + `maintenance-mode` (roadmap reconciliation)               | **Reconciled in [PR #167](https://github.com/mastermichaelt/portfolio/pull/167)**             | —                                         | Phases 3–4 status, O2 production policy, O1 pointer, verification baseline                                                                                                                                        |
 | Doc: `architecture-direction` + `rag-generation-direction` (Phase 4 `plan-closure` sweep) | **Outstanding**                                                                               | `plan-closure`                            | Final post-reopen alignment per [slice deliverables](#slice--plan-closure) (inventory cross-refs, stale “no UI” claims, eval pointers)                                                                            |
 | Doc: `generation-eval-findings.md` ops notes                                              | **Outstanding**                                                                               | `operational-acceptance` + `plan-closure` | Operator sign-off                                                                                                                                                                                                 |
+| Doc: `docs/assistant/` consolidation (inventory + overlap reduction)                      | **Outstanding**                                                                               | `plan-closure` only (post-reopen)         | Not a production reopen gate — [slice — plan-closure](#slice--plan-closure); reduces fragmentation for Phase 5 ops                                                                                                |
 | Automated corpus sync / unattended ingest                                                 | **Deferred**                                                                                  | Phase 5+ / future plan                    | [architecture-direction — Corpus synchronization](../../docs/assistant/architecture-direction.md#future-direction--corpus-synchronization)                                                                        |
 | Contextual multi-turn AI                                                                  | **Deferred** (product decision)                                                               | Roadmap — not Phase 4 blocker             | Stateless contract intentional                                                                                                                                                                                    |
 
 ### Pre-reopen blockers vs post-reopen administration
 
-| **Before public re-enable** (hard gates)                                                                                                                                                                                  | **After re-enable** (milestone completion — not blocking re-enable)                                                                                                 |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Phase 3 [Verification record](./2026-10-29-assistant-03-conversational-ui.plan.md#verification-record) signed off (technical acceptance)                                                                                  | 04 `plan-closure` docs archive PR (milestone admin — after re-enable)                                                                                               |
-| Phase 3 **`plan-closure` merged** (03 plan in `archive/`)                                                                                                                                                                 | Doc drift fixes (`cross-repository-source-inventory.md`, etc.)                                                                                                      |
-| `reopening-checklist` merged (includes Playwright smoke per O3)                                                                                                                                                           | Parent roadmap Phase 4 **complete** marker                                                                                                                          |
-| Phase 4A production ingest + migrate/verify + retrieval-eval verdict + retrieval/generation smoke ([owner-approved O6](./2026-10-30-assistant-roadmap.plan.md#resolved-owner-decisions-2026-12-11--retrieval-regression)) | Corpus automation (Phase 5+); bounded retrieval experiment ([O7](./2026-10-30-assistant-roadmap.plan.md#resolved-owner-decisions-2026-12-11--retrieval-regression)) |
-| Phase 4B **production** smoke + observability + [Operational acceptance record](#operational-acceptance-record) **pass**                                                                                                  | Contextual multi-turn (separate future plan)                                                                                                                        |
-| Operator approval to set production `ASSISTANT_PUBLIC_ENABLED` enabled                                                                                                                                                    | —                                                                                                                                                                   |
+| **Before public re-enable** (hard gates)                                                                                                                                                                                  | **After re-enable** (milestone completion — not blocking re-enable)                                                                                                                                                            |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Phase 3 [Verification record](./2026-10-29-assistant-03-conversational-ui.plan.md#verification-record) signed off (technical acceptance)                                                                                  | 04 `plan-closure` docs archive PR (milestone admin — after re-enable)                                                                                                                                                          |
+| Phase 3 **`plan-closure` merged** (03 plan in `archive/`)                                                                                                                                                                 | Doc drift fixes (`cross-repository-source-inventory.md`, etc.)                                                                                                                                                                 |
+| `reopening-checklist` merged (includes Playwright smoke per O3)                                                                                                                                                           | Parent roadmap Phase 4 **complete** marker                                                                                                                                                                                     |
+| Phase 4A production ingest + migrate/verify + retrieval-eval verdict + retrieval/generation smoke ([owner-approved O6](./2026-10-30-assistant-roadmap.plan.md#resolved-owner-decisions-2026-12-11--retrieval-regression)) | Corpus automation (Phase 5+); bounded retrieval experiment ([O7](./2026-10-30-assistant-roadmap.plan.md#resolved-owner-decisions-2026-12-11--retrieval-regression)); **`docs/assistant/` consolidation** (`plan-closure` only) |
+| Phase 4B **production** smoke + observability + [Operational acceptance record](#operational-acceptance-record) **pass**                                                                                                  | Contextual multi-turn (separate future plan)                                                                                                                                                                                   |
+| Operator approval to set production `ASSISTANT_PUBLIC_ENABLED` enabled                                                                                                                                                    | —                                                                                                                                                                                                                              |
 
 | Optional (never hard gates)                                                            |
 | -------------------------------------------------------------------------------------- |
@@ -308,7 +309,7 @@ Outstanding work from archived plans owns **exactly one** successor below. Do no
 
 ## Resolved owner decisions (2026-12-11 — retrieval regression)
 
-**Owner-approved** (operator, 2026-12-11). Plan text recorded in open [PR #169](https://github.com/mastermichaelt/portfolio/pull/169) pending merge — **not** ratified on `main` until that PR lands. Authoritative policy: [roadmap Resolved owner decisions (2026-12-11 — retrieval regression)](./2026-10-30-assistant-roadmap.plan.md#resolved-owner-decisions-2026-12-11--retrieval-regression) and this plan. Phase 4 records **O6** verdict and sign-off in [Operational acceptance record](#operational-acceptance-record) before production re-enable.
+**Owner-approved** (operator, 2026-12-11). Plan text on `main` via merged [PR #169](https://github.com/mastermichaelt/portfolio/pull/169). Authoritative policy: [roadmap Resolved owner decisions (2026-12-11 — retrieval regression)](./2026-10-30-assistant-roadmap.plan.md#resolved-owner-decisions-2026-12-11--retrieval-regression) and this plan. Phase 4 records **O6** verdict and sign-off in [Operational acceptance record](#operational-acceptance-record) before production re-enable.
 
 | ID     | Phase 4 implication                                                                                                                                                                                                                                          |
 | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -351,9 +352,20 @@ Outstanding work from archived plans owns **exactly one** successor below. Do no
 - Update [architecture-direction.md](../../docs/assistant/architecture-direction.md) and [rag-generation-direction.md](../../docs/assistant/rag-generation-direction.md) (active orchestration → [roadmap](./2026-10-30-assistant-roadmap.plan.md); remove stale “no UI” claims)
 - Reconcile pre-existing drift in [cross-repository-source-inventory.md](../../docs/assistant/cross-repository-source-inventory.md) (RAG generation status) with shipped `main`
 - Update [generation-eval-findings.md](../../docs/assistant/generation-eval-findings.md) with operational acceptance notes
+- **`docs/assistant/` documentation consolidation pass** (see acceptance below) — beyond the named drift fixes above
 - Update [2026-10-30-assistant-roadmap.plan.md](./2026-10-30-assistant-roadmap.plan.md) Phase 4 complete
 
 (Historical grounded RAG and quality observability plans were archived with responsibility transfer on **2026-10-30** — do not re-archive them in this slice.)
+
+**Acceptance — `docs/assistant/` consolidation (objective: lower maintenance overhead and context fragmentation; not a blanket rewrite of every file):**
+
+1. **Inventory** — Enumerate `docs/assistant/**` (and cross-links from `docs/` that duplicate assistant policy). Classify each document: **authoritative**, **supporting reference**, **historical evidence**, **redundant**, or **superseded**.
+2. **Consolidate** — Merge overlapping architecture, operational, and evaluation guidance into the smallest set of **authoritative** docs. **Authoritative policy** for live operation remains this plan + [roadmap](./2026-10-30-assistant-roadmap.plan.md) (through Phase 4 close) and, post-close, the designated authoritative `docs/assistant/` set — agents must not reconstruct current policy from historical plans alone.
+3. **Retire safely** — Archive under `docs/assistant/archive/` (preferred) or remove documents only when **redundant/superseded** and inbound references are updated; **preserve** meaningful historical evaluation evidence and architectural decisions (move to historical/supporting tier with dated context, not silent deletion).
+4. **References and links** — Update inbound references across `docs/`, `AGENTS.md`, and plans; fix broken relative links; add supersession pointers where historical wording could be mistaken for current gates (pattern: [cross-repository-corpus-eval-findings.md](../../docs/assistant/cross-repository-corpus-eval-findings.md) current-readiness banner).
+5. **Phase 5 entry** — [evaluation-observability.md](../../docs/assistant/evaluation-observability.md) and [architecture-direction.md](../../docs/assistant/architecture-direction.md) (or their post-consolidation successors) clearly state where ongoing ops, post-curation ingest/eval, and owner decisions **O5–O7** live without rereading archived `.cursor/plans/`.
+
+**Non-goals for this slice:** New implementation; changing retrieval fixtures/thresholds; making consolidation a **`operational-acceptance`** or public re-enable gate; introducing a new phase or child plan solely for docs hygiene.
 
 ---
 
@@ -410,9 +422,11 @@ Authority: Open PR only — docs-only; do not merge.
 
 Topology: start from latest origin/main; branch represents only this slice; PR base must be main.
 
-Deliverables: archive this plan; update architecture-direction, rag-generation-direction, generation-eval-findings, cross-repository-source-inventory; roadmap Phase 4 complete.
+Deliverables: archive this plan; update architecture-direction, rag-generation-direction, generation-eval-findings, cross-repository-source-inventory; complete docs/assistant consolidation acceptance (inventory classify authoritative|supporting|historical|redundant|superseded, consolidate overlaps, retire safe redundant docs, fix inbound links, Phase 5 authoritative entry points); roadmap Phase 4 complete.
 
-Verification: npm run validate:plans (or CI Validate plans job).
+Do not start consolidation before operational-acceptance pass and production re-enable. Consolidation is not a reopen gate.
+
+Verification: npm run validate:plans (or CI Validate plans job); link-check or manual verify for edited docs/assistant paths; consolidation inventory recorded in PR description (table or short appendix — not a new long-lived artifact unless merged into docs).
 ```
 
 ---
