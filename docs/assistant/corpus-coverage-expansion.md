@@ -31,6 +31,8 @@ Implementation: [#45](https://github.com/mastermichaelt/portfolio/pull/45). Prod
 
 ## Operational acceptance
 
+> **Historical (2026-10-08).** Current operator readiness and Phase 4 **O6** gates use [cross-repository-corpus-eval-findings.md — Post-ingest observation (2026-12-11)](./cross-repository-corpus-eval-findings.md#post-ingest-observation-2026-12-11) and authoritative policy in [04 production reopening](../../.cursor/plans/2026-10-30-assistant-04-production-reopening.plan.md#resolved-owner-decisions-2026-12-11--retrieval-regression) (not the figures below alone).
+
 **Verdict:** The expanded production corpus **passed** the post-[#45](https://github.com/mastermichaelt/portfolio/pull/45) operator acceptance gate (documented in [assistant-database.md](./assistant-database.md) §6). Ingest and retrieval-eval were run against the intended assistant `DATABASE_URL` with `OPENAI_API_KEY` set. **No blocking retrieval regressions** were observed on the six **scored** positive cases; diagnostic cases behaved as designed (see [eval fixtures README](../../tests/fixtures/assistant-retrieval/README.md)).
 
 ### Ingestion
@@ -54,11 +56,11 @@ Command: `npm run assistant:ingest`
 
 Command: `npm run test -- tests/assistant-retrieval-eval.test.ts`
 
-| Result                              | Detail                                                                                                                                |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Vitest                              | **18/18** tests passed                                                                                                                |
-| Scored positives (`kind: positive`) | **6/6** passed — parent concepts met `min_parent_rank` on the expanded index                                                          |
-| Diagnostics (not scored as passes)  | **2** cases ran successfully: `agent-memory-corpus-gap` (`corpus_gap`), `nuclear-reactor-negative-inspection` (`negative_inspection`) |
+| Result                              | Detail                                                                                                                                                                                                                                                                                         |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Vitest                              | **18/18** tests passed                                                                                                                                                                                                                                                                         |
+| Scored positives (`kind: positive`) | **6/6** passed — parent concepts met `min_parent_rank` on the expanded index                                                                                                                                                                                                                   |
+| Diagnostics (not scored as passes)  | **2** cases ran successfully: `agent-memory-corpus-gap` (`corpus_gap` at this date — later reclassified **positive**; see [2026-12-11 findings](./cross-repository-corpus-eval-findings.md#post-ingest-observation-2026-12-11)), `nuclear-reactor-negative-inspection` (`negative_inspection`) |
 
 **Scored case notes (non-blocking signals):**
 

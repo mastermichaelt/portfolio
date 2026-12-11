@@ -355,7 +355,7 @@ Phase 3 functional-verification (local live API; record in 03 plan)
 
 ## Resolved owner decisions (2026-12-11 — retrieval regression)
 
-**Owner-approved** in [PR #169](https://github.com/mastermichaelt/portfolio/pull/169) (2026-12-11). **Preserve** `tests/fixtures/assistant-retrieval/eval-cases.json` and harness thresholds — the known **`agent-memory-corpus-gap`** failure must remain **visible** until a scoped retrieval mitigation ships.
+**Owner-approved** (operator, 2026-12-11). Decision is binding from the operator session; plan wording is recorded in open [PR #169](https://github.com/mastermichaelt/portfolio/pull/169) and **ratifies on `main` only after merge**. **Preserve** `tests/fixtures/assistant-retrieval/eval-cases.json` and harness thresholds — the known **`agent-memory-corpus-gap`** failure must remain **visible** until a scoped retrieval mitigation ships.
 
 **Retrieval quality policy (O6 scope):** The documented **`agent-memory-corpus-gap`** exception is **case-specific** for this known cliff after catch-up ingest; it is **not** a general reduction in retrieval quality expectations. **O6 gates on scored positives (x/12) and baseline 6/6** — not on Vitest pass ratio (y/25); a Vitest result worse than **24/25** (e.g. **23/25**) implies an **additional** failing `it()` and requires explicit review, not O6 option A by default. **Any additional** scored-positive failure, new failing case id, or regression beyond this documented exception requires **explicit operator review** before production re-enable or phase progression — do not treat O6 as blanket acceptance of partial retrieval-eval pass.
 
@@ -441,7 +441,7 @@ Repo default: **Open PR only** ([planning-standards.md](../standards/planning-st
 
 ## Agent prompts (copy/paste for Cursor)
 
-Retrieval regression reconciliation and **owner-approved O5–O7** recorded in [PR #169](https://github.com/mastermichaelt/portfolio/pull/169) (docs-only; no extra frontmatter todo).
+Retrieval regression reconciliation and **owner-approved O5–O7** (operator, 2026-12-11) — plan updates in open [PR #169](https://github.com/mastermichaelt/portfolio/pull/169) (docs-only; no extra frontmatter todo).
 
 ### plan-closure
 
