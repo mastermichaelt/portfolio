@@ -37,6 +37,20 @@ Previously `corpus_gap` (no Savepoints OKF in corpus). After `savepoints-public-
 
 Unchanged. Harness logs top-K distances and titles for manual review; **not** a pass/fail gate. Compare against positive baselines via the integration test’s distance comparison log.
 
+## Post-ingest observation (2026-12-11)
+
+After post–[PR #168](https://github.com/mastermichaelt/portfolio/pull/168) operator `assistant:ingest` (production index **314** units; prior **2026-10-08** run ~**262** units):
+
+| Metric                         | Result                                                                                                                                                                              |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `assistant-retrieval-eval`     | **24/25** pass                                                                                                                                                                      |
+| `agent-memory-corpus-gap`      | **Fail** — `tooling/savepoints-architecture-direction` first in **top-50 at rank 20** (was **rank 10** at 2026-10-08 acceptance); `career/savepoints-durable-capture` not in top-50 |
+| Savepoints index rows          | Unchanged embeddings on ingest (`skip unchanged`)                                                                                                                                   |
+| `savepoints-architecture` case | Still **pass** (explicit Savepoints wording)                                                                                                                                        |
+| Cloud Agent smoke queries      | **#168** article ranks highly; same-article chunk concentration in top-K                                                                                                            |
+
+**Interpretation:** Corpus competition under flat cosine top-K after catch-up ingest — not Savepoints mis-indexing. Planning reconciliation: [roadmap Retrieval regression (2026-12-11)](../.cursor/plans/2026-10-30-assistant-roadmap.plan.md#retrieval-regression-reconciliation-2026-12-11). **Do not** change fixtures or thresholds without recorded regression analysis.
+
 ## Regression policy
 
 Do not weaken `expected_parent_concepts`, `min_parent_rank`, or `require_specificity` on baseline or new positives without recording parent-rank diagnostics here (or in PR rationale). Expanded corpus increases top-K competition — optional `optional_unit_miss` on `developer-infrastructure` remains non-blocking.

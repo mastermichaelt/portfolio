@@ -20,7 +20,7 @@ isProject: false
 
 | Field                   | Value                                                                                                                                                                                                                                                                                                            |
 | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Reconciliation date** | 2026-12-09                                                                                                                                                                                                                                                                                                       |
+| **Reconciliation date** | 2026-12-11 — retrieval regression alignment ([Owner decisions O6](#owner-decisions-required-2026-12-11--retrieval-regression)); prior baseline **2026-12-09**                                                                                                                                                    |
 | **Baseline commit**     | `f0c011995ab00f8ad1ac98143fe20d5ab8972b40` — merge of [PR #166](https://github.com/mastermichaelt/portfolio/pull/166) (Phase 2 `plan-closure`); Phase 2 verification [PR #165](https://github.com/mastermichaelt/portfolio/pull/165)                                                                             |
 | **Entry gate**          | **Phase 3 milestone complete** — [03 Verification record](./2026-10-29-assistant-03-conversational-ui.plan.md#verification-record) signed off **and** 03 plan archived via merged **`plan-closure`** ([roadmap Phase gate definitions](./2026-10-30-assistant-roadmap.plan.md#phase-gate-definitions-phase-3-4)) |
 
@@ -40,8 +40,8 @@ Matrix rows describe **operational readiness at baseline** `f0c01199` plus doc r
 | DB schema + Drizzle migrations                                                            | **Satisfied** (code)                                                              | Phase 4A operator                         | `db/schema.ts`, `drizzle/`; `tests/assistant-db*.test.ts`, `assistant-db-cli.test.ts`                                                                                    |
 | Production `assistant:db:migrate` + `verify`                                              | **Implemented, unverified**                                                       | Phase 4A                                  | Operator scripts; Neon direct URL                                                                                                                                        |
 | Corpus build + pinned fixtures                                                            | **Satisfied**                                                                     | —                                         | `npm run okf:build`; `tests/okf-content-coverage.test.ts`                                                                                                                |
-| Production `assistant:ingest` + index parity                                              | **Implemented, unverified**                                                       | Phase 4A                                  | `lib/assistant/db/ingest-sync.ts`; `tests/assistant-ingest*.test.ts`                                                                                                     |
-| Retrieval smoke (`assistant:retrieve`)                                                    | **Implemented, unverified**                                                       | Phase 4A                                  | `tests/assistant-retrieve.test.ts`, `assistant-retrieval-eval.test.ts` (credentials-gated)                                                                               |
+| Production `assistant:ingest` + index parity                                              | **Implemented; 2026-12-11 operator catch-up** (262→314 units)                     | Phase 4A                                  | `lib/assistant/db/ingest-sync.ts`; ingest must track **hub/portfolio corpus** cadence ([post-curation workflow](#post-curation-ingestion-and-retrieval-evaluation))      |
+| Retrieval smoke + eval (`assistant:retrieve`, `assistant-retrieval-eval`)                 | **Implemented; 24/25 after Dec ingest**                                           | Phase 4A                                  | `agent-memory-corpus-gap` regression documented ([roadmap](./2026-10-30-assistant-roadmap.plan.md#retrieval-regression-reconciliation-2026-12-11)); **O6** reopen gate   |
 | Generation quality + assembly eval                                                        | **Satisfied** (CI fixtures)                                                       | Phase 4A smoke                            | `tests/assistant-generation-*.test.ts`, `assistant:generation:eval` shim                                                                                                 |
 | Recovery + abstention (post-#107, Zod)                                                    | **Satisfied**                                                                     | —                                         | [PR #107](https://github.com/mastermichaelt/portfolio/pull/107); Phase 2 `lib/assistant/generation/`; recovery tests                                                     |
 | Rate limiting + storage fail-closed                                                       | **Satisfied**                                                                     | —                                         | `tests/assistant-api-rate-limit.test.ts`; 429/503 in `handle-generate-post.ts`                                                                                           |
@@ -63,14 +63,14 @@ Matrix rows describe **operational readiness at baseline** `f0c01199` plus doc r
 
 ### Pre-reopen blockers vs post-reopen administration
 
-| **Before public re-enable** (hard gates)                                                                                                 | **After re-enable** (milestone completion — not blocking re-enable)   |
-| ---------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| Phase 3 [Verification record](./2026-10-29-assistant-03-conversational-ui.plan.md#verification-record) signed off (technical acceptance) | 04 `plan-closure` docs archive PR (milestone admin — after re-enable) |
-| Phase 3 **`plan-closure` merged** (03 plan in `archive/`)                                                                                | Doc drift fixes (`cross-repository-source-inventory.md`, etc.)        |
-| `reopening-checklist` merged (includes Playwright smoke per O3)                                                                          | Parent roadmap Phase 4 **complete** marker                            |
-| Phase 4A production ingest + migrate/verify + retrieval/generation smoke                                                                 | Corpus automation (Phase 5+)                                          |
-| Phase 4B **production** smoke + observability + [Operational acceptance record](#operational-acceptance-record) **pass**                 | Contextual multi-turn (separate future plan)                          |
-| Operator approval to set production `ASSISTANT_PUBLIC_ENABLED` enabled                                                                   | —                                                                     |
+| **Before public re-enable** (hard gates)                                                                                                                             | **After re-enable** (milestone completion — not blocking re-enable)     |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Phase 3 [Verification record](./2026-10-29-assistant-03-conversational-ui.plan.md#verification-record) signed off (technical acceptance)                             | 04 `plan-closure` docs archive PR (milestone admin — after re-enable)   |
+| Phase 3 **`plan-closure` merged** (03 plan in `archive/`)                                                                                                            | Doc drift fixes (`cross-repository-source-inventory.md`, etc.)          |
+| `reopening-checklist` merged (includes Playwright smoke per O3)                                                                                                      | Parent roadmap Phase 4 **complete** marker                              |
+| Phase 4A production ingest + migrate/verify + retrieval-eval verdict + retrieval/generation smoke ([O6](#owner-decisions-required-2026-12-11--retrieval-regression)) | Corpus automation (Phase 5+); bounded retrieval experiment (roadmap O7) |
+| Phase 4B **production** smoke + observability + [Operational acceptance record](#operational-acceptance-record) **pass**                                             | Contextual multi-turn (separate future plan)                            |
+| Operator approval to set production `ASSISTANT_PUBLIC_ENABLED` enabled                                                                                               | —                                                                       |
 
 | Optional (never hard gates)                                                            |
 | -------------------------------------------------------------------------------------- |
@@ -89,16 +89,17 @@ Matrix rows describe **operational readiness at baseline** `f0c01199` plus doc r
 
 **Required** durable evidence for `operational-acceptance`. Gitignored `.agent-runs/assistant-reopening/` may supplement but **must not replace** this record. **Do not** store credentials, connection strings, API keys, or other secrets — environment names and URLs only.
 
-| Field                   | Record here                                                                                                                                                                       |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Commit tested**       | Full git SHA at start of acceptance (re-fetch `origin/main` if gap since Phase 3)                                                                                                 |
-| **Date(s)**             | Phase A and Phase B session dates                                                                                                                                                 |
-| **Phase A environment** | Production Neon scope name / branch label only (no `DATABASE_URL`)                                                                                                                |
-| **Phase B environment** | **Production** site URL for final sign-off ([roadmap O4](./2026-10-30-assistant-roadmap.plan.md#resolved-owner-decisions-2026-12-09)); preview notes optional in checklist column |
-| **Phase A checklist**   | ☐ migrate/verify ☐ ingest approved ☐ retrieval smoke ☐ generation smoke ☐ re-ingest idempotency                                                                                   |
-| **Phase B checklist**   | ☐ production deployed smoke ☐ observability review ☐ disclosure copy ☐ operator re-enable confirmed                                                                               |
-| **Verdict**             | ☐ Pass / ☐ Fail — blockers:                                                                                                                                                       |
-| **Operator sign-off**   | Name / role — date                                                                                                                                                                |
+| Field                           | Record here                                                                                                                                                                                                                                            |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Commit tested**               | Full git SHA at start of acceptance (re-fetch `origin/main` if gap since Phase 3)                                                                                                                                                                      |
+| **Date(s)**                     | Phase A and Phase B session dates                                                                                                                                                                                                                      |
+| **Phase A environment**         | Production Neon scope name / branch label only (no `DATABASE_URL`)                                                                                                                                                                                     |
+| **Phase B environment**         | **Production** site URL for final sign-off ([roadmap O4](./2026-10-30-assistant-roadmap.plan.md#resolved-owner-decisions-2026-12-09)); preview notes optional in checklist column                                                                      |
+| **Phase A checklist**           | ☐ migrate/verify ☐ ingest approved ☐ unit count + `bundle_sha256` ☐ retrieval-eval (`tests/assistant-retrieval-eval.test.ts`) verdict recorded ☐ retrieval smoke (≥2 questions + curation-targeted queries) ☐ generation smoke ☐ re-ingest idempotency |
+| **Retrieval-eval verdict (O6)** | ☐ 12/12 positives pass **or** documented exception: failing case id(s), ranks for expected parents, operator accepts reopen under option A/C ([below](#owner-decisions-required-2026-12-11--retrieval-regression))                                     |
+| **Phase B checklist**           | ☐ production deployed smoke ☐ observability review ☐ disclosure copy ☐ operator re-enable confirmed                                                                                                                                                    |
+| **Verdict**                     | ☐ Pass / ☐ Fail — blockers:                                                                                                                                                                                                                            |
+| **Operator sign-off**           | Name / role — date                                                                                                                                                                                                                                     |
 
 **On pass:** Mark `operational-acceptance` `completed` in frontmatter (docs-only update allowed). **Operator may re-enable public generation immediately after pass** — `plan-closure` may follow later.
 
@@ -271,22 +272,47 @@ Outstanding work from archived plans owns **exactly one** successor below. Do no
 
 **Operator approval required:** Do not run `assistant:ingest` against production until the operator confirms target database and approves the run.
 
-| Step | Action                                                                                                                         |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------ |
-| 1    | Confirm Neon target (`portfolio-assistant` / branch / `portfolio_assistant`); `DATABASE_URL` is assistant scope only           |
-| 2    | `npm run assistant:db:migrate` + `npm run assistant:db:verify` (direct connection for migrate) — single-authority Drizzle path |
-| 3    | `npm run okf:build` (or verify corpus manifest for release)                                                                    |
-| 4    | `npm run assistant:ingest` (operator session; no secrets in repo)                                                              |
-| 5    | Post-ingest verify: non-zero `assistant_retrieval_units`; `assistant_ingestion_runs` + `bundle_sha256`; sample provenance      |
-| 6    | Retrieval smoke: `npm run assistant:retrieve --` ≥2 known portfolio questions                                                  |
-| 7    | Idempotent re-ingest: high skip count; stable row count                                                                        |
-| 8    | Generation smoke on hosted index: grounded + abstention cases (API and/or operator debug command)                              |
+| Step | Action                                                                                                                                                                                  |
+| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | Confirm Neon target (`portfolio-assistant` / branch / `portfolio_assistant`); `DATABASE_URL` is assistant scope only                                                                    |
+| 2    | `npm run assistant:db:migrate` + `npm run assistant:db:verify` (direct connection for migrate) — single-authority Drizzle path                                                          |
+| 3    | `npm run okf:build` (or verify corpus manifest for release)                                                                                                                             |
+| 4    | `npm run assistant:ingest` (operator session; no secrets in repo)                                                                                                                       |
+| 5    | Post-ingest verify: non-zero `assistant_retrieval_units`; `assistant_ingestion_runs` insert/update/delete/skip counts + `okf_bundle_sha256`; sample provenance                          |
+| 6    | **Retrieval eval:** `npm run test -- tests/assistant-retrieval-eval.test.ts` — record pass/fail per case; **do not** relax fixtures in this gate                                        |
+| 7    | Retrieval smoke: `npm run assistant:retrieve --` ≥2 portfolio questions **plus** post-curation targets when applicable (e.g. new field-report slugs, Cloud Agent environment questions) |
+| 8    | Idempotent re-ingest: high skip count; stable row count                                                                                                                                 |
+| 9    | Generation smoke on hosted index: grounded + abstention cases (API and/or operator debug command)                                                                                       |
 
 **Phase A acceptance (measurable):**
 
 - Single-authority migrate/verify; populated index; documented corpus parity vs reference baseline.
-- Relevant retrieval for ≥2 recorded questions; valid grounded answers and safe abstentions without structural validation failures.
+- **Recorded retrieval-eval verdict** per [O6](#owner-decisions-required-2026-12-11--retrieval-regression) (default: reopen allowed with documented `agent-memory-corpus-gap` if other scored positives + baseline regression pass).
+- Relevant retrieval for ≥2 recorded questions (+ curation smoke when corpus changed); valid grounded answers and safe abstentions without structural validation failures.
 - No accidental index loss on re-ingest.
+
+### Post-curation ingestion and retrieval evaluation
+
+**Trigger:** Merged changes to published corpus (`content/articles.ts`, OKF published fixtures, `articles-curation` reconciliation, cross-repo snapshots) **before** or **during** Phase 4 — not only at reopen.
+
+| Step | Action                                                                                                                                                                                                                  |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | After corpus-impacting merge on `main`, operator runs `okf:build` + `assistant:ingest` on **production** `DATABASE_URL` when public assistant depends on fresh evidence                                                 |
+| 2    | Run `npm run test -- tests/assistant-retrieval-eval.test.ts` + targeted `assistant:retrieve` smoke                                                                                                                      |
+| 3    | Update [cross-repository-corpus-eval-findings.md](../../docs/assistant/cross-repository-corpus-eval-findings.md) or Phase A notes with unit delta, eval x/25, failing ids, parent ranks — **no** silent threshold edits |
+| 4    | If multiple positives fail, treat as **Phase 4 blocker** until triage; single **known cliff** case follows **O6**                                                                                                       |
+
+**2026-12-11 evidence:** Ingest lag since **2026-10-08** amplified competition; Dec ingest **53** insert / **14** update / **1** delete reflects **catch-up** (+52 net units), not one article alone.
+
+## Owner decisions required (2026-12-11 — retrieval regression)
+
+Mirrors [roadmap O5–O7](./2026-10-30-assistant-roadmap.plan.md#owner-decisions-required-2026-12-11--retrieval-regression). Phase 4 records the chosen **O6** option in [Operational acceptance record](#operational-acceptance-record) before production re-enable.
+
+| ID     | Phase 4 implication                                                                                                                                 |
+| ------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **O5** | Does **not** change Phase 4 entry (Phase 3 milestone still UI verification + 03 archive).                                                           |
+| **O6** | **Hard gate for re-enable:** operator documents retrieval-eval outcome; default **A** = 24/25 acceptable with documented `agent-memory-corpus-gap`. |
+| **O7** | Retrieval experiment (parent-aware / per-parent limits / MMR) is **Phase 5** unless operator selects **B** (experiment before reopen).              |
 
 ### Phase B — Local and deployed E2E acceptance
 
@@ -364,9 +390,9 @@ Do not change production ASSISTANT_PUBLIC_ENABLED without explicit operator appr
 
 Prerequisites: reopening-checklist on main; Phase 3 milestone complete (03 archived); production still public-off (O2) until pass.
 
-Deliverables: Phase A + Phase B per plan; complete Operational acceptance record (required); optional .agent-runs/assistant-reopening/ supplement only.
+Deliverables: Phase A + Phase B per plan; complete Operational acceptance record (required) including retrieval-eval verdict and O6 option chosen; optional .agent-runs/assistant-reopening/ supplement only.
 
-Verification: production final smoke for sign-off (O4); operator sign-off in record.
+Verification: production final smoke for sign-off (O4); Phase A steps 5–7 (ingest summary, retrieval-eval, retrieve smoke); operator sign-off in record. Do not relax eval fixtures or mutate index beyond approved ingest.
 ```
 
 ### plan-closure
