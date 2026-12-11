@@ -412,6 +412,8 @@ After [corpus coverage expansion](./corpus-coverage-expansion.md) ([#45](https:/
 
 **Status (2026-10-08):** Operator acceptance **completed** for corpus expansion — ingest + retrieval eval on the portfolio-expanded index. Recorded figures: [corpus-coverage-expansion.md § Operational acceptance](./corpus-coverage-expansion.md#operational-acceptance). **Cross-repository corpus shipped** the same day — producers merged ([#48](https://github.com/mastermichaelt/portfolio/pull/48)–[#52](https://github.com/mastermichaelt/portfolio/pull/52)); eval acceptance: [cross-repository-corpus-eval-findings.md](./cross-repository-corpus-eval-findings.md). Archived plan: [2026-10-08-assistant-cross-repository-corpus.plan.md](../../.cursor/plans/archive/2026-10-08-assistant-cross-repository-corpus.plan.md).
 
+**Current readiness (supersedes 2026-10-08 figures for reopen gates):** After catch-up ingest and corpus growth, use [cross-repository-corpus-eval-findings.md § Post-ingest observation (2026-12-11)](./cross-repository-corpus-eval-findings.md#post-ingest-observation-2026-12-11) and Phase 4 **O6** policy ([04 production reopening — operational acceptance record](../../.cursor/plans/2026-10-30-assistant-04-production-reopening.plan.md#operational-acceptance-record)). Historical 2026-10-08 acceptance remains evidence only.
+
 **Operator sequence** (against the intended assistant `DATABASE_URL`, not `ASSISTANT_TEST_DATABASE_URL`) — repeat after future corpus or chunking changes:
 
 1. **Ingest** — `npm run assistant:ingest` (runs `okf:build`, derives units in memory, embeds, syncs).
