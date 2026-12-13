@@ -1157,7 +1157,7 @@
 
 /* The tablet engineering zone is shallow; drop the second premise line so the
    statement and affordance are not crowded. Recovered later by the operation
-   beat and the 175+ figure. */
+   beat and the 250+ figure. */
 [data-cn-armed="tablet"] .cn-premise-lead {
   display: none;
 }
