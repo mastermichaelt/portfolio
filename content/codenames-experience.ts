@@ -227,7 +227,7 @@ export const codenamesExperience: CodenamesExperience = {
     "One product surface. Five different kinds of engineering behind it.",
   evidenceLabel: "Qualified evidence",
   evidenceTechnical: "03 / live product",
-  figures: [figureByValue("175+"), figureByValue("#1"), figureByValue("350")],
+  figures: [figureByValue("250+"), figureByValue("#1"), figureByValue("350")],
   deeperLabel: "Where to go deeper",
   deeperTechnical: "04 / optional depth",
   doors: {

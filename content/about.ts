@@ -159,13 +159,13 @@ export const about: AboutPage = {
         bullets: [
           "Built and operated Codenames AI end to end as a production web product using React, TypeScript, Node.js, Express, and OpenAI, with validated model outputs, automated quality checks, and product analytics.",
           "Migrated production AI model integrations across generations, uncovering and resolving compatibility issues through automated checks and controlled rollout tests.",
-          "Used live usage data from 175+ monthly active players to identify product, model-quality, and analytics gaps and guide subsequent improvements.",
+          "Used live usage data from 250+ monthly active players to identify product, model-quality, and analytics gaps and guide subsequent improvements.",
           "Grew organic discovery to #1 average position for branded Google Search queries through technical SEO and product iteration.",
         ],
         figures: [
           {
-            // Publish 175+ floor only — never the exact rolling MAU snapshot (175).
-            value: "175+",
+            // Publish 250+ rounded conservative milestone only — never the exact rolling MAU snapshot (283).
+            value: "250+",
             name: "monthly active players",
             scope: "Codenames AI · live product telemetry",
             source: {
