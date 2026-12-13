@@ -99,7 +99,7 @@ describe("codenames scroll experience content", () => {
 
   it("shows the three qualified figures, single-sourced from the case", () => {
     expect(codenamesExperience.figures.map((figure) => figure.value)).toEqual([
-      "175+",
+      "250+",
       "#1",
       "350",
     ]);

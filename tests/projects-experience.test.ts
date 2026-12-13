@@ -86,12 +86,12 @@ describe("projects 1C — co-primary cases", () => {
     );
   });
 
-  it("publishes 175+ as the durable floor and never the exact snapshot 175", () => {
+  it("publishes 250+ as the rounded conservative milestone and never the exact snapshot", () => {
     const figures = projectCases.flatMap(allFigures);
-    expect(figures.some((figure) => figure.value === "175+")).toBe(true);
-    expect(figures.some((figure) => figure.value === "175")).toBe(false);
+    expect(figures.some((figure) => figure.value === "250+")).toBe(true);
+    expect(figures.some((figure) => figure.value === "283")).toBe(false);
 
-    const players = figures.find((figure) => figure.value === "175+");
+    const players = figures.find((figure) => figure.value === "250+");
     expect(players?.scope).toMatch(/Codenames AI · live product telemetry/);
     expect(players?.scope).not.toMatch(
       /resume phrasing|durable floor|monthly-active-players snapshot/i,
@@ -199,7 +199,7 @@ describe("projects 1C — index composition", () => {
     const figureValues = projectsIndex.coPrimary.flatMap((row) =>
       row.figures.map((figure) => figure.value),
     );
-    expect(figureValues).toEqual(["350", "175+", ">10%", "9%–41%"]);
+    expect(figureValues).toEqual(["350", "250+", ">10%", "9%–41%"]);
 
     for (const row of projectsIndex.coPrimary) {
       expect(row.figures).toHaveLength(2);
