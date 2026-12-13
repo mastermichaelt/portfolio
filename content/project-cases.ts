@@ -358,8 +358,8 @@ const codenamesAi: ProjectCase = {
         "a metric is publishable at the floor its definition can defend.",
       figures: [
         {
-          // Publish 175+ floor only — never the exact rolling MAU snapshot (175).
-          value: "175+",
+          // Publish 250+ rounded conservative milestone only — never the exact rolling MAU snapshot (283).
+          value: "250+",
           name: "monthly active players",
           scope: "Codenames AI · live product telemetry",
           onIndex: true,

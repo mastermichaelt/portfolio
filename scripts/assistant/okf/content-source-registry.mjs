@@ -7,7 +7,7 @@ export const OKF_CONTENT_SOURCES = [
   {
     path: "content/about.ts",
     producer: "scripts/assistant/okf/about-producer.mjs",
-    sha256: "b9405442328eed2a5290adb4c8c1ffa3fee4f708a866436b13e4fab6961c9b8a",
+    sha256: "ae53b8b683de6751f112de4edd7ca8a75a7bdc94f6811e3521bfd26df95b065e",
   },
   {
     path: "content/articles.ts",
@@ -22,7 +22,7 @@ export const OKF_CONTENT_SOURCES = [
   {
     path: "content/project-cases.ts",
     producer: "scripts/assistant/okf/project-case-producer.mjs",
-    sha256: "640c8442ae2a8e33eeffb22ce38e03087581caf380ec472c0eda54a967f84ad9",
+    sha256: "390b88f9096c90d13cf3801d6ad1c2faabd73045a34d02f2c4b79d974955b5ea",
   },
   {
     path: "content/ecosystem.ts",

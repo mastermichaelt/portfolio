@@ -108,7 +108,7 @@ test.describe("portfolio happy path", () => {
     ).toBeVisible();
 
     // One qualified figure per channel; 9%–41% keeps its finding scope.
-    await expect(wide.getByText("175+", { exact: true })).toBeVisible();
+    await expect(wide.getByText("250+", { exact: true })).toBeVisible();
     await expect(wide.getByText("9%–41%", { exact: true })).toBeVisible();
     await expect(wide.getByText(/live product telemetry/i)).toBeVisible();
     await expect(wide.getByText(/the range is the finding/i)).toBeVisible();
@@ -162,7 +162,7 @@ test.describe("portfolio happy path", () => {
     await expect(narrow.getByText("System 02 of 02")).toBeVisible();
 
     // Each channel repeats the schema and carries its own 04 evidence figure.
-    await expect(narrow.getByText("175+", { exact: true })).toBeVisible();
+    await expect(narrow.getByText("250+", { exact: true })).toBeVisible();
     await expect(narrow.getByText(/live product telemetry/i)).toBeVisible();
     await expect(narrow.getByText("9%–41%", { exact: true })).toBeVisible();
     await expect(narrow.getByText(/the range is the finding/i)).toBeVisible();
@@ -238,7 +238,7 @@ test.describe("portfolio happy path", () => {
     ).toBeVisible();
 
     // Two index figures per co-primary — value + name + scope together.
-    for (const value of ["175+", "350", ">10%", "9%–41%"]) {
+    for (const value of ["250+", "350", ">10%", "9%–41%"]) {
       await expect(
         page.getByText(value, { exact: true }).first(),
       ).toBeVisible();
@@ -286,8 +286,8 @@ test.describe("portfolio happy path", () => {
     ).toBeVisible();
 
     // Qualified figure: value + scope shown together as one block.
-    const playersFigure = page.locator(".qfigure").filter({ hasText: "175+" });
-    await expect(playersFigure.locator(".figure-value")).toHaveText("175+");
+    const playersFigure = page.locator(".qfigure").filter({ hasText: "250+" });
+    await expect(playersFigure.locator(".figure-value")).toHaveText("250+");
     await expect(playersFigure.locator(".figure-scope")).toContainText(
       /live product telemetry/i,
     );
@@ -333,7 +333,7 @@ test.describe("portfolio happy path", () => {
       );
       expect(overflowX).toBe(false);
 
-      for (const value of ["175+", "350", ">10%", "9%–41%"]) {
+      for (const value of ["250+", "350", ">10%", "9%–41%"]) {
         await expect(
           page.getByText(value, { exact: true }).first(),
         ).toBeVisible();
@@ -377,7 +377,7 @@ test.describe("portfolio happy path", () => {
       // Figure scope stays readable (not truncated) and the doors resolve.
       const playersFigure = page
         .locator(".qfigure")
-        .filter({ hasText: "175+" });
+        .filter({ hasText: "250+" });
       await expect(playersFigure.locator(".figure-scope")).toContainText(
         /live product telemetry/i,
       );

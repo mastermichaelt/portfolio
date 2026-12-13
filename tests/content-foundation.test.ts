@@ -271,8 +271,8 @@ describe("content-foundation inventory", () => {
     expect(copyText).not.toMatch(
       /resume phrasing|durable floor|timeline fork|monthly-active-players snapshot|prior-approach/i,
     );
-    // Never publish the exact 175 MAU snapshot — only the 175+ durable floor.
-    expect(copyText.replace(/175\+/g, "")).not.toContain("175");
+    // Never publish the exact MAU snapshot — only the 250+ rounded conservative milestone.
+    expect(copyText.replace(/250\+/g, "")).not.toMatch(/\b283\b/);
     // Fact-id / inventory-path review aids never leak into copy.
     expect(copyText).not.toContain(".yml");
     // Privacy: no phone number from the résumé.
@@ -321,7 +321,7 @@ describe("content-foundation inventory", () => {
     // Home carries exactly one qualified figure per channel — value + name +
     // scope, each traceable to the inventory.
     const figures = homepage.channels.map((channel) => channel.figure);
-    expect(figures.map((figure) => figure.value)).toEqual(["175+", "9%–41%"]);
+    expect(figures.map((figure) => figure.value)).toEqual(["250+", "9%–41%"]);
     for (const figure of figures) {
       expect(figure.name.trim().length).toBeGreaterThan(0);
       expect(figure.scope.trim().length).toBeGreaterThan(0);
