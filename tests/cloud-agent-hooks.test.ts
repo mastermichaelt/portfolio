@@ -1,6 +1,9 @@
-import { spawnSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import {
   chmodSync,
+  copyFileSync,
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -28,6 +31,114 @@ const cloudAgentBootstrapInstall = join(
   repoRoot,
   "scripts/cloud-agent-bootstrap-install.sh",
 );
+const sessionEnsureGitHooks = join(
+  repoRoot,
+  "scripts/session-ensure-git-hooks.sh",
+);
+
+/** team-harness 1.18.0 @ cursor-team-marketplace merge 09e837f */
+const CANONICAL_TEAM_HARNESS_MERGE_SHA =
+  "09e837f25f2bddf2afb5ee79ddcea958ee4e6a93";
+const CANONICAL_SCRIPT_SHA256: Record<string, string> = {
+  "cloud-agent-install.sh":
+    "2040585e6d571e82c26bde8ff1a1c2b8aadf63b792396456dd939003989024a6",
+  "cloud-agent-session-path.sh":
+    "ea04c789da03f2dc9545022ddd1c610f0f75c4d2536b644319853c3e387e506f",
+  "cloud-agent-start.sh":
+    "18e330c6c0d4a59d44af57c25b775d86cbc6fe4333da9ded5dc8dbc9c7c2fa06",
+  "session-ensure-git-hooks.sh":
+    "e90ee33e3c06555146f359e456bd752571ba3907a781a1a92671385ed65518dd",
+  "ensure-hooks.sh":
+    "a453df567a7739b18a837c97c446514b9d69cfaeca4acc48abae0c177fc66b2a",
+  "prepare-git-hooks.sh":
+    "d696b775f6237745c5e1fa2d921ed8517db858cdeb3bddec7b10921a13372f4f",
+  "verify-git-hooks.sh":
+    "2d7466b9681b75714687ad28148f972d6f5e5d04149451f5aa6965b58b0b2f22",
+  "husky-shim-repair.sh":
+    "852caeebcb759c92dcd4a167e6618dca3cfda95ff0b1e130b89d75075c1f15fa",
+};
+
+function sha256File(path: string): string {
+  return createHash("sha256").update(readFileSync(path)).digest("hex");
+}
+
+function resolveCanonicalScriptsDir(): string | null {
+  const fromEnv = process.env.TEAM_HARNESS_CANONICAL_SCRIPTS;
+  if (fromEnv && existsSync(join(fromEnv, "cloud-agent-start.sh"))) {
+    return fromEnv;
+  }
+  const sibling = resolve(
+    repoRoot,
+    "../cursor-team-marketplace/plugins/team-harness/scripts",
+  );
+  if (existsSync(join(sibling, "cloud-agent-start.sh"))) {
+    return sibling;
+  }
+  return null;
+}
+
+function runSessionPath(pathEnv: string): string[] {
+  const result = execFileSync(
+    "sh",
+    ["-c", `. "${cloudAgentSessionPath}" && printf %s "$PATH"`],
+    {
+      encoding: "utf8",
+      env: { ...process.env, PATH: pathEnv },
+    },
+  );
+  return result.split(":").filter(Boolean);
+}
+
+function startRanMarkerPath(repo: string): string {
+  return join(repo, "start-ran.marker");
+}
+
+function makeRepoWithStartStub(): string {
+  const repo = makeTempDir("composed-start-");
+  const scripts = join(repo, "scripts");
+  mkdirSync(scripts, { recursive: true });
+  copyFileSync(
+    cloudAgentSessionPath,
+    join(scripts, "cloud-agent-session-path.sh"),
+  );
+  chmodSync(join(scripts, "cloud-agent-session-path.sh"), 0o755);
+  writeFileSync(
+    join(scripts, "cloud-agent-start.sh"),
+    `#!/usr/bin/env sh
+printf started >"$CLOUD_AGENT_START_RAN_MARKER"
+exit 0
+`,
+    { mode: 0o755 },
+  );
+  writeFileSync(
+    join(scripts, "ensure-hooks.sh"),
+    "#!/usr/bin/env sh\nexit 0\n",
+    {
+      mode: 0o755,
+    },
+  );
+  return repo;
+}
+
+function runComposedStart(repo: string): ReturnType<typeof spawnSync> {
+  const marker = startRanMarkerPath(repo);
+  return spawnSync(
+    "sh",
+    [
+      "-c",
+      ". ./scripts/cloud-agent-session-path.sh && sh ./scripts/cloud-agent-start.sh",
+    ],
+    {
+      cwd: repo,
+      encoding: "utf8",
+      env: envWithoutGit({
+        HOME: repo,
+        PATH: "/usr/bin:/bin",
+        CLOUD_AGENT_START_RAN_MARKER: marker,
+      }),
+    },
+  );
+}
 
 function expectExecutable(path: string): void {
   const mode = statSync(path).mode;
@@ -78,16 +189,102 @@ describe("Cursor command hooks", () => {
     expectExecutable(cloudAgentStart);
     expectExecutable(cloudAgentSessionPath);
     expectExecutable(cloudAgentBootstrapInstall);
+    expectExecutable(sessionEnsureGitHooks);
   });
 });
 
-describe("Cloud Agent environment lifecycle", () => {
-  it("commits install/start that pin Node then npm ci", () => {
+describe("Cloud Agent consumer configuration", () => {
+  it("C1 — requires explicit session-path before start in environment.json", () => {
     const env = JSON.parse(
       readFileSync(join(repoRoot, ".cursor/environment.json"), "utf8"),
     ) as { install?: string; start?: string };
     expect(env.install).toBe("sh scripts/cloud-agent-bootstrap-install.sh");
-    expect(env.start).toBe("sh scripts/cloud-agent-start.sh");
+    expect(env.start).toBe(
+      ". scripts/cloud-agent-session-path.sh && sh scripts/cloud-agent-start.sh",
+    );
+    expect(readFileSync(cloudAgentBootstrapInstall, "utf8")).toContain(
+      'CLOUD_AGENT_INSTALL_CMD="npm ci"',
+    );
+    expect(readFileSync(cloudAgentStart, "utf8")).not.toMatch(
+      /\. ["']?\$SCRIPT_DIR\/cloud-agent-session-path\.sh/,
+    );
+  });
+
+  it("C3 — vendored lifecycle + Layer-1 scripts match team-harness canonical", () => {
+    const vendored = Object.keys(CANONICAL_SCRIPT_SHA256);
+    const canonicalDir = resolveCanonicalScriptsDir();
+    for (const name of vendored) {
+      const consumerPath = join(repoRoot, "scripts", name);
+      expect(sha256File(consumerPath), `${name} sha256`).toBe(
+        CANONICAL_SCRIPT_SHA256[name],
+      );
+      if (canonicalDir) {
+        const cmp = spawnSync("cmp", [consumerPath, join(canonicalDir, name)]);
+        expect(
+          cmp.status,
+          `cmp ${name} vs ${CANONICAL_TEAM_HARNESS_MERGE_SHA}`,
+        ).toBe(0);
+      }
+    }
+  });
+
+  it("C4 — sessionStart hook is exec-only wrapper to session-ensure-git-hooks.sh", () => {
+    const hook = readFileSync(ensureGitHooksHook, "utf8");
+    expect(hook.startsWith("#!/usr/bin/env sh\nexec sh ")).toBe(true);
+    expect(hook).toContain("session-ensure-git-hooks.sh");
+    expect(hook).not.toContain("ENSURE_HOOKS_MODE=wait");
+    expect(readFileSync(sessionEnsureGitHooks, "utf8")).toContain(
+      "ENSURE_HOOKS_MODE=wait",
+    );
+    expect(readFileSync(sessionEnsureGitHooks, "utf8")).toContain(
+      "ENSURE_HOOKS_SESSION_WAIT_SECS:-30",
+    );
+  });
+});
+
+describe("session PATH correction (P1, P6–P8)", () => {
+  it("P1 — explicit source puts /usr/local/bin first", () => {
+    const parts = runSessionPath("/usr/bin:/bin:/usr/local/bin");
+    expect(parts[0]).toBe("/usr/local/bin");
+    expect(parts).toEqual(["/usr/local/bin", "/usr/bin", "/bin"]);
+  });
+
+  it("P6 — missing session-path prevents start from running", () => {
+    const repo = makeRepoWithStartStub();
+    rmSync(join(repo, "scripts", "cloud-agent-session-path.sh"));
+    const marker = startRanMarkerPath(repo);
+    const result = runComposedStart(repo);
+    expect(result.status).not.toBe(0);
+    expect(existsSync(marker)).toBe(false);
+  });
+
+  it("P7 — session-path exits non-zero prevents start", () => {
+    const repo = makeRepoWithStartStub();
+    const marker = startRanMarkerPath(repo);
+    writeFileSync(
+      join(repo, "scripts", "cloud-agent-session-path.sh"),
+      "#!/usr/bin/env sh\nexit 1\n",
+      { mode: 0o755 },
+    );
+    const result = runComposedStart(repo);
+    expect(result.status).not.toBe(0);
+    expect(existsSync(marker)).toBe(false);
+  });
+
+  it("P8 — non-executable session-path prevents start", () => {
+    const repo = makeRepoWithStartStub();
+    const marker = startRanMarkerPath(repo);
+    const sessionPath = join(repo, "scripts", "cloud-agent-session-path.sh");
+    chmodSync(sessionPath, 0o000);
+    const result = runComposedStart(repo);
+    expect(result.status).not.toBe(0);
+    expect(existsSync(marker)).toBe(false);
+    chmodSync(sessionPath, 0o755);
+  });
+});
+
+describe("Cloud Agent environment lifecycle", () => {
+  it("bootstrap delegates to portable install with npm ci", () => {
     expect(readFileSync(cloudAgentBootstrapInstall, "utf8")).toContain(
       'CLOUD_AGENT_INSTALL_CMD="npm ci"',
     );
@@ -131,12 +328,6 @@ describe("Cloud Agent environment lifecycle", () => {
 });
 
 describe("sessionStart ensure-git-hooks hook", () => {
-  it("uses wait mode on Cloud when rechaining agent-hooks", () => {
-    const hookScript = readFileSync(ensureGitHooksHook, "utf8");
-    expect(hookScript).toContain("ENSURE_HOOKS_MODE=wait");
-    expect(hookScript).toContain("ENSURE_HOOKS_SESSION_WAIT_SECS:-30");
-  });
-
   it("exits 0 and chains when agent-hooks appear after prepare", () => {
     const home = makeTempDir("home-");
     const work = makeTempDir("repo-");
@@ -148,10 +339,29 @@ describe("sessionStart ensure-git-hooks hook", () => {
     mkdirSync(join(work, ".husky", "_"), { recursive: true });
     writeFileSync(join(work, ".husky", "pre-commit"), "#!/bin/sh\n");
     mkdirSync(join(work, "scripts"), { recursive: true });
+    mkdirSync(join(work, ".cursor", "hooks"), { recursive: true });
     writeFileSync(
       join(work, "scripts", "ensure-hooks.sh"),
       readFileSync(ensureHooks),
     );
+    writeFileSync(
+      join(work, "scripts", "verify-git-hooks.sh"),
+      readFileSync(verifyGitHooks),
+    );
+    writeFileSync(
+      join(work, "scripts", "husky-shim-repair.sh"),
+      readFileSync(huskyShimRepair),
+    );
+    writeFileSync(
+      join(work, "scripts", "session-ensure-git-hooks.sh"),
+      readFileSync(sessionEnsureGitHooks),
+    );
+    chmodSync(join(work, "scripts", "session-ensure-git-hooks.sh"), 0o755);
+    writeFileSync(
+      join(work, ".cursor", "hooks", "ensure-git-hooks.sh"),
+      readFileSync(ensureGitHooksHook),
+    );
+    chmodSync(join(work, ".cursor", "hooks", "ensure-git-hooks.sh"), 0o755);
 
     const gitInit = spawnSync("git", ["init"], { cwd: work, encoding: "utf8" });
     expect(gitInit.status).toBe(0);
@@ -159,11 +369,15 @@ describe("sessionStart ensure-git-hooks hook", () => {
       encoding: "utf8",
     });
 
-    const result = spawnSync("sh", [ensureGitHooksHook], {
-      cwd: work,
-      encoding: "utf8",
-      env: envWithoutGit({ HOME: home }),
-    });
+    const result = spawnSync(
+      "sh",
+      [join(work, ".cursor/hooks/ensure-git-hooks.sh")],
+      {
+        cwd: work,
+        encoding: "utf8",
+        env: envWithoutGit({ HOME: home }),
+      },
+    );
     expect(result.status).toBe(0);
 
     const hooksPath = spawnSync(
