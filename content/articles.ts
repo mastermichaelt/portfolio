@@ -2,7 +2,7 @@ import type { Article } from "@/domain/article";
 
 /**
  * Curated DEV.to inventory synced from sibling hub
- * `editorial-workflow/docs/dev.to/published/` (24 posts; portfolio lists full corpus).
+ * `editorial-workflow/docs/dev.to/published/` (portfolio lists the full curated corpus).
  * Titles/URLs from frontmatter; summaries compressed from openings — no invented claims.
  * `featured` marks a small curated subset (three reports today) used where
  * project-tied highlights matter; it is independent of homepage routing copy.

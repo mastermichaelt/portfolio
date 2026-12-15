@@ -80,7 +80,7 @@ For each change: `slug` (stable, filename-aligned), `title`, `tags`, `year`, `ur
 
 Insert new rows **next to thematically related neighbors** within the same line (inventory order, not publish date).
 
-When the corpus size changes, update the **`content/articles.ts` file header** comment (`(N posts; portfolio lists full corpus)`) to match `articles.length` — same discipline as the membership comment in `article-lines.ts`. Visible site copy should prefer `articles.length` derivation where practical; the header comment cannot, so refresh it on every reconciliation that changes row count.
+Visible site copy should prefer `articles.length` derivation where practical. Do **not** embed a hardcoded corpus total in the `content/articles.ts` file header — row count lives in the array only.
 
 ### 5. Line maintenance
 
@@ -111,11 +111,12 @@ Update at least these when totals or framing drift:
 | Projects index proof surface         | `content/projects-index.ts`                                                                        |
 | Production line editorial cell       | `content/production-line.ts`                                                                       |
 | Line membership comment + band notes | `content/article-lines.ts`                                                                         |
-| `articles.ts` header corpus count    | `content/articles.ts` (top comment `(N posts; …)`)                                                 |
 | Unit tests                           | `tests/content-foundation.test.ts`, `tests/article-lines.test.ts`, `tests/production-line.test.ts` |
 | E2E                                  | `e2e/happy-path.spec.ts`                                                                           |
 
 Prefer deriving a count from `articles` / `articles.length` where a module already imports inventory and a one-line derived string avoids future drift. Do **not** introduce unrelated refactors or new shared constants solely for a refresh.
+
+**Historical milestone copy** (e.g. `articlesPageFeaturedRetrospective` on `/articles`, period-specific figures such as “22 field reports” in the six-month retrospective teaser) is **not** the current curated inventory count. Preserve period-accurate wording; do **not** rewrite those strings from `articles.length`.
 
 Historical archive under `docs/archive/` is out of scope unless a live route or test still reads it.
 
