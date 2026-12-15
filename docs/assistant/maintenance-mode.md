@@ -1,30 +1,36 @@
 # Assistant maintenance mode (Phase 0)
 
-Temporarily disable **public** grounded generation on `/assistant` and `POST /api/assistant/generate` without touching Neon retrieval data, evaluation history, or operator scripts.
+Disable **public** grounded generation on `/assistant` and `POST /api/assistant/generate` without touching Neon retrieval data, evaluation history, or operator scripts.
 
-**Production policy (roadmap O2):** Keep **production** `ASSISTANT_PUBLIC_ENABLED=false` until Phase 4 operational acceptance and explicit operator re-enable — [04 production reopening](../../.cursor/plans/2026-10-30-assistant-04-production-reopening.plan.md). Local/preview may set `true` or omit the variable for verification.
+**Production policy (roadmap O2):** Keep public assistant **off** until Phase 4 operational acceptance and explicit operator re-enable — [04 production reopening](../../.cursor/plans/2026-10-30-assistant-04-production-reopening.plan.md). Set `ASSISTANT_PUBLIC_ENABLED=true` only on environments where you intend to exercise the full visitor surface.
 
 ## Flag
 
-| Variable                   | Default                  | Effect when disabled                                                                                                                                                                                    |
-| -------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ASSISTANT_PUBLIC_ENABLED` | `true` (unset = enabled) | API returns **503** `service_unavailable`; `/assistant` shows maintenance copy (no composer); **Assistant** is omitted from primary navigation (desktop + mobile). Direct `/assistant` URLs still work. |
+| Variable                   | Default (unset) | When public is off                                                                                                                                                                                          |
+| -------------------------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ASSISTANT_PUBLIC_ENABLED` | **Disabled**    | API **503** `service_unavailable`; `/assistant` maintenance UX (no composer); **Assistant** omitted from primary navigation (desktop + mobile). Direct `/assistant` URLs still resolve to maintenance copy. |
+
+### Parsing (`resolveAssistantPublicEnabled`)
+
+| Value                                               | Public assistant |
+| --------------------------------------------------- | ---------------- |
+| unset / missing                                     | Off              |
+| empty or whitespace-only                            | Off              |
+| `true` (case-insensitive, trimmed)                  | **On**           |
+| `false`, `0`, `no` (any case)                       | Off              |
+| any other non-empty string (e.g. `1`, `yes`, typos) | Off              |
+
+**Fail-closed:** Only explicit `true` enables navigation, `/assistant` composer, and generation. The same resolver runs in site chrome, the assistant page, and the API handler (before pool / body / generation). Operator CLIs (`assistant:ingest`, `assistant:retrieve`, `assistant:generation:eval`, `assistant:db:*`) do **not** read this flag.
 
 ## Environment targets
 
-| Environment    | Typical value  | Navigation                                                             |
-| -------------- | -------------- | ---------------------------------------------------------------------- |
-| **Production** | `false`        | Hide Assistant until operator re-enable                                |
-| **Preview**    | `true`         | Show Assistant on protected preview deploys used for assistant testing |
-| **Local dev**  | `true` or omit | Show Assistant when exercising the full experience locally             |
+| Environment                     | Recommended value      | Notes                                |
+| ------------------------------- | ---------------------- | ------------------------------------ |
+| **Production**                  | omit or `false`        | Public off until operator re-enable  |
+| **Preview** (assistant testing) | `true`                 | Protected preview only               |
+| **Local dev**                   | `true` in `.env.local` | Required for full UI + generate path |
 
-Set variables in Vercel per environment; this repo does not commit live env values. After changing the flag, redeploy so server components read the updated value at build/runtime (same as `/assistant` maintenance UX).
-
-Accepted false values: `0`, `false`, `no` (case-insensitive). Accepted true values: `1`, `true`, `yes`. Leading/trailing whitespace around those values is trimmed. **Omit** the variable for enabled; do **not** set it to an empty or whitespace-only string. Any other non-empty value throws `AssistantPublicEnabledConfigError` at parse time (typo-safe — does not silently disable).
-
-**Fail-closed note:** Unrecognized or empty values **throw** at parse time (generation API returns **500**; `/assistant` and site chrome fail loudly) rather than defaulting to disabled or enabled. **Omitting** the variable is the only “default to enabled” path — production should set `false` explicitly while public generation is off.
-
-Parsing lives in [`resolveAssistantPublicEnabled()`](../../lib/assistant/api/config.ts). The handler checks the flag **before** resolving other API env, parsing the body, opening a database pool, or running generation ([`handle-generate-post.ts`](../../lib/assistant/api/handle-generate-post.ts)).
+Defaults are identical in code across environments; only env configuration differs. Set variables in Vercel per environment; redeploy after changes.
 
 ## What stays available
 
@@ -37,12 +43,18 @@ Parsing lives in [`resolveAssistantPublicEnabled()`](../../lib/assistant/api/con
 ### Local
 
 ```bash
-# In .env.local (or export for one shell)
+# Enable full public assistant locally
+ASSISTANT_PUBLIC_ENABLED=true
+npm run dev
+```
+
+```bash
+# Disable (or omit the variable — same effect)
 ASSISTANT_PUBLIC_ENABLED=false
 npm run dev
 ```
 
-Verify:
+Verify disabled:
 
 ```bash
 curl -sS -o /dev/null -w "%{http_code}\n" \
@@ -52,20 +64,16 @@ curl -sS -o /dev/null -w "%{http_code}\n" \
 # Expect 503
 
 open http://localhost:3000/assistant
-# Expect maintenance message, no working composer
+# Expect maintenance message, no working composer; no Assistant in nav
 ```
-
-Re-enable: remove the variable or set `ASSISTANT_PUBLIC_ENABLED=true`, restart dev server.
 
 ### Vercel (preview / production)
 
 1. Project → **Settings** → **Environment Variables**
-2. Set `ASSISTANT_PUBLIC_ENABLED=false` for the target environment(s)
-3. Redeploy (or wait for the next deployment that picks up env)
+2. Set `ASSISTANT_PUBLIC_ENABLED=true` only on environments that should show the public assistant; omit or set `false` elsewhere
+3. Redeploy
 
-**Rollout order:** For a deploy that **introduces** the maintenance gate, set the env var **before** or **with** the deploy that contains this code — otherwise old code ignores the flag. To **turn off** public generation on code already on `main`, set `false` and redeploy; no code revert required. `/assistant` is `force-dynamic` so the maintenance page tracks the same env as the API after the server picks up new env (Vercel still requires a deployment for env var changes to apply).
-
-Re-open public generation: set `ASSISTANT_PUBLIC_ENABLED=true` (or delete the variable) and redeploy. See [2026-10-30-assistant-04-production-reopening.plan.md](../../.cursor/plans/2026-10-30-assistant-04-production-reopening.plan.md) for the full reopening checklist.
+**Re-open public generation:** set `ASSISTANT_PUBLIC_ENABLED=true` for the target environment and redeploy. See [2026-10-30-assistant-04-production-reopening.plan.md](../../.cursor/plans/2026-10-30-assistant-04-production-reopening.plan.md).
 
 ## API contract (maintenance active)
 
@@ -85,4 +93,4 @@ Content-Type: application/json
 ## Related docs
 
 - [assistant-database.md](./assistant-database.md) — generation API section
-- [2026-10-30-assistant-roadmap.plan.md](../../.cursor/plans/2026-10-30-assistant-roadmap.plan.md) — Phase 0
+- [architecture-direction.md](./architecture-direction.md) — public access policy

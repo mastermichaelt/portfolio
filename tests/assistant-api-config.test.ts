@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import {
   ASSISTANT_PUBLIC_DISABLED_MESSAGE,
-  AssistantPublicEnabledConfigError,
   resolveAssistantApiConfig,
   resolveAssistantPublicEnabled,
 } from "@/lib/assistant/api/config";
@@ -19,37 +18,17 @@ const envWithInvalidApiBodyLimit = {
 };
 
 describe("resolveAssistantPublicEnabled", () => {
-  it("defaults to enabled when ASSISTANT_PUBLIC_ENABLED is unset", () => {
+  it("defaults to disabled when ASSISTANT_PUBLIC_ENABLED is unset", () => {
     expect(
       resolveAssistantPublicEnabled({
         ...process.env,
         ASSISTANT_PUBLIC_ENABLED: undefined,
       }),
-    ).toBe(true);
-  });
-
-  it("rejects explicitly empty or whitespace-only values", () => {
-    for (const value of ["", "   ", "\t"]) {
-      expect(() =>
-        resolveAssistantPublicEnabled({
-          ...process.env,
-          ASSISTANT_PUBLIC_ENABLED: value,
-        }),
-      ).toThrow(AssistantPublicEnabledConfigError);
-    }
-  });
-
-  it("trims surrounding whitespace on documented values", () => {
-    expect(
-      resolveAssistantPublicEnabled({
-        ...process.env,
-        ASSISTANT_PUBLIC_ENABLED: "  false  ",
-      }),
     ).toBe(false);
   });
 
-  it("parses documented disabled values case-insensitively", () => {
-    for (const value of ["0", "false", "no", "FALSE", "NO"]) {
+  it("treats empty or whitespace-only values as disabled", () => {
+    for (const value of ["", "   ", "\t"]) {
       expect(
         resolveAssistantPublicEnabled({
           ...process.env,
@@ -59,24 +38,41 @@ describe("resolveAssistantPublicEnabled", () => {
     }
   });
 
-  it("parses documented enabled values case-insensitively", () => {
-    for (const value of ["1", "true", "yes", "TRUE", "YES"]) {
+  it("enables only when the value is true (case-insensitive, trimmed)", () => {
+    expect(
+      resolveAssistantPublicEnabled({
+        ...process.env,
+        ASSISTANT_PUBLIC_ENABLED: "  TRUE  ",
+      }),
+    ).toBe(true);
+    expect(
+      resolveAssistantPublicEnabled({
+        ...process.env,
+        ASSISTANT_PUBLIC_ENABLED: "true",
+      }),
+    ).toBe(true);
+  });
+
+  it("disables for documented off literals and synonyms", () => {
+    for (const value of ["0", "false", "no", "FALSE", "NO", "  false  "]) {
       expect(
         resolveAssistantPublicEnabled({
           ...process.env,
           ASSISTANT_PUBLIC_ENABLED: value,
         }),
-      ).toBe(true);
+      ).toBe(false);
     }
   });
 
-  it("rejects unrecognized non-empty values", () => {
-    expect(() =>
-      resolveAssistantPublicEnabled({
-        ...process.env,
-        ASSISTANT_PUBLIC_ENABLED: "flase",
-      }),
-    ).toThrow(AssistantPublicEnabledConfigError);
+  it("disables for former enabled synonyms and unrecognized values (fail-closed)", () => {
+    for (const value of ["1", "yes", "YES", "flase", "enabled"]) {
+      expect(
+        resolveAssistantPublicEnabled({
+          ...process.env,
+          ASSISTANT_PUBLIC_ENABLED: value,
+        }),
+      ).toBe(false);
+    }
   });
 
   it("does not validate unrelated API configuration", () => {
@@ -97,6 +93,12 @@ describe("resolveAssistantApiConfig publicEnabled", () => {
         ASSISTANT_PUBLIC_ENABLED: "false",
       }).publicEnabled,
     ).toBe(false);
+    expect(
+      resolveAssistantApiConfig({
+        ...process.env,
+        ASSISTANT_PUBLIC_ENABLED: "true",
+      }).publicEnabled,
+    ).toBe(true);
   });
 });
 

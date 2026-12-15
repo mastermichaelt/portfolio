@@ -28,7 +28,7 @@ export const primaryNav = [
 
 /**
  * Primary navigation for the site chrome. Hides the assistant entry when public
- * generation is disabled (`ASSISTANT_PUBLIC_ENABLED` false).
+ * generation is disabled (anything other than explicit `ASSISTANT_PUBLIC_ENABLED=true`).
  */
 export function resolvePrimaryNav(publicEnabled: boolean): PrimaryNavItem[] {
   if (publicEnabled) {
