@@ -6,11 +6,23 @@ Temporarily disable **public** grounded generation on `/assistant` and `POST /ap
 
 ## Flag
 
-| Variable                   | Default                  | Effect when disabled                                                                          |
-| -------------------------- | ------------------------ | --------------------------------------------------------------------------------------------- |
-| `ASSISTANT_PUBLIC_ENABLED` | `true` (unset = enabled) | API returns **503** `service_unavailable`; `/assistant` shows maintenance copy (no composer). |
+| Variable                   | Default                  | Effect when disabled                                                                                                                                                                                    |
+| -------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ASSISTANT_PUBLIC_ENABLED` | `true` (unset = enabled) | API returns **503** `service_unavailable`; `/assistant` shows maintenance copy (no composer); **Assistant** is omitted from primary navigation (desktop + mobile). Direct `/assistant` URLs still work. |
+
+## Environment targets
+
+| Environment    | Typical value  | Navigation                                                             |
+| -------------- | -------------- | ---------------------------------------------------------------------- |
+| **Production** | `false`        | Hide Assistant until operator re-enable                                |
+| **Preview**    | `true`         | Show Assistant on protected preview deploys used for assistant testing |
+| **Local dev**  | `true` or omit | Show Assistant when exercising the full experience locally             |
+
+Set variables in Vercel per environment; this repo does not commit live env values. After changing the flag, redeploy so server components read the updated value at build/runtime (same as `/assistant` maintenance UX).
 
 Accepted false values: `0`, `false`, `no` (case-insensitive). Accepted true values: `1`, `true`, `yes`. Leading/trailing whitespace around those values is trimmed. **Omit** the variable for enabled; do **not** set it to an empty or whitespace-only string. Any other non-empty value throws `AssistantPublicEnabledConfigError` at parse time (typo-safe — does not silently disable).
+
+**Fail-closed note:** Unrecognized or empty values **throw** at parse time (generation API returns **500**; `/assistant` and site chrome fail loudly) rather than defaulting to disabled or enabled. **Omitting** the variable is the only “default to enabled” path — production should set `false` explicitly while public generation is off.
 
 Parsing lives in [`resolveAssistantPublicEnabled()`](../../lib/assistant/api/config.ts). The handler checks the flag **before** resolving other API env, parsing the body, opening a database pool, or running generation ([`handle-generate-post.ts`](../../lib/assistant/api/handle-generate-post.ts)).
 
