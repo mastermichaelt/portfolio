@@ -12,7 +12,7 @@ export const OKF_CONTENT_SOURCES = [
   {
     path: "content/articles.ts",
     producer: "scripts/assistant/okf/portfolio-producer.mjs",
-    sha256: "96dd2a9098550add89e8e77b90e7ac9a60b755df155c43d3747e0a3fd5637281",
+    sha256: "4347141b95f4bdbdbba8451c3706149e0b09f54a11fb35683f6991679f5325a4",
   },
   {
     path: "content/supporting-cases.ts",
