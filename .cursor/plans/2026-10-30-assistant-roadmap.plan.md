@@ -31,7 +31,7 @@ isProject: false
 | 1     | [archive/2026-10-29-assistant-01-quality-observability.plan.md](./archive/2026-10-29-assistant-01-quality-observability.plan.md)       | [PR #107](https://github.com/mastermichaelt/portfolio/pull/107) merged 2026-10-30                                                                                                                                                                     |
 | 2     | [archive/2026-10-30-assistant-02-typescript-consolidation.plan.md](./archive/2026-10-30-assistant-02-typescript-consolidation.plan.md) | Implementation [PR #159](https://github.com/mastermichaelt/portfolio/pull/159)–[#165](https://github.com/mastermichaelt/portfolio/pull/165); docs archive [PR #166](https://github.com/mastermichaelt/portfolio/pull/166) (2026-12-09)                |
 | 3     | [archive/2026-10-29-assistant-03-conversational-ui.plan.md](./archive/2026-10-29-assistant-03-conversational-ui.plan.md)               | UI [PR #104](https://github.com/mastermichaelt/portfolio/pull/104); fail-closed nav [PR #182](https://github.com/mastermichaelt/portfolio/pull/182); verification [PR #184](https://github.com/mastermichaelt/portfolio/pull/184); archive 2026-12-16 |
-| 3.1   | [2026-12-16-assistant-03-1-conversational-ux-refinement.plan.md](./2026-12-16-assistant-03-1-conversational-ux-refinement.plan.md)     | **Active** — assistant-ui adoption + Playwright O3 + Preview owner acceptance                                                                                                                                                                         |
+| 3.1   | [2026-12-16-assistant-03-1-conversational-ux-refinement.plan.md](./2026-12-16-assistant-03-1-conversational-ux-refinement.plan.md)     | **Active** — runtime adoption ([PR #188](https://github.com/mastermichaelt/portfolio/pull/188)) → `conversational-layout` → Playwright O3 → Preview acceptance                                                                                        |
 | 4     | [2026-10-30-assistant-04-production-reopening.plan.md](./2026-10-30-assistant-04-production-reopening.plan.md)                         | Queued after Phases **3 + 3.1** milestones                                                                                                                                                                                                            |
 | 5     | —                                                                                                                                      | Ongoing iteration (see Phase 5); ops runbook [evaluation-observability.md](../../docs/assistant/evaluation-observability.md)                                                                                                                          |
 
@@ -192,7 +192,7 @@ Detail: [archive/01-quality-observability — generation-recovery-pr107](./archi
 
 |                    |                                                                                                                                                                                                                                                                  |
 | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Objective**      | Adopt **assistant-ui** for `/assistant` (portfolio-themed); preserve stateless `POST /api/assistant/generate` and grounded citation/evidence UX; add mocked Playwright smoke (**O3**); owner acceptance on **protected Preview**.                                |
+| **Objective**      | **assistant-ui** LocalRuntime adoption + **dedicated conversational layout** for `/assistant`; preserve stateless `POST /api/assistant/generate` and grounded citation/evidence UX; mocked Playwright smoke (**O3**); owner acceptance on **protected Preview**. |
 | **Status**         | **Active** — Phase 3 milestone complete (2026-12-16)                                                                                                                                                                                                             |
 | **Implementation** | [2026-12-16-assistant-03-1-conversational-ux-refinement.plan.md](./2026-12-16-assistant-03-1-conversational-ux-refinement.plan.md)                                                                                                                               |
 | **Entry criteria** | Phase 3 **milestone complete** — 03 Verification record + merged 03 `plan-closure`                                                                                                                                                                               |
@@ -324,8 +324,8 @@ Evidence from post–[PR #168](https://github.com/mastermichaelt/portfolio/pull/
 ```text
 Phase 3 functional-verification (local live API primary; Preview partial/deployment rows — 03 Verification record)
   → Phase 3 plan-closure (archive 03)
-  → Phase 3.1 theming-gate → assistant-ui-adoption → playwright-assistant-smoke (O3)
-  → Phase 3.1 preview-owner-acceptance (protected Preview)
+  → Phase 3.1 theming-gate → assistant-ui-adoption → conversational-layout → playwright-assistant-smoke (O3)
+  → Phase 3.1 preview-owner-acceptance (protected Preview; subjective aesthetic)
   → Phase 3.1 plan-closure (archive 3.1)
   → Phase 4 reopening-checklist (production-reopening.md; env docs — no Playwright; see 3.1)
   → Phase 4 operational-acceptance part 1 (Phase A + pre-reopen readiness; prod public-off)
@@ -341,17 +341,18 @@ Phase 3 functional-verification (local live API primary; Preview partial/deploym
 | 2    | 03 `plan-closure`                  | Open PR only             | **Yes** (Phase 3.1 entry)                             |
 | 3    | 3.1 `theming-gate`                 | Manual gate              | **Yes** (implementation)                              |
 | 4    | 3.1 `assistant-ui-adoption`        | Open PR only             | No (until 3.1 exit)                                   |
-| 5    | 3.1 `playwright-assistant-smoke`   | Open PR only             | **Yes** (3.1 technical acceptance)                    |
-| 6    | 3.1 `preview-owner-acceptance`     | Manual gate              | **Yes** (Phase 4 entry)                               |
-| 7    | 3.1 `plan-closure`                 | Open PR only             | **Yes** (blocks `reopening-checklist`)                |
-| 8    | 04 `reopening-checklist`           | Open PR only             | **Yes** (before part 1)                               |
-| 9    | 04 `operational-acceptance` part 1 | Manual gate              | **Yes** (pre-reopen readiness; slice stays `pending`) |
-| 10   | Operator production re-enable      | Operator                 | — (`ASSISTANT_PUBLIC_ENABLED=true` after approval)    |
-| 11   | 04 `operational-acceptance` part 2 | Manual gate              | Marks slice `completed`; rollback `false` if fail     |
-| 12   | 04 `plan-closure`                  | Open PR only             | No (milestone admin)                                  |
-| 13   | Phase 5 ad-hoc                     | Open PR only when scoped | No                                                    |
+| 5    | 3.1 `conversational-layout`        | Open PR only             | No (until 3.1 exit)                                   |
+| 6    | 3.1 `playwright-assistant-smoke`   | Open PR only             | **Yes** (3.1 technical acceptance)                    |
+| 7    | 3.1 `preview-owner-acceptance`     | Manual gate              | **Yes** (Phase 4 entry)                               |
+| 8    | 3.1 `plan-closure`                 | Open PR only             | **Yes** (blocks `reopening-checklist`)                |
+| 9    | 04 `reopening-checklist`           | Open PR only             | **Yes** (before part 1)                               |
+| 10   | 04 `operational-acceptance` part 1 | Manual gate              | **Yes** (pre-reopen readiness; slice stays `pending`) |
+| 11   | Operator production re-enable      | Operator                 | — (`ASSISTANT_PUBLIC_ENABLED=true` after approval)    |
+| 12   | 04 `operational-acceptance` part 2 | Manual gate              | Marks slice `completed`; rollback `false` if fail     |
+| 13   | 04 `plan-closure`                  | Open PR only             | No (milestone admin)                                  |
+| 14   | Phase 5 ad-hoc                     | Open PR only when scoped | No                                                    |
 
-**Cross-phase deduplication:** Phase 3 covers **functional** UI + live generate contract (**V3** — no deferral of functional defects to 3.1). Phase 3.1 covers **assistant-ui adoption** (**V2** `theming-gate`), mocked Playwright O3 (**V5**), and Preview owner acceptance. Phase 4 **`operational-acceptance`** is **two-part**: part 1 pre-reopen readiness (Neon/O6 + **V4b** public-off) records approval but **does not** complete the slice; part 2 **V4c** post-enable live generation marks slice `completed` ([04 record](./2026-10-30-assistant-04-production-reopening.plan.md#operational-acceptance-record)).
+**Cross-phase deduplication:** Phase 3 covers **functional** UI + live generate contract (**V3** — no deferral of functional defects to 3.1). Phase 3.1 covers **assistant-ui runtime adoption** ([PR #188](https://github.com/mastermichaelt/portfolio/pull/188)), **conversational-layout** structural redesign, mocked Playwright O3 (**V5**), and Preview owner acceptance (**subjective aesthetic**). Phase 4 **`operational-acceptance`** is **two-part**: part 1 pre-reopen readiness (Neon/O6 + **V4b** public-off) records approval but **does not** complete the slice; part 2 **V4c** post-enable live generation marks slice `completed` ([04 record](./2026-10-30-assistant-04-production-reopening.plan.md#operational-acceptance-record)).
 
 ---
 
@@ -396,7 +397,7 @@ Phase 3 functional-verification (local live API primary; Preview partial/deploym
 | **V2** | **Citation/evidence + usability** — lightweight **`theming-gate`**; **subjective** choices on **protected Preview** during `preview-owner-acceptance` (satisfactory usability required for 3.1 exit; follow-up polish PRs still in 3.1 OK) | Phase 3 functional parity required; 3.1 integrates per [LocalRuntime](https://www.assistant-ui.com/docs/runtimes/custom/local); dependency scope departures need **explicit owner approval** ([03.1 integration architecture](./2026-12-16-assistant-03-1-conversational-ux-refinement.plan.md#integration-architecture-approved-direction))                  |
 | **V3** | Phase 3.1 does **not** weaken Phase 3                                                                                                                                                                                                      | **Functional** defects block Phase 3 sign-off; presentation-only gaps may wait for 3.1                                                                                                                                                                                                                                                                        |
 | **V4** | Three verification contexts before/during/after reopen                                                                                                                                                                                     | **(a)** Protected Preview: live generation for Phases 3–3.1; **(b)** Production **`ASSISTANT_PUBLIC_ENABLED=false`**: verify disabled/maintenance behaviour before reopen; **(c)** Production **`true`** after operator approval: live generation smoke ([04 sequence](./2026-10-30-assistant-04-production-reopening.plan.md#production-reopening-sequence)) |
-| **V5** | Playwright O3 PR boundary                                                                                                                                                                                                                  | **Flexible** — `playwright-assistant-smoke` in same PR as `assistant-ui-adoption` or separate PR based on **reviewability** and scope ([03.1 slices](./2026-12-16-assistant-03-1-conversational-ux-refinement.plan.md#slice--playwright-assistant-smoke))                                                                                                     |
+| **V5** | Playwright O3 PR boundary                                                                                                                                                                                                                  | **After `conversational-layout`** — `playwright-assistant-smoke` targets dedicated layout DOM; separate PR unless owner combines for reviewability ([03.1 slices](./2026-12-16-assistant-03-1-conversational-ux-refinement.plan.md#slice--playwright-assistant-smoke))                                                                                        |
 
 ## Resolved owner decisions (2026-12-11 — retrieval regression)
 
@@ -422,7 +423,7 @@ Phase 3 functional-verification (local live API primary; Preview partial/deploym
 2. Confirm production `ASSISTANT_PUBLIC_ENABLED` matches phase: **public-off** (O2) during Phases 3–4 **part 1**; **public-on** only after explicit operator approval for reopen; **`operational-acceptance` slice `completed`** only after **part 2** post-enable verification ([04 sequence](./2026-10-30-assistant-04-production-reopening.plan.md#production-reopening-sequence)).
 3. Read [03-1](./2026-12-16-assistant-03-1-conversational-ux-refinement.plan.md) active slices (Phase 3 archived — [03 Verification record](./archive/2026-10-29-assistant-03-conversational-ui.plan.md#verification-record) only).
 4. Phase 3 milestone **complete** (2026-12-16) — do not reopen `functional-verification` or 03 implementation.
-5. Phase 3.1: [03-1 plan](./2026-12-16-assistant-03-1-conversational-ux-refinement.plan.md) `theming-gate` → `assistant-ui-adoption` → `playwright-assistant-smoke` → `preview-owner-acceptance` → 3.1 `plan-closure`.
+5. Phase 3.1: [03-1 plan](./2026-12-16-assistant-03-1-conversational-ux-refinement.plan.md) `theming-gate` → `assistant-ui-adoption` → `conversational-layout` → `playwright-assistant-smoke` → `preview-owner-acceptance` → 3.1 `plan-closure`.
 6. Phase 4: only after Phase 3.1 milestone — see [04](./2026-10-30-assistant-04-production-reopening.plan.md).
 7. Phase 4: `reopening-checklist` → `operational-acceptance` part 1 (pre-reopen readiness) → **explicit operator approval** → production `ASSISTANT_PUBLIC_ENABLED=true` redeploy → part 2 post-enable verify (slice `completed`) → 04 `plan-closure` ([sequence](./2026-10-30-assistant-04-production-reopening.plan.md#production-reopening-sequence)).
 8. Phase 5: only after Phase 4; contextual multi-turn needs **new plan** (O1).
@@ -443,17 +444,17 @@ Phase 3 functional-verification (local live API primary; Preview partial/deploym
 
 ## What we're working on now
 
-|                                |                                                                                                                                                                                                             |
-| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Now**                        | Phase **3.1** — [03-1 plan](./2026-12-16-assistant-03-1-conversational-ux-refinement.plan.md) `theming-gate` → `assistant-ui-adoption` → `playwright-assistant-smoke` → `preview-owner-acceptance`          |
-| **Completed (on `main`)**      | Phase 3 archive 2026-12-16 ([#184](https://github.com/mastermichaelt/portfolio/pull/184)); [#182](https://github.com/mastermichaelt/portfolio/pull/182); Phase 2 #165/#166; UI #104; Phases 0–1; Terra #145 |
-| **Queued**                     | Phase 4 after Phase 3.1 milestone — [04 plan](./2026-10-30-assistant-04-production-reopening.plan.md)                                                                                                       |
-| **Next implementation slice**  | 3.1 `theming-gate` → `assistant-ui-adoption` → `playwright-assistant-smoke` → `preview-owner-acceptance` → 3.1 `plan-closure` (sequential)                                                                  |
-| **Parallel (allowed)**         | Operator maintains production public-off (O2) while Phase 3.1–4 run; protected Preview for deployment verification                                                                                          |
-| **Blocked**                    | Phase 4 until Phase 3.1 milestone complete ([gates](#phase-gate-definitions-phase-3--31--4))                                                                                                                |
-| **Active execution authority** | This roadmap + **one** child plan slice at a time on `main` (default **Open PR only**)                                                                                                                      |
+|                                |                                                                                                                                                                                                                                                                               |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Now**                        | Phase **3.1** — [03-1 plan](./2026-12-16-assistant-03-1-conversational-ux-refinement.plan.md) `assistant-ui-adoption` ([PR #188](https://github.com/mastermichaelt/portfolio/pull/188)) → `conversational-layout` → `playwright-assistant-smoke` → `preview-owner-acceptance` |
+| **Completed (on `main`)**      | Phase 3 archive 2026-12-16 ([#184](https://github.com/mastermichaelt/portfolio/pull/184)); [#182](https://github.com/mastermichaelt/portfolio/pull/182); Phase 2 #165/#166; UI #104; Phases 0–1; Terra #145                                                                   |
+| **Queued**                     | Phase 4 after Phase 3.1 milestone — [04 plan](./2026-10-30-assistant-04-production-reopening.plan.md)                                                                                                                                                                         |
+| **Next implementation slice**  | 3.1 `conversational-layout` after [PR #188](https://github.com/mastermichaelt/portfolio/pull/188) merges; then `playwright-assistant-smoke` → `preview-owner-acceptance` → 3.1 `plan-closure` (sequential)                                                                    |
+| **Parallel (allowed)**         | Operator maintains production public-off (O2) while Phase 3.1–4 run; protected Preview for deployment verification                                                                                                                                                            |
+| **Blocked**                    | Phase 4 until Phase 3.1 milestone complete ([gates](#phase-gate-definitions-phase-3--31--4))                                                                                                                                                                                  |
+| **Active execution authority** | This roadmap + **one** child plan slice at a time on `main` (default **Open PR only**)                                                                                                                                                                                        |
 
-**Active implementation focus:** Phase 3.1 assistant-ui adoption and Playwright O3 on `main`; Phase 3 verification evidence in [archived 03 Verification record](./archive/2026-10-29-assistant-03-conversational-ui.plan.md#verification-record).
+**Active implementation focus:** Phase 3.1 runtime adoption ([PR #188](https://github.com/mastermichaelt/portfolio/pull/188)), then **conversational-layout** structural redesign; Phase 3 verification evidence in [archived 03 Verification record](./archive/2026-10-29-assistant-03-conversational-ui.plan.md#verification-record).
 
 ---
 
