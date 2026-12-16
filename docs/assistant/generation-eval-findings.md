@@ -28,4 +28,4 @@ Required checks use **frozen evidence packets** and **mock model JSON** — cita
 
 ## Sign-off
 
-Operational acceptance and public-ready sign-off are tracked in [Phase 4 production reopening](../../.cursor/plans/2026-10-30-assistant-04-production-reopening.plan.md) (`operational-acceptance`). Do not treat this stub as production verification.
+Production operational acceptance and public-ready sign-off are tracked in [Phase 4 production reopening](../../.cursor/plans/2026-10-30-assistant-04-production-reopening.plan.md) (`operational-acceptance` — part 1 pre-reopen readiness, then operator re-enable, then part 2 post-enable verification before slice `completed`). Do not treat this stub as production verification.

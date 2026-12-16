@@ -69,7 +69,7 @@ Post–[PR #168](https://github.com/mastermichaelt/portfolio/pull/168) productio
 | Live generation on Preview        | **Partial evidence** (2026-12-16)                 | Protected Preview: Assistant in nav, composer, grounded answer with citations for portfolio smoke question — **not** full [Verification record](#verification-record) sign-off                                                                           |
 | Observed UX gaps                  | **Phase 3.1 `design-review`** (presentation only) | Viewport utilisation, scroll polish, composer spacing, citation/evidence **density** — [03.1 plan](./2026-12-16-assistant-03-1-conversational-ux-refinement.plan.md); **not** an excuse to skip Phase 3 functional rows                                  |
 
-**Production public generation (roadmap O2):** Keep **production** `ASSISTANT_PUBLIC_ENABLED=false` until Phase 4 operational acceptance and explicit operator re-enable. This PR/plan does not change production env.
+**Production public generation (roadmap O2):** Keep **production** public-off through Phase 4 **`operational-acceptance` part 1** (pre-reopen readiness); re-enable only after separate operator approval and explicit `ASSISTANT_PUBLIC_ENABLED=true`; slice **`completed`** after **part 2** post-enable verification ([04 record](./2026-10-30-assistant-04-production-reopening.plan.md#operational-acceptance-record)). This plan does not change production env.
 
 Record outcomes in [Verification record](#verification-record) — this plan is the **required** durable evidence store (Savepoints/gitignored notes may supplement only).
 

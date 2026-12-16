@@ -388,7 +388,7 @@ Phase 3 functional-verification (local live API primary; Preview partial/deploym
 
 ## Resolved owner decisions (2026-12-16 — verification and phasing)
 
-**Owner-approved** (operator, 2026-12-16). Merged via [PR #183](https://github.com/mastermichaelt/portfolio/pull/183) planning reconciliation.
+**Owner-approved** (operator, 2026-12-16). Recorded in planning reconciliation [PR #183](https://github.com/mastermichaelt/portfolio/pull/183) — policy is authoritative on `main` only **after** that PR merges.
 
 | ID     | Decision                                                                                              | Planning implication                                                                                                                                                                                                                                                                                                                                          |
 | ------ | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -419,7 +419,7 @@ Phase 3 functional-verification (local live API primary; Preview partial/deploym
 ## Resumption checklist (whole roadmap)
 
 1. `git fetch origin` — work from current `origin/main`; record **commit tested** in verification records (reconciliation baseline `f0c01199` is planning history only).
-2. Confirm **production** still public-off (O2) unless operational acceptance already passed.
+2. Confirm production `ASSISTANT_PUBLIC_ENABLED` matches phase: **public-off** (O2) during Phases 3–4 **part 1**; **public-on** only after explicit operator approval for reopen; **`operational-acceptance` slice `completed`** only after **part 2** post-enable verification ([04 sequence](./2026-10-30-assistant-04-production-reopening.plan.md#production-reopening-sequence)).
 3. Read [03](./2026-10-29-assistant-03-conversational-ui.plan.md) and [04](./2026-10-30-assistant-04-production-reopening.plan.md) **active slices** and agent prompts — not historical §1–11 in 03.
 4. Phase 3: if [Verification record](./2026-10-29-assistant-03-conversational-ui.plan.md#verification-record) unsigned → `functional-verification` with [drift check](./2026-10-29-assistant-03-conversational-ui.plan.md#before-running-functional-verification); **stop** — do not start 03 `plan-closure` until pass.
 5. After technical acceptance → 03 `plan-closure` (merged PR) — **stop** if not merged; **do not** start Phase 3.1 until Phase 3 milestone complete.
