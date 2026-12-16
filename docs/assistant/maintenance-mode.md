@@ -24,13 +24,13 @@ Disable **public** grounded generation on `/assistant` and `POST /api/assistant/
 
 ## Environment targets
 
-| Environment                     | Recommended value      | Notes                                |
-| ------------------------------- | ---------------------- | ------------------------------------ |
-| **Production**                  | omit or `false`        | Public off until operator re-enable  |
-| **Preview** (assistant testing) | `true`                 | Protected preview only               |
-| **Local dev**                   | `true` in `.env.local` | Required for full UI + generate path |
+| Environment                     | `ASSISTANT_PUBLIC_ENABLED`                   | Other runtime secrets                                                                                                                                                                               |
+| ------------------------------- | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Production**                  | omit or `false` (public off until re-enable) | Existing assistant `DATABASE_URL` / OpenAI vars unchanged while off                                                                                                                                 |
+| **Preview** (assistant testing) | `true` (required for nav + composer + API)   | Reuse Production’s `DATABASE_URL`, `OPENAI_API_KEY`, `OPENAI_PROJECT_ID` — [assistant-database.md § Hosted environments](./assistant-database.md#hosted-environments-vercel-preview-and-production) |
+| **Local dev**                   | `true` in `.env.local`                       | Same secrets in gitignored `.env.local`                                                                                                                                                             |
 
-Defaults are identical in code across environments; only env configuration differs. Set variables in Vercel per environment; redeploy after changes.
+Defaults are identical in code across environments; only env configuration differs. Set variables in Vercel per environment; **redeploy Preview after adding backend secrets** (Preview-only `ASSISTANT_PUBLIC_ENABLED=true` is not sufficient for generation). Keep **Vercel Deployment Protection** on Preview.
 
 ## What stays available
 
@@ -70,8 +70,9 @@ open http://localhost:3000/assistant
 ### Vercel (preview / production)
 
 1. Project → **Settings** → **Environment Variables**
-2. Set `ASSISTANT_PUBLIC_ENABLED=true` only on environments that should show the public assistant; omit or set `false` elsewhere
-3. Redeploy
+2. **Production:** omit `ASSISTANT_PUBLIC_ENABLED` or set `false`; leave existing database and OpenAI configuration as-is.
+3. **Preview:** set `ASSISTANT_PUBLIC_ENABLED=true` **and** the same assistant `DATABASE_URL`, `OPENAI_API_KEY`, and `OPENAI_PROJECT_ID` (if applicable) as Production — shared Neon corpus; see [assistant-database.md](./assistant-database.md#hosted-environments-vercel-preview-and-production).
+4. Redeploy Preview (or wait for the next deployment) so functions receive new env values.
 
 **Re-open public generation:** set `ASSISTANT_PUBLIC_ENABLED=true` for the target environment and redeploy. See [2026-10-30-assistant-04-production-reopening.plan.md](../../.cursor/plans/2026-10-30-assistant-04-production-reopening.plan.md).
 
