@@ -30,7 +30,7 @@ isProject: false
 | **Reconciliation baseline commit** | `97c79cf2072131038b43e7db010d6ea677c3bbce` — merge of [PR #182](https://github.com/mastermichaelt/portfolio/pull/182) (fail-closed `ASSISTANT_PUBLIC_ENABLED`, nav visibility, Preview operating docs) |
 | **Prerequisite**                   | **Phase 3 milestone complete** — [03 Verification record](./2026-10-29-assistant-03-conversational-ui.plan.md#verification-record) signed off **and** 03 plan archived via merged **`plan-closure`**   |
 
-**Relationship to Phase 3:** Phase 3 owns **functional** verification (stateless contract, grounding, abstention, live generate path) and closure. Phase 3.1 owns **usability** gaps observed during protected Preview testing (2026-12-16) without changing generation API, retrieval architecture, or stateless interaction model.
+**Relationship to Phase 3:** Phase 3 owns **functional** verification (stateless contract, grounding, abstention, live generate path) and closure. Phase 3.1 owns **presentation-only** gaps (owner **V2–V3**, [roadmap](./2026-10-30-assistant-roadmap.plan.md#resolved-owner-decisions-2026-12-16--verification-and-phasing)) — **not** a backlog for functional defects deferred from Phase 3. Citation/evidence **density and hierarchy** are decided only in **`design-review`**, not in Phase 3 sign-off.
 
 ## Problem statement (observed on protected Preview, 2026-12-16)
 
@@ -44,7 +44,7 @@ After [PR #182](https://github.com/mastermichaelt/portfolio/pull/182) and succes
 | Composer layout      | Sticky composer present but spacing/alignment polish needed                         |
 | Citations & evidence | Inline refs + expandable panel read verbose; attribution competes with answer prose |
 
-These are **presentation** issues. They do **not** invalidate Phase 3 functional criteria when recorded separately in the [03 Verification record](./2026-10-29-assistant-03-conversational-ui.plan.md#verification-record).
+These are **presentation** issues (V2). Broken scroll/sticky behaviour, failed live generate, or contract violations **block Phase 3** (V3) — Phase 3.1 does not waive them.
 
 ## Locked constraints (unchanged from Phase 3)
 
@@ -86,7 +86,7 @@ Complete before `ux-refinement` implementation PRs. **Do not** mark `design-revi
 
 ## Preview owner acceptance record
 
-Complete after `ux-refinement` and `playwright-assistant-smoke` are on `main`. Validates **deployed** UX on protected Preview (not a substitute for Phase 3 local functional rows).
+Complete after `ux-refinement` and `playwright-assistant-smoke` are on `main`. Validates **deployed presentation** on protected Preview with **live generation** (**roadmap V4a**). Does **not** replace Phase 3 functional sign-off or Phase 4 production public-off/on checks (**V4b–V4c**).
 
 | Check                                                            | Environment    | Pass? | Notes / date |
 | ---------------------------------------------------------------- | -------------- | ----- | ------------ |
@@ -106,15 +106,15 @@ Complete after `ux-refinement` and `playwright-assistant-smoke` are on `main`. V
 
 **Recommended authority:** Manual verification gate
 
-**Rationale:** Usability fixes need an agreed visual hierarchy before code churn; avoids thrash on citation density and layout.
+**Rationale:** Usability fixes need an agreed visual hierarchy before code churn. **Owner V2:** citation/evidence presentation decisions are **finalized here only** — not in Phase 3 functional verification.
 
 **Agent instruction:** Do not open implementation PRs for `ux-refinement` until this record is signed. No API or generation changes.
 
 **Prerequisites:** Phase 3 milestone complete.
 
-**Deliverables:** Completed [Design review record](#design-review-record); optional short bullet list in PR description for `ux-refinement` (no new long-lived diagnostic dirs required for routine polish).
+**Deliverables:** Completed [Design review record](#design-review-record) including accepted citation/evidence hierarchy; optional short bullet list in PR description for `ux-refinement` (no new long-lived diagnostic dirs required for routine polish).
 
-**Non-goals:** Retrieval eval changes; production env toggles.
+**Non-goals:** Retrieval eval changes; production env toggles; absorbing Phase 3 functional defects (V3).
 
 ---
 
@@ -149,13 +149,13 @@ Complete after `ux-refinement` and `playwright-assistant-smoke` are on `main`. V
 
 **Agent instruction:** Do not merge. Stop after opening the PR.
 
-**Prerequisites:** Phase 3 milestone complete. May ship in same PR as `ux-refinement` only if diff stays reviewable; prefer separate PR when either slice exceeds ~400 lines UI logic.
+**Prerequisites:** Phase 3 milestone complete.
+
+**PR boundary (owner V5 — flexible):** Ship **in the same PR as `ux-refinement`** or **in a separate PR** based on **implementation scope and reviewability** (not a fixed line-count gate). When combined, one PR must still be merge-safe on its own. When split, `playwright-assistant-smoke` may land before or after `ux-refinement`; if layout changes break selectors, update the spec in the UX PR.
 
 **Goal:** Add `e2e/` spec — submit question, loading state, mocked `POST /api/assistant/generate` success with `claims[]` and citation UI assertions; **no** live `DATABASE_URL` or OpenAI in CI.
 
 **Acceptance:** `npm run test:e2e` green in CI on non-docs PRs.
-
-**May merge before or after `ux-refinement`:** If before UX PR, spec should target stable selectors; update spec in UX PR if layout changes break assertions.
 
 ---
 
@@ -250,7 +250,7 @@ Verification: lint, typecheck, test, format:check, build; manual desktop + 375px
 ```text
 @.cursor/plans/2026-12-16-assistant-03-1-conversational-ux-refinement.plan.md
 
-Implement slice playwright-assistant-smoke only (may combine with ux-refinement only if merge-safe review size).
+Implement slice playwright-assistant-smoke only — OR combine with ux-refinement in one PR when scope and reviewability warrant (owner V5).
 
 Authority: Open PR only — open PR; do not merge.
 
