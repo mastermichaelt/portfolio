@@ -10,7 +10,7 @@ todos:
     status: completed
   - id: conversational-layout
     content: "PR: dedicated conversational UI — assistant-ui Thread/Composer reference layout; replace legacy portfolio-page chat chrome; tokens inform appearance, not interaction model"
-    status: pending
+    status: completed
   - id: playwright-assistant-smoke
     content: "PR: e2e /assistant smoke — mocked POST /api/assistant/generate; no live DATABASE_URL or OpenAI in CI (roadmap O3, moved from Phase 4)"
     status: pending
@@ -331,13 +331,18 @@ Complete after `conversational-layout` and `playwright-assistant-smoke` are on `
 
 **Goal:** Add `e2e/` spec — submit question, loading state, mocked `POST /api/assistant/generate` success with `claims[]` and citation UI assertions; **no** live `DATABASE_URL` or OpenAI in CI.
 
-**Consolidation (from `assistant-ui-adoption`):** Merge the interim functional suite **`tests/assistant-portfolio-functional-verification.spec.ts`** (single-flight POST bodies, in-flight clear/cancel, error-turn usage parity, desktop + 375px) into **`e2e/`** under default **`playwright.config.ts`**, then remove **`playwright.assistant-functional.config.ts`** as redundant. Adoption PR keeps opt-in config only until this slice lands.
+**Consolidation (from `assistant-ui-adoption` + #189):** Merge the interim functional suite **`tests/assistant-portfolio-functional-verification.spec.ts`** (single-flight POST bodies, in-flight clear/cancel, error-turn usage parity, `pageerror` guards, desktop + 375px) into **`e2e/`** under default **`playwright.config.ts`**, then remove **`playwright.assistant-functional.config.ts`**. Wire coverage through **`npm run test:e2e` only** — **no** additional interim `package.json` script for the split config (Bugbot triage 2026-12-16). #189 keeps opt-in config until this slice lands.
 
 **Acceptance:**
 
 - `npm run test:e2e` green in CI on non-docs PRs (includes consolidated assistant lifecycle cases above).
 - **Explicit assistant enable for e2e only:** set `ASSISTANT_PUBLIC_ENABLED=true` on the Playwright `webServer` environment (see `playwright.config.ts` — e.g. `webServer.env` or equivalent scoped to the test server). Fail-closed defaults otherwise show `AssistantMaintenanceView` and break interactive smoke.
+- **Enabled-assistant accessibility:** extend axe / accessibility e2e so `/assistant` is exercised with the flag enabled (conversational composer + transcript), not maintenance-only markup.
+- **Grounded UI (mocked generate):** assert citation markers (e.g. `[1]`), sources **`<details>`** disclosure, and suggested-question chip → send interaction, in addition to lifecycle cases above.
+- **Fresh server discipline:** preserve fresh-build `webServer` behaviour when consolidating (equivalent to #189 `reuseExistingServer: false` on the interim config).
 - **Do not** change production configuration: no production Vercel env edits, no implying `true` in `.env.example` for production, no default-on behaviour outside the Playwright webServer process.
+
+**Out of scope for this slice (retain #189 unless Preview acceptance finds a concrete defect):** `dvh` thread height offsets in `app/styles/assistant.css`; `unstable_focusOnThreadSwitched` on `ComposerPrimitive.Input` (no speculative focus hardening).
 
 ---
 

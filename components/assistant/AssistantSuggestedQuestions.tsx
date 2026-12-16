@@ -11,7 +11,7 @@ export function AssistantSuggestedQuestions({
 }) {
   return (
     <div className="assistant-suggestions">
-      <p className="assistant-suggestions-label">Suggested questions</p>
+      <p className="assistant-suggestions-label">Try asking</p>
       <ul className="assistant-suggestions-list">
         {ASSISTANT_SUGGESTED_QUESTIONS.map((question) => (
           <li key={question}>

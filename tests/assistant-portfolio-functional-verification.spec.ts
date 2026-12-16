@@ -65,6 +65,11 @@ test.describe("PR #188 functional verification (mocked generate)", () => {
   test("stateless POST, single-flight, clear, cancel, error parity @ desktop", async ({
     page,
   }) => {
+    const pageErrors: string[] = [];
+    page.on("pageerror", (error) => {
+      pageErrors.push(error.message);
+    });
+
     const posts: string[] = [];
     page.on("request", (request) => {
       if (
@@ -78,13 +83,13 @@ test.describe("PR #188 functional verification (mocked generate)", () => {
     await page.goto("/assistant");
 
     const composer = page.getByLabel("Your question");
-    await expect(page.getByLabel("Conversation")).toBeVisible();
+    await expect(page.getByLabel("Your question")).toBeVisible();
 
     await composer.fill("What is Savepoints?");
     await composer.press("Enter");
     await composer.fill("Second should not send");
-    const send = page.getByRole("button", { name: "Thinking…" });
-    await expect(send).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Cancel" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Send" })).toHaveCount(0);
 
     await expect(
       page.locator(".assistant-message--assistant").first(),
@@ -127,9 +132,15 @@ test.describe("PR #188 functional verification (mocked generate)", () => {
     await expect(
       page.locator(".assistant-message--assistant").last(),
     ).toContainText("Savepoints records decisions", { timeout: 15_000 });
+
+    expect(pageErrors).toEqual([]);
   });
 
   test("in-flight clear and cancel @ mobile width", async ({ page }) => {
+    const pageErrors: string[] = [];
+    page.on("pageerror", (error) => {
+      pageErrors.push(error.message);
+    });
     await page.setViewportSize({ width: 375, height: 812 });
     const posts: string[] = [];
     page.on("request", (request) => {
@@ -171,5 +182,6 @@ test.describe("PR #188 functional verification (mocked generate)", () => {
     ).toBe(true);
     expect(bodies.map((body) => body.question)).toContain("Fresh after clear");
     expect(bodies.map((body) => body.question)).toContain("After cancel");
+    expect(pageErrors).toEqual([]);
   });
 });
