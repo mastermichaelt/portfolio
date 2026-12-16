@@ -107,10 +107,13 @@ assistant-ui enables edit, regenerate, and branching by default. **Owner-approve
 | Multi-message thread UI    | **Keep** — presentational history only                                                                                                                    |
 | Regenerate / edit / branch | **Disable in UI** — use assistant-ui's established interaction patterns minus these actions; do not design a bespoke chat chrome                          |
 | Adapter POST body          | **Independently enforce** stateless `{ "question": "<latest user text only>" }` inside `PortfolioChatModelAdapter` even if runtime passes full `messages` |
-| Cancel in-flight request   | **Keep** — wire `abortSignal` to `postAssistantGenerate`                                                                                                  |
-| Composer submit lock       | **Keep** — rely on runtime + adapter; preserve single-flight semantics tested today                                                                       |
+| Cancel in-flight request   | **Keep** — wire `abortSignal` to `postAssistantGenerate` ([LocalRuntime](https://www.assistant-ui.com/docs/runtimes/custom/local) cancellation)           |
+| Clear / reset conversation | **Keep** — use assistant-ui **native thread reset** (new thread / clear), not bespoke transcript epoch or turn-store guards                               |
+| Composer submit lock       | **Keep** — rely on runtime + adapter; preserve single-flight semantics (no overlapping generates for one thread)                                          |
 
-Adapter contract tests (required): assert `postGenerate` receives **only** the current question string when the thread contains multiple user/assistant pairs.
+**Request lifecycle (behaviour, not bespoke infrastructure):** After adoption, in-flight `postAssistantGenerate` calls must abort on runtime cancel; cleared or superseded threads must not apply late responses. Implement via assistant-ui lifecycle + adapter — **do not** retain `transcript-request-guard` or custom epoch refs for parity.
+
+Adapter contract tests (required): assert `postAssistantGenerate` receives **only** the current question string when the thread contains multiple user/assistant pairs; add cases for abort-on-reset and ignored stale responses (migrate coverage from `tests/assistant-single-flight.test.ts`).
 
 ### Presentation layering
 
@@ -141,11 +144,11 @@ Adapter contract tests (required): assert `postGenerate` receives **only** the c
 
 #### Adapt (move onto assistant-ui hooks / primitives)
 
-| Current                                           | Direction                                                                                                                              |
-| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `AssistantMessageBody`, claim/citation rendering  | Custom **Assistant** message component registered in Thread (`components/assistant-ui/` or thin `components/assistant/` wrappers)      |
-| `AssistantSuggestedQuestions`                     | Empty-state / welcome suggestions before first message — assistant-ui empty state or pre-thread strip (not a second composer)          |
-| `lib/assistant/ui/single-flight-submit.ts` + lock | Logic folded into `PortfolioChatModelAdapter` + runtime cancel; **keep behavioural tests**, delete obsolete orchestration if redundant |
+| Current                                          | Direction                                                                                                                                |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `AssistantMessageBody`, claim/citation rendering | Custom **Assistant** message component registered in Thread (`components/assistant-ui/` or thin `components/assistant/` wrappers)        |
+| `AssistantSuggestedQuestions`                    | Empty-state / welcome suggestions before first message — assistant-ui empty state or pre-thread strip (not a second composer)            |
+| In-flight generate + clear conversation          | `PortfolioChatModelAdapter` + assistant-ui cancel/reset; delete `single-flight-submit.ts` / submission-lock orchestration when redundant |
 
 #### Replace
 
@@ -161,8 +164,11 @@ Adapter contract tests (required): assert `postGenerate` receives **only** the c
 Delete unreferenced legacy files when migration lands, including:
 
 - `components/assistant/AssistantTranscript.tsx`, `AssistantComposer.tsx`, `AssistantUserMessage.tsx`, `AssistantAssistantMessage.tsx`, `AssistantQuestionForm.tsx`, `AssistantAnswerPanel.tsx`
-- `lib/assistant/ui/transcript-turns.ts`, `transcript-scroll.ts`, `transcript-request-guard.ts` when assistant-ui owns those concerns
-- Tests that only served deleted modules (`tests/assistant-transcript-scroll.test.ts`) unless rewritten against the adapter
+- `lib/assistant/ui/transcript-turns.ts`, `transcript-scroll.ts`, `transcript-request-guard.ts`, `single-flight-submit.ts`, `submission-lock.ts` when assistant-ui owns scroll, reset, and cancel
+- Tests tied only to removed modules — rewrite **behaviour** at the adapter/runtime layer:
+  - `tests/assistant-transcript-scroll.test.ts` — delete or replace (scroll owned by assistant-ui)
+  - `tests/assistant-single-flight.test.ts` — migrate abort/reset/stale-response cases to adapter contract tests
+  - `tests/assistant-ui.test.ts` — **retain** pure-helper describes (citation numbering, `parseAssistantGenerateSuccessBody`, usage footer, URL helpers); **relocate or replace** describes for `transcript-turns`, `transcript-scroll`, and `transcript-request-guard` (today ~L230–326)
 
 **Do not** keep feature flags that run old and new shells side by side.
 
@@ -245,7 +251,7 @@ Complete after `assistant-ui-adoption` and `playwright-assistant-smoke` are on `
 
 - Dependency: `@assistant-ui/react` (MIT) only — **no** `assistant-cloud`, `@assistant-ui/ai-sdk`, or `ai` without **explicit owner approval** recorded in session/plan.
 - `/assistant` uses assistant-ui Thread + Composer for enabled public surface; maintenance view unchanged.
-- `postAssistantGenerate` remains the only generate client; adapter unit tests enforce stateless POST body.
+- `postAssistantGenerate` remains the only generate client; adapter unit tests enforce stateless POST body and request lifecycle (abort on clear/cancel; no stale UI updates).
 - Grounded claims, citations, abstention, usage footer, evaluation disclosure behave as before functionally (rendering may differ visually per DESIGN.md).
 - `npm run lint`, `typecheck`, `test`, `format:check`, `build` green.
 - No parallel legacy transcript implementation left in tree.
@@ -268,7 +274,11 @@ Complete after `assistant-ui-adoption` and `playwright-assistant-smoke` are on `
 
 **Goal:** Add `e2e/` spec — submit question, loading state, mocked `POST /api/assistant/generate` success with `claims[]` and citation UI assertions; **no** live `DATABASE_URL` or OpenAI in CI.
 
-**Acceptance:** `npm run test:e2e` green in CI on non-docs PRs.
+**Acceptance:**
+
+- `npm run test:e2e` green in CI on non-docs PRs.
+- **Explicit assistant enable for e2e only:** set `ASSISTANT_PUBLIC_ENABLED=true` on the Playwright `webServer` environment (see `playwright.config.ts` — e.g. `webServer.env` or equivalent scoped to the test server). Fail-closed defaults otherwise show `AssistantMaintenanceView` and break interactive smoke.
+- **Do not** change production configuration: no production Vercel env edits, no implying `true` in `.env.example` for production, no default-on behaviour outside the Playwright webServer process.
 
 ---
 
@@ -367,9 +377,9 @@ Topology: start from latest origin/main; PR base main.
 
 Prerequisites: Phase 3 milestone complete.
 
-Deliverables: e2e /assistant spec with mocked POST /api/assistant/generate (claims + citation UI); no live DATABASE_URL or OpenAI in CI. Mark playwright-assistant-smoke completed in plan frontmatter in this PR.
+Deliverables: e2e /assistant spec with mocked POST /api/assistant/generate (claims + citation UI); Playwright webServer env ASSISTANT_PUBLIC_ENABLED=true (e2e-only); no live DATABASE_URL or OpenAI in CI. Mark playwright-assistant-smoke completed in plan frontmatter in this PR.
 
-Verification: npm run lint, typecheck, test, build, test:e2e.
+Verification: npm run lint, typecheck, test, build, test:e2e; confirm maintenance view still default when flag unset outside Playwright.
 ```
 
 ### preview-owner-acceptance
