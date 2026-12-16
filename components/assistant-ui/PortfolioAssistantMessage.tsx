@@ -137,7 +137,7 @@ function PortfolioAssistantMessageError() {
 export function PortfolioAssistantMessage() {
   return (
     <MessagePrimitive.Root className="assistant-message assistant-message--assistant">
-      <p className="assistant-message-label">Assistant</p>
+      <p className="sr-only">Assistant</p>
 
       <AuiIf condition={(state) => state.message.status?.type === "running"}>
         <p

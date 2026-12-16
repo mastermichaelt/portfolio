@@ -15,7 +15,7 @@ export function AssistantExperience({
   const runtime = useLocalRuntime(portfolioChatModelAdapter);
 
   return (
-    <div className="assistant-shell assistant-shell--chat fade-in">
+    <div className="assistant-conversation fade-in">
       <AssistantRuntimeProvider runtime={runtime}>
         <PortfolioThread evaluationDisclosure={evaluationDisclosure} />
       </AssistantRuntimeProvider>

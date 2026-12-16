@@ -10,7 +10,7 @@ todos:
     status: completed
   - id: conversational-layout
     content: "PR: dedicated conversational UI — assistant-ui Thread/Composer reference layout; replace legacy portfolio-page chat chrome; tokens inform appearance, not interaction model"
-    status: pending
+    status: completed
   - id: playwright-assistant-smoke
     content: "PR: e2e /assistant smoke — mocked POST /api/assistant/generate; no live DATABASE_URL or OpenAI in CI (roadmap O3, moved from Phase 4)"
     status: pending

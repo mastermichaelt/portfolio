@@ -18,18 +18,14 @@ export default function AssistantPage() {
   const publicEnabled = resolveAssistantPublicEnabled();
 
   return (
-    <main id="content">
-      <section className="section hero hero-compact">
-        <div className="container">
-          {publicEnabled ? (
-            <AssistantExperience
-              evaluationDisclosure={resolveEvaluationObservabilityConfig()}
-            />
-          ) : (
-            <AssistantMaintenanceView />
-          )}
-        </div>
-      </section>
+    <main id="content" className="assistant-page">
+      {publicEnabled ? (
+        <AssistantExperience
+          evaluationDisclosure={resolveEvaluationObservabilityConfig()}
+        />
+      ) : (
+        <AssistantMaintenanceView />
+      )}
     </main>
   );
 }
