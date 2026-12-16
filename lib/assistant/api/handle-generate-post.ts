@@ -11,7 +11,6 @@ import type { Pool } from "pg";
 import { resolveClientKeyFromHeaders } from "./client-key";
 import {
   ASSISTANT_PUBLIC_DISABLED_MESSAGE,
-  AssistantPublicEnabledConfigError,
   resolveAssistantApiConfig,
   resolveAssistantPublicEnabled,
 } from "./config";
@@ -137,21 +136,7 @@ export async function handleAssistantGeneratePost(
     });
   }
 
-  let publicEnabled: boolean;
-  try {
-    publicEnabled = deps.resolvePublicEnabled();
-  } catch (error) {
-    if (error instanceof AssistantPublicEnabledConfigError) {
-      return jsonError(
-        500,
-        "generation_failed",
-        "The assistant could not complete your request. Please try again.",
-      );
-    }
-    throw error;
-  }
-
-  if (!publicEnabled) {
+  if (!deps.resolvePublicEnabled()) {
     return jsonError(
       503,
       "service_unavailable",

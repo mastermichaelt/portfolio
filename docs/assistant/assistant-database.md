@@ -333,20 +333,56 @@ Canonical generation implementation: `lib/assistant/generation/**` (orchestratio
 
 **Deploy checklist (operator):**
 
-1. Apply migrations on the assistant `DATABASE_URL` (`npm run assistant:db:migrate`) so `assistant_api_rate_limit_counters` exists.
-2. Set Vercel production/preview env: `DATABASE_URL` (pooled Neon acceptable), `OPENAI_API_KEY` (`portfolio-assistant` project), `OPENAI_PROJECT_ID` when using a project-scoped key, optional generation bounds from `.env.example`.
-3. Smoke test locally:
+1. Apply migrations on the assistant `DATABASE_URL` (`npm run assistant:db:migrate`) so `assistant_api_rate_limit_counters` exists — **operator CLI only**; Vercel builds and deploys do **not** run migrations or ingest.
+2. Configure Vercel env per [Hosted environments](#hosted-environments-vercel-preview-and-production) below.
+3. **Redeploy** after env changes so server components and functions pick up new values.
+4. Smoke test locally (see below) or on Preview (see [Preview smoke test](#preview-smoke-test-protected-deployments)).
 
-   ```bash
-   npm run dev
-   curl -sS -X POST http://localhost:3000/api/assistant/generate \
-     -H 'Content-Type: application/json' \
-     -d '{"question":"What projects has Michael shipped?"}' | jq .
-   ```
+**Local smoke test:**
 
-4. Expect `200` with `answer.claims[]` when secrets and index are configured; `429` when rate limits trip; `503` if rate-limit storage is unreachable (fail-closed).
+```bash
+npm run dev
+curl -sS -X POST http://localhost:3000/api/assistant/generate \
+  -H 'Content-Type: application/json' \
+  -d '{"question":"What projects has Michael shipped?"}' | jq .
+```
+
+Expect `200` with `answer.claims[]` when secrets and index are configured; `429` when rate limits trip; `503` if `DATABASE_URL` is missing or rate-limit storage is unreachable (fail-closed).
 
 **Manual verification:** run the curl above against local dev with `DATABASE_URL` + `OPENAI_API_KEY` in gitignored `.env.local`.
+
+### Hosted environments (Vercel Preview and Production)
+
+Protected **Preview** is for end-to-end assistant testing on Vercel, not isolated database development. **Preview and Production reuse the same assistant Neon database**, retrieval corpus, and OpenAI credentials unless operators deliberately provision a separate branch (see [When to split databases](#when-to-use-a-dedicated-neon-branch)).
+
+| Concern                   | Policy                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Neon `DATABASE_URL`**   | One shared assistant index (project `portfolio-assistant`, database `portfolio_assistant`). Preview copies Production’s pooled (or direct) connection string — **no new Neon branches** for Preview-only testing.                                                                                                                                                                                                                                                                                                                                                                         |
+| **Corpus updates**        | Operator `npm run okf:build` → `npm run assistant:ingest` against that `DATABASE_URL` only — [Production Neon corpus](#production-neon-corpus-hosted-assistant-prerequisite). Deployments never run ingest.                                                                                                                                                                                                                                                                                                                                                                               |
+| **Migrations**            | `npm run assistant:db:migrate` / `assistant:db:verify` by operators — not part of `npm run build` or Vercel install.                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| **Deployment Protection** | Keep Vercel Authentication (or equivalent protection) on **Preview** so the public assistant surface is not anonymously reachable. Generation API requests must use an authenticated browser session or a Vercel-issued share link — unauthenticated `POST` returns **401**.                                                                                                                                                                                                                                                                                                              |
+| **Rate limits**           | Durable counters in `assistant_api_rate_limit_counters` are **shared** when Preview and Production point at the same `DATABASE_URL`. Preview traffic counts toward the same per-IP and global windows — accepted for protected preview testing.                                                                                                                                                                                                                                                                                                                                           |
+| **Generation API writes** | Read-only retrieval during `runRagGeneration`. **Writes:** rate-limit counter upserts; optional **evaluation observability** rows in `assistant_generation_evaluations` when `DATABASE_URL` is set and `ASSISTANT_EVALUATION_ENABLED` is not `false` — see [evaluation-observability.md](./evaluation-observability.md). Preview smoke tests therefore may append evaluation history to the shared database (fail-open inserts; no change to public responses). Set `ASSISTANT_EVALUATION_ENABLED=false` on Preview only if operators want to skip evaluation persistence during testing. |
+
+**Public availability** ([maintenance-mode.md](./maintenance-mode.md)) — fail-closed; only `ASSISTANT_PUBLIC_ENABLED=true` enables nav, `/assistant`, and generation:
+
+| Vercel target                   | `ASSISTANT_PUBLIC_ENABLED`                | Backend secrets                                                                              |
+| ------------------------------- | ----------------------------------------- | -------------------------------------------------------------------------------------------- |
+| **Production**                  | omit, `false`, or any value except `true` | Existing `DATABASE_URL`, `OPENAI_API_KEY`, `OPENAI_PROJECT_ID` unchanged while public is off |
+| **Preview** (assistant testing) | `true` (required for full surface)        | Same `DATABASE_URL`, `OPENAI_API_KEY`, and `OPENAI_PROJECT_ID` as Production                 |
+
+**Preview runtime secrets (minimum):** `ASSISTANT_PUBLIC_ENABLED=true`, `DATABASE_URL`, `OPENAI_API_KEY`, `OPENAI_PROJECT_ID` when using a project-scoped (`sk-proj-*`) key. Optional generation and rate-limit overrides match `.env.example`. Never commit secret values; set only in Vercel **Environment Variables** (Preview scope).
+
+**Preview smoke test (protected deployments):**
+
+1. Open the PR’s Vercel Preview URL while signed in to Vercel (Deployment Protection).
+2. Confirm **Assistant** appears in primary navigation and `/assistant` loads the composer (`ASSISTANT_PUBLIC_ENABLED=true`).
+3. Submit a short grounded question (e.g. “What projects has Michael shipped?”) — expect a completed answer with citations, not “temporarily unavailable.”
+4. Optional API check from an authenticated context (browser devtools → Network on submit, or `curl` after obtaining a valid `_vercel_share` session): `POST /api/assistant/generate` with `{ "question": "…" }` → **200** and `answer.claims[]`. Missing `DATABASE_URL` on Preview yields **503** `service_unavailable` with “The assistant is temporarily unavailable. Please try again later.” and **no** `Retry-After` header.
+
+### When to use a dedicated Neon branch
+
+Stay on the **shared** assistant database for protected Preview E2E testing. Provision a **separate** Neon branch or database only when operators need: destructive migration experiments, ingest dry-runs without touching production index data, compliance isolation, or load testing that would exhaust shared rate-limit budgets. That path is out of scope for routine preview assistant verification and requires its own `DATABASE_URL`, migrate, ingest, and Vercel env targeting.
 
 ### Production Neon corpus (hosted assistant prerequisite)
 

@@ -4,11 +4,17 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ThemeSwitch } from "@/components/ThemeSwitch";
-import { isNavCurrent, primaryNav } from "@/lib/nav";
+import { isNavCurrent, type PrimaryNavItem } from "@/lib/nav";
 
 const DESKTOP_MIN = "(min-width: 921px)";
 
-export function SiteHeader({ email }: { email: string }) {
+export function SiteHeader({
+  email,
+  navItems,
+}: {
+  email: string;
+  navItems: readonly PrimaryNavItem[];
+}) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [menuPath, setMenuPath] = useState(pathname);
@@ -37,7 +43,7 @@ export function SiteHeader({ email }: { email: string }) {
           Michael Truong
         </Link>
         <nav aria-label="Primary">
-          {primaryNav.map((item) => (
+          {navItems.map((item) => (
             <Link
               key={item.href}
               href={item.href}
@@ -71,7 +77,7 @@ export function SiteHeader({ email }: { email: string }) {
         className={open ? "mobile-nav open" : "mobile-nav"}
         hidden={!open}
       >
-        {primaryNav.map((item) => (
+        {navItems.map((item) => (
           <Link
             key={item.href}
             href={item.href}

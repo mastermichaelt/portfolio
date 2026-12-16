@@ -14,7 +14,7 @@ import {
   buildPublicUsageFromDiagnostics,
 } from "@/lib/assistant/api/public-envelope";
 import { persistGenerationEvaluationSafely } from "@/lib/assistant/evaluation/persist";
-import { AssistantPublicEnabledConfigError } from "@/lib/assistant/api/config";
+import { resolveAssistantPublicEnabled } from "@/lib/assistant/api/config";
 
 const sampleResponse = {
   claims: [
@@ -133,11 +133,13 @@ describe("assistant generation API handler", () => {
     expect(deps.createPool).not.toHaveBeenCalled();
   });
 
-  it("returns 500 without opening a pool when ASSISTANT_PUBLIC_ENABLED is invalid", async () => {
+  it("returns 503 without opening a pool when ASSISTANT_PUBLIC_ENABLED is invalid (fail-closed)", async () => {
     const deps = createDeps({});
-    deps.resolvePublicEnabled = () => {
-      throw new AssistantPublicEnabledConfigError("invalid flag");
-    };
+    deps.resolvePublicEnabled = () =>
+      resolveAssistantPublicEnabled({
+        ...process.env,
+        ASSISTANT_PUBLIC_ENABLED: "flase",
+      });
 
     const response = await handleAssistantGeneratePost(
       new Request("http://localhost/api/assistant/generate", {
@@ -148,7 +150,7 @@ describe("assistant generation API handler", () => {
       deps,
     );
 
-    expect(response.status).toBe(500);
+    expect(response.status).toBe(503);
     expect(deps.resolveConfig).not.toHaveBeenCalled();
     expect(deps.createPool).not.toHaveBeenCalled();
   });

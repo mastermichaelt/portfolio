@@ -1,47 +1,23 @@
 /** Server-only configuration for the assistant generation API route. */
 
-const TRUE_VALUES = new Set(["1", "true", "yes"]);
-const FALSE_VALUES = new Set(["0", "false", "no"]);
-
 /** Visitor-safe copy when public generation is disabled. */
 export const ASSISTANT_PUBLIC_DISABLED_MESSAGE =
   "Public assistant generation is temporarily unavailable. Please check back later.";
 
-export class AssistantPublicEnabledConfigError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = "AssistantPublicEnabledConfigError";
-  }
-}
-
 /**
- * Reads only `ASSISTANT_PUBLIC_ENABLED`. Does not validate other API env vars.
+ * Public assistant availability for navigation, `/assistant`, and the generation API.
+ *
+ * Fail-closed: only `true` (case-insensitive, trimmed) enables the assistant.
+ * Unset, empty, `false`/`0`/`no`, and any other value keep public surfaces off.
  */
 export function resolveAssistantPublicEnabled(
   env: NodeJS.ProcessEnv = process.env,
 ): boolean {
   const raw = env.ASSISTANT_PUBLIC_ENABLED;
   if (raw === undefined) {
-    return true;
-  }
-
-  if (raw.trim() === "") {
-    throw new AssistantPublicEnabledConfigError(
-      "ASSISTANT_PUBLIC_ENABLED must be one of 1, true, yes, 0, false, no (case-insensitive), or omitted for enabled; received empty or whitespace-only value",
-    );
-  }
-
-  const normalized = raw.trim().toLowerCase();
-  if (TRUE_VALUES.has(normalized)) {
-    return true;
-  }
-  if (FALSE_VALUES.has(normalized)) {
     return false;
   }
-
-  throw new AssistantPublicEnabledConfigError(
-    `ASSISTANT_PUBLIC_ENABLED must be one of 1, true, yes, 0, false, no (case-insensitive), received "${raw}"`,
-  );
+  return raw.trim().toLowerCase() === "true";
 }
 
 function parsePositiveInt(
@@ -59,11 +35,13 @@ function parsePositiveInt(
   return parsed;
 }
 
+const RATE_LIMIT_TRUE_VALUES = new Set(["1", "true", "yes"]);
+
 function parseBoolean(raw: string | undefined, fallback: boolean): boolean {
   if (raw === undefined || raw.trim() === "") {
     return fallback;
   }
-  return TRUE_VALUES.has(raw.trim().toLowerCase());
+  return RATE_LIMIT_TRUE_VALUES.has(raw.trim().toLowerCase());
 }
 
 export type AssistantApiConfig = {
