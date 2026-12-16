@@ -363,7 +363,7 @@ Prerequisites: theming-gate pass recorded.
 
 Deliverables: assistant-ui LocalRuntime + adapter to postAssistantGenerate; portfolio-themed Thread; custom grounded assistant message; remove legacy bespoke transcript/composer components; mark assistant-ui-adoption completed in plan frontmatter in this PR.
 
-Verification: lint, typecheck, test, format:check, build; adapter test for stateless { question }; manual desktop + 375px; DevTools one POST per turn.
+Verification: lint, typecheck, test, format:check, build; adapter test for stateless { question }; manual desktop + 375px; DevTools one POST per turn; error-path manual check — simulated failed generate → assistant-ui error UX, user question retained in thread, no usage footer on error (Phase 3 parity per slice acceptance).
 ```
 
 ### playwright-assistant-smoke
