@@ -283,10 +283,11 @@ Complete after `conversational-layout` and `playwright-assistant-smoke` are on `
 - `postAssistantGenerate` remains the only generate client; adapter + Playwright functional verification enforce stateless `{ question }` POST body and request lifecycle (single-flight submit; abort on clear/cancel; no stale UI updates).
 - Grounded claims, citations, abstention, usage footer on **success only**, evaluation disclosure behave as before **functionally**.
 - **Error path (roadmap V3 — do not weaken Phase 3):** assistant-ui native error presentation; **user question retained** in thread; **no usage footer on the error turn** — parity with [03 Verification record error row](./archive/2026-10-29-assistant-03-conversational-ui.plan.md#verification-record).
-- Accessible announcement/focus behaviour on success/error per functional verification record on PR.
+- Accessible announcement on success (focus + `aria-live` on grounded answer); error turns use native **`role="alert"`** without bespoke focus management.
+- Interim functional Playwright coverage via **`tests/assistant-portfolio-functional-verification.spec.ts`** + **`playwright.assistant-functional.config.ts`** (opt-in pre-merge / local only). **Not** default CI `e2e/` — **`playwright-assistant-smoke`** must consolidate these cases into `e2e/` + `playwright.config.ts`.
 - `npm run lint`, `typecheck`, `test`, `format:check`, `build` green; CI authoritative for full suite (local flakes in unrelated tests documented on PR).
 - No parallel legacy transcript implementation left in tree.
-- **Out of scope:** Dedicated conversation-first layout, substantial replacement of `app/styles/assistant.css` page composition, welcome/composer chrome redesign — **`conversational-layout`**.
+- **Out of scope:** Dedicated conversation-first layout, substantial replacement of `app/styles/assistant.css` page composition, welcome/composer chrome redesign — **`conversational-layout`**. **Out of scope:** wiring assistant lifecycle Playwright into CI ( **`playwright-assistant-smoke`** ).
 
 **PR boundary:** No `lib/assistant/generation/**`, no API route contract changes, no `eval-cases.json`. Runtime/UI bridge under `components/assistant-ui/**`, `components/assistant/**` (retained presentation helpers), `lib/assistant/client/**`, `lib/assistant/ui/**` as needed.
 
@@ -330,9 +331,11 @@ Complete after `conversational-layout` and `playwright-assistant-smoke` are on `
 
 **Goal:** Add `e2e/` spec — submit question, loading state, mocked `POST /api/assistant/generate` success with `claims[]` and citation UI assertions; **no** live `DATABASE_URL` or OpenAI in CI.
 
+**Consolidation (from `assistant-ui-adoption`):** Merge the interim functional suite **`tests/assistant-portfolio-functional-verification.spec.ts`** (single-flight POST bodies, in-flight clear/cancel, error-turn usage parity, desktop + 375px) into **`e2e/`** under default **`playwright.config.ts`**, then remove **`playwright.assistant-functional.config.ts`** as redundant. Adoption PR keeps opt-in config only until this slice lands.
+
 **Acceptance:**
 
-- `npm run test:e2e` green in CI on non-docs PRs.
+- `npm run test:e2e` green in CI on non-docs PRs (includes consolidated assistant lifecycle cases above).
 - **Explicit assistant enable for e2e only:** set `ASSISTANT_PUBLIC_ENABLED=true` on the Playwright `webServer` environment (see `playwright.config.ts` — e.g. `webServer.env` or equivalent scoped to the test server). Fail-closed defaults otherwise show `AssistantMaintenanceView` and break interactive smoke.
 - **Do not** change production configuration: no production Vercel env edits, no implying `true` in `.env.example` for production, no default-on behaviour outside the Playwright webServer process.
 
@@ -452,9 +455,9 @@ Topology: start from latest origin/main; PR base main.
 
 Prerequisites: Phase 3 milestone complete; conversational-layout merged on main.
 
-Deliverables: e2e /assistant spec with mocked POST /api/assistant/generate (claims + citation UI); Playwright webServer env ASSISTANT_PUBLIC_ENABLED=true (e2e-only); no live DATABASE_URL or OpenAI in CI. Mark playwright-assistant-smoke completed in plan frontmatter in this PR.
+Deliverables: e2e /assistant spec with mocked POST /api/assistant/generate (claims + citation UI); consolidate tests/assistant-portfolio-functional-verification.spec.ts into e2e/ + default playwright.config.ts and delete playwright.assistant-functional.config.ts; Playwright webServer env ASSISTANT_PUBLIC_ENABLED=true (e2e-only); no live DATABASE_URL or OpenAI in CI. Mark playwright-assistant-smoke completed in plan frontmatter in this PR.
 
-Verification: npm run lint, typecheck, test, build, test:e2e; confirm maintenance view still default when flag unset outside Playwright.
+Verification: npm run lint, typecheck, test, build, test:e2e; confirm maintenance view still default when flag unset outside Playwright; CI runs assistant lifecycle cases (single-flight, clear/cancel, stateless POST, error parity).
 ```
 
 ### preview-owner-acceptance

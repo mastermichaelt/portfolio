@@ -10,25 +10,35 @@ import { readPortfolioGroundedMetadata } from "@/lib/assistant/ui/message-metada
 import { AssistantMessageBody } from "@/components/assistant/AssistantMessageBody";
 import { AssistantUsageFooter } from "@/components/assistant/AssistantUsageFooter";
 
-function PortfolioAssistantMessageSuccess() {
+function extractAssistantMessageText(
+  content: readonly { type: string; text?: string }[] | undefined,
+): string {
+  if (!content) {
+    return "";
+  }
+  return content
+    .filter((part) => part.type === "text" && typeof part.text === "string")
+    .map((part) => part.text)
+    .join("\n")
+    .trim();
+}
+
+function PortfolioAssistantMessageSuccess({
+  payload,
+}: {
+  payload: NonNullable<ReturnType<typeof readPortfolioGroundedMetadata>>;
+}) {
   const focusRef = useRef<HTMLDivElement>(null);
-  const payload = useAuiState((state) =>
-    readPortfolioGroundedMetadata(state.message.metadata?.custom),
-  );
   const shouldFocus = useAuiState(
     (state) =>
       state.message.isLast && state.message.status?.type === "complete",
   );
 
   useEffect(() => {
-    if (shouldFocus && payload) {
+    if (shouldFocus) {
       focusRef.current?.focus();
     }
-  }, [shouldFocus, payload]);
-
-  if (!payload) {
-    return null;
-  }
+  }, [shouldFocus]);
 
   const { answer, usage } = payload;
 
@@ -50,6 +60,42 @@ function PortfolioAssistantMessageSuccess() {
       ) : null}
       <AssistantMessageBody claims={answer.claims} />
       <AssistantUsageFooter usage={usage} />
+    </div>
+  );
+}
+
+function PortfolioAssistantMessageComplete() {
+  const payload = useAuiState((state) =>
+    readPortfolioGroundedMetadata(state.message.metadata?.custom),
+  );
+  const fallbackText = useAuiState((state) =>
+    extractAssistantMessageText(state.message.content),
+  );
+
+  if (payload) {
+    return <PortfolioAssistantMessageSuccess payload={payload} />;
+  }
+
+  if (fallbackText) {
+    return (
+      <div
+        className="assistant-callout assistant-callout--abstain"
+        role="status"
+      >
+        <p className="assistant-callout-title">Limited attribution</p>
+        <p>
+          Citation details could not be loaded for this answer. The response
+          text is shown below — try again if something looks wrong.
+        </p>
+        <p>{fallbackText}</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="assistant-callout assistant-callout--error" role="alert">
+      <p className="assistant-callout-title">Something went wrong</p>
+      <p>The assistant response could not be displayed. Please try again.</p>
     </div>
   );
 }
@@ -79,6 +125,7 @@ function PortfolioAssistantMessageError() {
     return null;
   }
 
+  // role="alert" matches assistant-ui native error surfacing; no extra focus move.
   return (
     <div className="assistant-callout assistant-callout--error" role="alert">
       <p className="assistant-callout-title">Something went wrong</p>
@@ -106,7 +153,7 @@ export function PortfolioAssistantMessage() {
       <PortfolioAssistantMessageError />
 
       <AuiIf condition={(state) => state.message.status?.type === "complete"}>
-        <PortfolioAssistantMessageSuccess />
+        <PortfolioAssistantMessageComplete />
       </AuiIf>
     </MessagePrimitive.Root>
   );
