@@ -268,6 +268,10 @@ Complete after `assistant-ui-adoption` and `playwright-assistant-smoke` are on `
 
 **Recommended authority:** Manual verification gate
 
+**Rationale:** Phase 3.1 exit requires human acceptance of **deployed** assistant-ui integration on protected Preview (functional + subjective polish evaluation).
+
+**Agent instruction:** Fill [Preview owner acceptance record](#preview-owner-acceptance-record); no production re-enable.
+
 **Prerequisites:** `assistant-ui-adoption` on `main`; `playwright-assistant-smoke` on `main`.
 
 ---
@@ -275,6 +279,10 @@ Complete after `assistant-ui-adoption` and `playwright-assistant-smoke` are on `
 ## Slice — plan-closure
 
 **Recommended authority:** Open PR only
+
+**Rationale:** Archive Phase 3.1; unblock Phase 4 entry per roadmap gates.
+
+**Agent instruction:** Do not merge. Stop after opening the PR.
 
 **Prerequisites:** `preview-owner-acceptance` pass; prior todos completed.
 
@@ -292,6 +300,8 @@ Complete after `assistant-ui-adoption` and `playwright-assistant-smoke` are on `
 | preview-owner-acceptance   | Manual verification gate | Record pass; no production re-enable     |
 | plan-closure               | Open PR only             | Do not merge. Stop after opening the PR. |
 
+Repo default: **Open PR only** ([planning-standards.md](../standards/planning-standards.md#repo-default-when-no-plan-slice-applies)).
+
 ## Repository topology (default)
 
 Integration branch: **`main`**. Each implementation slice branches from latest `origin/main`; PR base **`main`**.
@@ -308,6 +318,8 @@ Integration branch: **`main`**. Each implementation slice branches from latest `
 Run slice theming-gate only. Do not start assistant-ui-adoption or playwright-assistant-smoke.
 
 Authority: Manual verification gate — complete Theming gate record only; no implementation PR; do not npm install @assistant-ui/react.
+
+Topology: N/A (manual gate). Review against current origin/main unless recording a specific commit in Theming gate record.
 
 Prerequisites: Phase 3 milestone complete.
 
@@ -360,6 +372,8 @@ Verification: npm run lint, typecheck, test, build, test:e2e.
 Run slice preview-owner-acceptance only.
 
 Authority: Manual verification gate — complete Preview owner acceptance record; do not re-enable production.
+
+Topology: N/A (manual gate). Test protected Vercel Preview deployment; record commit tested from origin/main.
 
 Prerequisites: assistant-ui-adoption and playwright-assistant-smoke merged on main.
 
