@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useMemo } from "react";
 
 import { AuiIf, MessagePrimitive, useAuiState } from "@assistant-ui/react";
 
@@ -28,27 +28,10 @@ function PortfolioAssistantMessageSuccess({
 }: {
   payload: NonNullable<ReturnType<typeof readPortfolioGroundedMetadata>>;
 }) {
-  const focusRef = useRef<HTMLDivElement>(null);
-  const shouldFocus = useAuiState(
-    (state) =>
-      state.message.isLast && state.message.status?.type === "complete",
-  );
-
-  useEffect(() => {
-    if (shouldFocus) {
-      focusRef.current?.focus();
-    }
-  }, [shouldFocus]);
-
   const { answer, usage } = payload;
 
   return (
-    <div
-      ref={focusRef}
-      tabIndex={-1}
-      className="assistant-answer-focus"
-      aria-live="polite"
-    >
+    <>
       {answer.abstained ? (
         <div
           className="assistant-callout assistant-callout--abstain"
@@ -60,16 +43,18 @@ function PortfolioAssistantMessageSuccess({
       ) : null}
       <AssistantMessageBody claims={answer.claims} />
       <AssistantUsageFooter usage={usage} />
-    </div>
+    </>
   );
 }
 
 function PortfolioAssistantMessageComplete() {
-  const payload = useAuiState((state) =>
-    readPortfolioGroundedMetadata(state.message.metadata?.custom),
-  );
+  const customMetadata = useAuiState((state) => state.message.metadata?.custom);
   const fallbackText = useAuiState((state) =>
     extractAssistantMessageText(state.message.content),
+  );
+  const payload = useMemo(
+    () => readPortfolioGroundedMetadata(customMetadata),
+    [customMetadata],
   );
 
   if (payload) {
@@ -125,7 +110,6 @@ function PortfolioAssistantMessageError() {
     return null;
   }
 
-  // role="alert" matches assistant-ui native error surfacing; no extra focus move.
   return (
     <div className="assistant-callout assistant-callout--error" role="alert">
       <p className="assistant-callout-title">Something went wrong</p>

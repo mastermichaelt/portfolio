@@ -72,7 +72,7 @@ export function PortfolioThread({
         <ThreadPrimitive.Messages components={messageComponents} />
       </ThreadPrimitive.Viewport>
 
-      <ThreadPrimitive.ViewportFooter className="assistant-composer-dock">
+      <div className="assistant-composer-dock">
         <ComposerPrimitive.Root className="assistant-composer">
           <label className="sr-only" htmlFor={fieldId}>
             Your question
@@ -82,8 +82,12 @@ export function PortfolioThread({
               id={fieldId}
               aria-describedby={footerId}
               className="assistant-composer-input"
-              rows={1}
-              placeholder="Ask about projects, articles, or how Michael builds with agents…"
+              minRows={1}
+              maxRows={6}
+              autoFocus={false}
+              unstable_focusOnRunStart={false}
+              unstable_focusOnScrollToBottom={false}
+              placeholder="Ask about published work…"
             />
             <div className="assistant-composer-actions">
               <AuiIf condition={(state) => state.thread.isRunning}>
@@ -91,7 +95,9 @@ export function PortfolioThread({
                   Cancel
                 </ComposerPrimitive.Cancel>
               </AuiIf>
-              <PortfolioComposerSend />
+              <AuiIf condition={(state) => !state.thread.isRunning}>
+                <PortfolioComposerSend />
+              </AuiIf>
             </div>
           </div>
           <PortfolioComposerFooter
@@ -99,7 +105,7 @@ export function PortfolioThread({
             evaluationDisclosure={evaluationDisclosure}
           />
         </ComposerPrimitive.Root>
-      </ThreadPrimitive.ViewportFooter>
+      </div>
     </ThreadPrimitive.Root>
   );
 }
