@@ -1,18 +1,18 @@
 ---
 name: Assistant conversational UX refinement
-overview: Phase 3.1 — presentation-only follow-up after Phase 3 functional verification. Improve transcript layout, scrolling, composer, and citation/evidence hierarchy on protected Preview; add mocked Playwright coverage; owner sign-off on deployed Preview before Phase 4.
+overview: Phase 3.1 — adopt MIT assistant-ui for the /assistant conversational shell (LocalRuntime + existing POST /api/assistant/generate); portfolio theming via DESIGN.md; mocked Playwright O3; protected Preview owner sign-off before Phase 4.
 todos:
-  - id: design-review
-    content: "Manual gate — design review (/impeccable or equivalent) against DESIGN.md + prior-art; record accepted direction before implementation"
+  - id: theming-gate
+    content: "Manual gate — DESIGN.md theming + grounded-message UX sign-off (citations/evidence/stateless copy) before assistant-ui integration PRs"
     status: pending
-  - id: ux-refinement
-    content: "PR: transcript viewport + scroll, composer layout, visual hierarchy, tighter citation/evidence presentation — no API/RAG/stateless contract changes"
+  - id: assistant-ui-adoption
+    content: "PR: @assistant-ui/react integration — replace bespoke transcript/composer shell; retain generate client, grounded rendering, evaluation/maintenance behaviour; delete legacy assistant UI components"
     status: pending
   - id: playwright-assistant-smoke
     content: "PR: e2e /assistant smoke — mocked POST /api/assistant/generate; no live DATABASE_URL or OpenAI in CI (roadmap O3, moved from Phase 4)"
     status: pending
   - id: preview-owner-acceptance
-    content: "Manual gate — protected Vercel Preview UX sign-off after ux-refinement (+ Playwright green on main)"
+    content: "Manual gate — protected Vercel Preview UX sign-off after assistant-ui-adoption (+ Playwright green on main)"
     status: pending
   - id: plan-closure
     content: "Docs-only PR — # Shipped note, archive plan, update roadmap Phase 3.1 complete and 04 entry refs"
@@ -24,77 +24,180 @@ isProject: false
 
 ## Reconciliation baseline
 
-| Field                              | Value                                                                                                                                                                                                        |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Reconciliation date**            | 2026-12-16                                                                                                                                                                                                   |
-| **Reconciliation baseline commit** | `97c79cf2072131038b43e7db010d6ea677c3bbce` — merge of [PR #182](https://github.com/mastermichaelt/portfolio/pull/182) (fail-closed `ASSISTANT_PUBLIC_ENABLED`, nav visibility, Preview operating docs)       |
-| **Prerequisite**                   | **Phase 3 milestone complete** — [03 Verification record](./archive/2026-10-29-assistant-03-conversational-ui.plan.md#verification-record) signed off **and** 03 plan archived via merged **`plan-closure`** |
+| Field                              | Value                                                                                                                                                                                                                                                               |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Reconciliation date**            | 2026-12-16 (assistant-ui adoption locked)                                                                                                                                                                                                                           |
+| **Reconciliation baseline commit** | `97c79cf2072131038b43e7db010d6ea677c3bbce` — merge of [PR #182](https://github.com/mastermichaelt/portfolio/pull/182) (fail-closed `ASSISTANT_PUBLIC_ENABLED`, nav visibility, Preview operating docs)                                                              |
+| **Prerequisite**                   | **Phase 3 milestone complete** — [03 Verification record](./archive/2026-10-29-assistant-03-conversational-ui.plan.md#verification-record) signed off **and** 03 plan archived via merged **`plan-closure`**                                                        |
+| **UI integration (approved)**      | [assistant-ui](https://github.com/assistant-ui/assistant-ui) — **MIT** `@assistant-ui/react` only. **Do not** adopt `assistant-cloud`, `@assistant-ui/ai-sdk`, or the Vercel AI SDK `ai` package for this phase unless a merge-safe spike proves a hard dependency. |
 
-**Relationship to Phase 3:** Phase 3 owns **functional** verification (stateless contract, grounding, abstention, live generate path) and closure. Phase 3.1 owns **presentation-only** gaps (owner **V2–V3**, [roadmap](./2026-10-30-assistant-roadmap.plan.md#resolved-owner-decisions-2026-12-16--verification-and-phasing)) — **not** a backlog for functional defects deferred from Phase 3. Citation/evidence **density and hierarchy** are decided only in **`design-review`**, not in Phase 3 sign-off.
+**Relationship to Phase 3:** Phase 3 owns **functional** verification (stateless contract, grounding, abstention, live generate path) and closure. Phase 3.1 replaces the **bespoke conversational shell** with assistant-ui while preserving backend contracts and grounded-answer presentation semantics. It is **not** a backlog for functional defects deferred from Phase 3.
 
-## Problem statement (observed on protected Preview, 2026-12-16)
+**Supersedes (2026-12-16):** The prior Phase 3.1 slice model (`design-review` + CSS-only `ux-refinement`) is replaced by **assistant-ui adoption** + a narrower **theming gate**. No comparative chat-UI library evaluation is in scope.
 
-After [PR #182](https://github.com/mastermichaelt/portfolio/pull/182) and successful live generation on **protected Vercel Preview** (`ASSISTANT_PUBLIC_ENABLED=true`, shared Neon, Deployment Protection), the assistant **works end-to-end** but the conversational shell underuses viewport and feels audit-heavy:
+## Problem statement
 
-| Area                 | Observation                                                                         |
-| -------------------- | ----------------------------------------------------------------------------------- |
-| Transcript viewport  | Constrained height; thread does not feel primary                                    |
-| Scrolling            | Awkward scroll affordance; new turns not always comfortably in view                 |
-| Viewport utilisation | Wasted vertical space; weak chat-shaped hierarchy                                   |
-| Composer layout      | Sticky composer present but spacing/alignment polish needed                         |
-| Citations & evidence | Inline refs + expandable panel read verbose; attribution competes with answer prose |
-
-These are **presentation** issues (V2). Broken scroll/sticky behaviour, failed live generate, or contract violations **block Phase 3** (V3) — Phase 3.1 does not waive them.
+After Phase 3, the assistant **works end-to-end** on protected Preview but the custom React shell duplicates problems assistant-ui already solves (viewport-first thread layout, scroll follow, composer ergonomics, loading/error states) while remaining hard to evolve. Owner direction: **adopt assistant-ui**, minimise bespoke chat infrastructure, and express portfolio identity through **DESIGN.md** / existing tokens — not by preserving the current assistant markup.
 
 ## Locked constraints (unchanged from Phase 3)
 
-| Topic              | Constraint                                                                                                                                         |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| API                | **No** changes to `POST /api/assistant/generate` contract, handlers, or generation service                                                         |
-| Retrieval / corpus | **No** ingest, ranking, embedding, or fixture changes                                                                                              |
-| Interaction model  | **Stateless** — one `{ "question": "<current only>" }` per turn; session-local transcript is presentational only                                   |
-| Public access      | **Production** remains public-off until Phase 4 gates ([roadmap O2](./2026-10-30-assistant-roadmap.plan.md#resolved-owner-decisions-2026-12-09))   |
-| Fail-closed flag   | Only `ASSISTANT_PUBLIC_ENABLED=true` enables nav, `/assistant`, and API ([maintenance-mode.md](../../docs/assistant/maintenance-mode.md), PR #182) |
+| Topic              | Constraint                                                                                                                                                                  |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| API                | **No** changes to `POST /api/assistant/generate` contract, handlers, or generation service                                                                                  |
+| Retrieval / corpus | **No** ingest, ranking, embedding, or fixture changes                                                                                                                       |
+| Interaction model  | **Stateless** — each generate request body remains `{ "question": "<current turn text only>" }`; thread history is **presentational** and **must not** be sent to the model |
+| Public access      | **Production** remains public-off until Phase 4 gates ([roadmap O2](./2026-10-30-assistant-roadmap.plan.md#resolved-owner-decisions-2026-12-09))                            |
+| Fail-closed flag   | Only `ASSISTANT_PUBLIC_ENABLED=true` enables nav, `/assistant`, and API ([maintenance-mode.md](../../docs/assistant/maintenance-mode.md), PR #182)                          |
+| Cloud              | **No** assistant-cloud / managed thread persistence                                                                                                                         |
 
 ## Parent plan
 
 |                         |                                                                                                                                                                                           |
 | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Parent roadmap**      | [2026-10-30-assistant-roadmap.plan.md](./2026-10-30-assistant-roadmap.plan.md)                                                                                                            |
-| **Phase**               | **3.1** — Conversational UX refinement                                                                                                                                                    |
-| **Phase objective**     | Ship presentation improvements and CI-safe UI smoke; obtain owner acceptance on **protected Preview** before Phase 4.                                                                     |
+| **Phase**               | **3.1** — Conversational UX refinement (assistant-ui adoption)                                                                                                                            |
+| **Phase objective**     | Ship assistant-ui-based `/assistant` UX, CI-safe mocked Playwright smoke (**O3**), and owner acceptance on **protected Preview** before Phase 4.                                          |
 | **Entry criteria**      | Phase 3 **milestone complete** (03 Verification record + merged 03 `plan-closure`).                                                                                                       |
 | **Dependencies**        | Phase 3 on `main`; protected Preview env per [assistant-database.md § Hosted environments](../../docs/assistant/assistant-database.md#hosted-environments-vercel-preview-and-production). |
 | **Completion criteria** | **Technical acceptance:** `preview-owner-acceptance` pass + `playwright-assistant-smoke` merged on `main`. **Milestone complete:** above + merged **`plan-closure`**.                     |
 
-**Sequential gates:** Do not start Phase 4 `reopening-checklist` until Phase **3** and **3.1** milestones are complete ([roadmap phase gates](./2026-10-30-assistant-roadmap.plan.md#phase-gate-definitions-phase-3--31--4)).
+**Sequential gates:** Do not start Phase 4 `reopening-checklist` until Phase **3** and **3.1** milestones are complete ([roadmap phase gates](./2026-10-30-assistant-roadmap.plan.md#phase-gate-definitions-phase-3--31--4)). **Phase 4 reopening gates are unchanged.**
 
-## Design review record
+---
 
-Complete before `ux-refinement` implementation PRs. **Do not** mark `design-review` `completed` until direction is accepted.
+## Integration architecture (approved direction)
 
-| Item                                                                                                                                                                      | Pass? | Notes / date |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- | ------------ |
-| Review run (`/impeccable` critique or polish scope, or documented design review against [DESIGN.md](../../DESIGN.md) + [prior-art.md](../../docs/assistant/prior-art.md)) | ☐     |              |
-| Accepted: transcript max-height / flex growth within assistant shell                                                                                                      | ☐     |              |
-| Accepted: scroll container + scroll-into-view behaviour                                                                                                                   | ☐     |              |
-| Accepted: composer sticky + safe-area on 375px                                                                                                                            | ☐     |              |
-| Accepted: citation/evidence hierarchy (readable default; audit on demand)                                                                                                 | ☐     |              |
-| Explicit **non-goals** confirmed (no API/RAG/memory)                                                                                                                      | ☐     |              |
+### Runtime and backend bridge
+
+```text
+app/(site)/assistant/page.tsx          (server — maintenance gate unchanged)
+    └── AssistantExperience            (client — thin shell)
+            └── AssistantRuntimeProvider
+                    useLocalRuntime(PortfolioChatModelAdapter)
+                            └── Thread (+ portfolio-styled primitives)
+
+PortfolioChatModelAdapter.run:
+  1. Read latest user message text from assistant-ui messages (ignore prior turns for API body).
+  2. postAssistantGenerate(question, abortSignal)  →  POST /api/assistant/generate { question }
+  3. Map success to assistant-ui assistant message:
+       - Primary readable text: answer.answer_text (or equivalent public prose field)
+       - Structured payload: AssistantPublicAnswer + AssistantPublicUsage on **native message metadata**
+         (no parallel client store for answer envelope)
+  4. Map errors to assistant-ui error UX (no silent fallback generation)
+```
+
+**Preferred runtime:** [`LocalRuntime`](https://www.assistant-ui.com/docs/runtimes/custom/local) + single `ChatModelAdapter`. **Do not** introduce `ExternalStoreRuntime` or any parallel message/answer store — grounded payload lives on assistant-ui **message metadata** only.
+
+**Explicitly out of scope:** `useChatRuntime` / `@assistant-ui/ai-sdk`, streaming migration, tool-calling, attachments, voice, multi-thread persistence, Assistant Cloud.
+
+### Statelessness and assistant-ui features
+
+assistant-ui enables edit, regenerate, and branching by default. **Owner-approved (2026-12-16):**
+
+| assistant-ui capability    | Phase 3.1 policy                                                                                                                                          |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Multi-message thread UI    | **Keep** — presentational history only                                                                                                                    |
+| Regenerate / edit / branch | **Disable in UI** — use assistant-ui's established interaction patterns minus these actions; do not design a bespoke chat chrome                          |
+| Adapter POST body          | **Independently enforce** stateless `{ "question": "<latest user text only>" }` inside `PortfolioChatModelAdapter` even if runtime passes full `messages` |
+| Cancel in-flight request   | **Keep** — wire `abortSignal` to `postAssistantGenerate`                                                                                                  |
+| Composer submit lock       | **Keep** — rely on runtime + adapter; preserve single-flight semantics tested today                                                                       |
+
+Adapter contract tests (required): assert `postGenerate` receives **only** the current question string when the thread contains multiple user/assistant pairs.
+
+### Presentation layering
+
+| Layer                               | Responsibility                                                                                                                                          |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| assistant-ui                        | Thread viewport, scroll follow, composer chrome, message list, loading states, a11y primitives                                                          |
+| Portfolio custom message parts      | Grounded answer: inline citation markers, collapsible sources/attribution, abstention callout, usage footer, evaluation disclosure adjacent to composer |
+| `app/styles/assistant.css` + tokens | Map assistant-ui primitives to [DESIGN.md](../../DESIGN.md) — **do not** recreate the pre-3.1 assistant layout                                          |
+
+**Owner-approved styling (2026-12-16):** Prefer **existing** `app/styles/assistant.css` + portfolio tokens and **assistant-ui primitives** — **do not** introduce another styling system (no new Tailwind layer, no shadcn theme adoption). CLI `add thread` may scaffold primitives only when files are restyled to the portfolio stack; headless composition is fine.
+
+**Visual polish deferral:** Subjective hierarchy/spacing tweaks wait until a **working integration** is on **protected Preview** — evaluate in `preview-owner-acceptance`, not in pre-implementation design discovery.
+
+### Retain / adapt / replace / remove
+
+#### Retain (no behavioural regression)
+
+| Area                       | Paths / notes                                                                                                                                               |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Generate API route         | `app/api/assistant/generate/route.ts`                                                                                                                       |
+| Client fetch + parse       | `lib/assistant/client/post-generate.ts`                                                                                                                     |
+| Public answer types        | `lib/assistant/api/public-envelope.ts`, citation display helpers                                                                                            |
+| Maintenance mode page      | `AssistantMaintenanceView`, `resolveAssistantPublicEnabled` wiring on `app/(site)/assistant/page.tsx`                                                       |
+| Evaluation disclosure copy | `lib/assistant/evaluation/disclosure-copy.ts` — surface in composer footer region                                                                           |
+| Stateless disclaimers      | Composer-adjacent copy from current `AssistantComposer` (wording may shorten, semantics unchanged)                                                          |
+| Pure UI helpers            | `lib/assistant/ui/citation-numbering.ts`, `attribution-copy.ts`, `SafeClaimText.tsx`, `visitor-href.ts`, `format-usage-footer.ts`, `suggested-questions.ts` |
+| Backend / generation tests | All `tests/assistant-generation-*`, API, retrieval, eval tests — untouched                                                                                  |
+
+#### Adapt (move onto assistant-ui hooks / primitives)
+
+| Current                                           | Direction                                                                                                                              |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `AssistantMessageBody`, claim/citation rendering  | Custom **Assistant** message component registered in Thread (`components/assistant-ui/` or thin `components/assistant/` wrappers)      |
+| `AssistantSuggestedQuestions`                     | Empty-state / welcome suggestions before first message — assistant-ui empty state or pre-thread strip (not a second composer)          |
+| `lib/assistant/ui/single-flight-submit.ts` + lock | Logic folded into `PortfolioChatModelAdapter` + runtime cancel; **keep behavioural tests**, delete obsolete orchestration if redundant |
+
+#### Replace
+
+| Current                                                                  | Replacement                                                          |
+| ------------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| `AssistantExperience` turn state machine                                 | `AssistantRuntimeProvider` + `useLocalRuntime`                       |
+| `AssistantTranscript`, scroll effects                                    | assistant-ui Thread scroll behaviour                                 |
+| `AssistantComposer`, `AssistantUserMessage`, `AssistantAssistantMessage` | assistant-ui Composer + Message primitives (styled)                  |
+| Bespoke `assistant-shell` layout                                         | assistant-ui Thread layout + portfolio section wrapper in `page.tsx` |
+
+#### Remove (same PR as adoption — no parallel implementations)
+
+Delete unreferenced legacy files when migration lands, including:
+
+- `components/assistant/AssistantTranscript.tsx`, `AssistantComposer.tsx`, `AssistantUserMessage.tsx`, `AssistantAssistantMessage.tsx`, `AssistantQuestionForm.tsx`, `AssistantAnswerPanel.tsx`
+- `lib/assistant/ui/transcript-turns.ts`, `transcript-scroll.ts`, `transcript-request-guard.ts` when assistant-ui owns those concerns
+- Tests that only served deleted modules (`tests/assistant-transcript-scroll.test.ts`) unless rewritten against the adapter
+
+**Do not** keep feature flags that run old and new shells side by side.
+
+---
+
+## Compatibility decisions (owner-approved 2026-12-16)
+
+| ID                         | Decision                                                                                                                                                                            | Implementation note                                                                                                                                                           |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **B1 — structured answer** | **Native message metadata** for `AssistantPublicAnswer` + `usage`; **no** parallel state store                                                                                      | Custom Assistant message renderer reads metadata from assistant-ui message APIs; escalate only if library cannot attach metadata (unlikely — verify in first adoption commit) |
+| **B2 — stateless POST**    | **Disable** regenerate, edit, and branching in Thread UI; **independently enforce** `{ question }` from latest user text in adapter + unit tests                                    | Do not rely on UI disable alone — adapter must ignore prior turns for API body                                                                                                |
+| **B3 — React/Next peers**  | Verify compatibility **during** `npm install @assistant-ui/react` on adoption branch; **do not** use `--legacy-peer-deps` or force peers unless install fails and operator approves | Record resolved versions in adoption PR description; stop and escalate if install cannot succeed without peer overrides                                                       |
+| **B4 — styling stack**     | **Existing CSS + assistant-ui primitives**; no new styling system                                                                                                                   | Strip or avoid CLI theme deps that conflict with portfolio layered CSS                                                                                                        |
+
+---
+
+## Theming gate record (lightweight)
+
+Complete before `assistant-ui-adoption` implementation PRs. **Lightweight gate** — confirm integration policy and [DESIGN.md](../../DESIGN.md) alignment; **do not** run extensive design discovery or `/impeccable` polish cycles pre-integration. Subjective visual refinements defer to **protected Preview** after working integration ([Preview owner acceptance](#preview-owner-acceptance-record)).
+
+| Item                                                                                                                  | Pass? | Notes / date     |
+| --------------------------------------------------------------------------------------------------------------------- | ----- | ---------------- |
+| Integration architecture + [compatibility decisions](#compatibility-decisions-owner-approved-2026-12-16) acknowledged | ☐     | Owner 2026-12-16 |
+| Use assistant-ui Thread/Composer **interaction patterns** + portfolio tokens (not a bespoke chat shell)               | ☐     |                  |
+| Grounded message uses metadata + existing citation helpers (functional parity, not pixel parity)                      | ☐     |                  |
+| Non-goals confirmed (no API/RAG/assistant-cloud/AI SDK runtime/streaming/tools)                                       | ☐     |                  |
 
 **Sign-off:** ☐ Pass — reviewer: __________ — date: __________ — commit reviewed: __________
 
+---
+
 ## Preview owner acceptance record
 
-Complete after `ux-refinement` and `playwright-assistant-smoke` are on `main`. Validates **deployed presentation** on protected Preview with **live generation** (**roadmap V4a**). Does **not** replace Phase 3 functional sign-off or Phase 4 production public-off/on checks (**V4b–V4c**).
+Complete after `assistant-ui-adoption` and `playwright-assistant-smoke` are on `main`. Validates **deployed** protected Preview with **live generation** (**roadmap V4a**).
 
-| Check                                                            | Environment    | Pass? | Notes / date |
-| ---------------------------------------------------------------- | -------------- | ----- | ------------ |
-| Protected Preview URL; Assistant in nav; `/assistant` composer   | Vercel Preview | ☐     |              |
-| Multi-turn transcript scroll + sticky composer (desktop + 375px) | Preview        | ☐     |              |
-| Live generate with citations (smoke question)                    | Preview        | ☐     |              |
-| Citation/evidence presentation matches accepted design review    | Preview        | ☐     |              |
-| `npm run test:e2e` assistant spec green locally / CI             | Local / CI     | ☐     |              |
+| Check                                                                                                       | Environment    | Pass? | Notes / date                        |
+| ----------------------------------------------------------------------------------------------------------- | -------------- | ----- | ----------------------------------- |
+| Protected Preview URL; Assistant in nav; `/assistant` composer                                              | Vercel Preview | ☐     |                                     |
+| assistant-ui thread scroll + sticky composer (desktop + 375px)                                              | Preview        | ☐     |                                     |
+| Live generate with citations (smoke question)                                                               | Preview        | ☐     |                                     |
+| Grounded citation/evidence functionally correct; **subjective** visual polish noted for follow-up if needed | Preview        | ☐     | Defer polish debates until this row |
+| Stateless disclaimer visible; DevTools shows one POST per turn with `{ question }` only                     | Preview        | ☐     |                                     |
+| `npm run test:e2e` assistant spec green locally / CI                                                        | Local / CI     | ☐     |                                     |
 
 **Sign-off:** ☐ Pass — owner: __________ — date: __________ — Preview deployment URL (no secrets): __________ — commit tested: __________
 
@@ -102,42 +205,44 @@ Complete after `ux-refinement` and `playwright-assistant-smoke` are on `main`. V
 
 ---
 
-## Slice — design-review
+## Slice — theming-gate
 
 **Recommended authority:** Manual verification gate
 
-**Rationale:** Usability fixes need an agreed visual hierarchy before code churn. **Owner V2:** citation/evidence presentation decisions are **finalized here only** — not in Phase 3 functional verification.
+**Rationale:** Lightweight policy sign-off before deleting bespoke chat code — assistant-ui patterns + DESIGN.md, not a bespoke interface redesign.
 
-**Agent instruction:** Do not open implementation PRs for `ux-refinement` until this record is signed. No API or generation changes.
+**Agent instruction:** Do not open implementation PRs for `assistant-ui-adoption` until this record is signed. No dependency install required for this gate.
 
 **Prerequisites:** Phase 3 milestone complete.
 
-**Deliverables:** Completed [Design review record](#design-review-record) including accepted citation/evidence hierarchy; optional short bullet list in PR description for `ux-refinement` (no new long-lived diagnostic dirs required for routine polish).
+**Deliverables:** Completed [Theming gate record (lightweight)](#theming-gate-record-lightweight).
 
-**Non-goals:** Retrieval eval changes; production env toggles; absorbing Phase 3 functional defects (V3).
+**Non-goals:** Library comparison; pixel polish; API changes; production env toggles.
 
 ---
 
-## Slice — ux-refinement
+## Slice — assistant-ui-adoption
 
 **Recommended authority:** Open PR only
 
-**Rationale:** Address observed Preview usability without expanding backend scope.
+**Rationale:** Single merge-safe integration PR replacing bespoke shell with assistant-ui while preserving backend and grounded UX.
 
 **Agent instruction:** Do not merge. Stop after opening the PR.
 
-**Prerequisites:** `design-review` pass recorded.
+**Prerequisites:** `theming-gate` pass recorded.
 
-**Goal:** Improve transcript viewport utilisation, scrolling, composer layout, and citation/evidence presentation per accepted design review.
+**Goal:** Implement [Integration architecture](#integration-architecture-approved-direction); remove legacy assistant shell per [Retain / adapt / replace / remove](#retain--adapt--replace--remove).
 
 **Acceptance:**
 
-- `components/assistant/*` + `app/styles/assistant.css` only (plus tests touching UI helpers if needed).
-- Desktop + **375px** manual check on local or Preview.
+- Dependency: `@assistant-ui/react` (MIT) added; **no** `assistant-cloud` or `@assistant-ui/ai-sdk` unless blocker note documents otherwise.
+- `/assistant` uses assistant-ui Thread + Composer for enabled public surface; maintenance view unchanged.
+- `postAssistantGenerate` remains the only generate client; adapter unit tests enforce stateless POST body.
+- Grounded claims, citations, abstention, usage footer, evaluation disclosure behave as before functionally (rendering may differ visually per DESIGN.md).
 - `npm run lint`, `typecheck`, `test`, `format:check`, `build` green.
-- Stateless disclaimer and one-POST-per-turn behaviour unchanged (existing unit tests + manual DevTools spot-check).
+- No parallel legacy transcript implementation left in tree.
 
-**PR boundary:** No `lib/assistant/generation/**`, no API route contract changes, no `eval-cases.json`.
+**PR boundary:** No `lib/assistant/generation/**`, no API route contract changes, no `eval-cases.json`. UI/client adapter code under `components/assistant-ui/**`, `components/assistant/**` (wrappers only), `lib/assistant/client/**`, `lib/assistant/ui/**` as needed.
 
 ---
 
@@ -151,7 +256,7 @@ Complete after `ux-refinement` and `playwright-assistant-smoke` are on `main`. V
 
 **Prerequisites:** Phase 3 milestone complete.
 
-**PR boundary (owner V5 — flexible):** Ship **in the same PR as `ux-refinement`** or **in a separate PR** based on **implementation scope and reviewability** (not a fixed line-count gate). When combined, one PR must still be merge-safe on its own. When split, `playwright-assistant-smoke` may land before or after `ux-refinement`; if layout changes break selectors, update the spec in the UX PR.
+**PR boundary (owner V5):** Ship **in the same PR as `assistant-ui-adoption`** or **separate PR** based on **reviewability**. When split, may land before or after adoption; update selectors when Thread DOM changes.
 
 **Goal:** Add `e2e/` spec — submit question, loading state, mocked `POST /api/assistant/generate` success with `claims[]` and citation UI assertions; **no** live `DATABASE_URL` or OpenAI in CI.
 
@@ -163,11 +268,7 @@ Complete after `ux-refinement` and `playwright-assistant-smoke` are on `main`. V
 
 **Recommended authority:** Manual verification gate
 
-**Rationale:** Phase 3.1 exit requires human acceptance of the **deployed** protected Preview experience.
-
-**Agent instruction:** Fill [Preview owner acceptance record](#preview-owner-acceptance-record); no production re-enable.
-
-**Prerequisites:** `ux-refinement` on `main`; `playwright-assistant-smoke` on `main`.
+**Prerequisites:** `assistant-ui-adoption` on `main`; `playwright-assistant-smoke` on `main`.
 
 ---
 
@@ -175,17 +276,9 @@ Complete after `ux-refinement` and `playwright-assistant-smoke` are on `main`. V
 
 **Recommended authority:** Open PR only
 
-**Rationale:** Archive Phase 3.1; unblock Phase 4 entry.
+**Prerequisites:** `preview-owner-acceptance` pass; prior todos completed.
 
-**Agent instruction:** Do not merge. Stop after opening the PR.
-
-**Prerequisites:** `preview-owner-acceptance` pass; `design-review`, `ux-refinement`, `playwright-assistant-smoke` todos completed.
-
-**Deliverables:**
-
-- `# Shipped` note; move plan to `.cursor/plans/archive/2026-12-16-assistant-03-1-conversational-ux-refinement.plan.md`
-- Update [roadmap](./2026-10-30-assistant-roadmap.plan.md) Phase 3.1 **complete**; [04](./2026-10-30-assistant-04-production-reopening.plan.md) entry gate references archived 3.1 plan
-- Mark `plan-closure` completed
+**Deliverables:** `# Shipped` note; archive to `.cursor/plans/archive/2026-12-16-assistant-03-1-conversational-ux-refinement.plan.md`; update [roadmap](./2026-10-30-assistant-roadmap.plan.md) Phase 3.1 **complete**; [04](./2026-10-30-assistant-04-production-reopening.plan.md) entry gate references archived 3.1 plan.
 
 ---
 
@@ -193,13 +286,11 @@ Complete after `ux-refinement` and `playwright-assistant-smoke` are on `main`. V
 
 | Slice                      | Recommended authority    | Agent instruction                        |
 | -------------------------- | ------------------------ | ---------------------------------------- |
-| design-review              | Manual verification gate | Record pass; no implementation PR        |
-| ux-refinement              | Open PR only             | Do not merge. Stop after opening the PR. |
+| theming-gate               | Manual verification gate | Record pass; no implementation PR        |
+| assistant-ui-adoption      | Open PR only             | Do not merge. Stop after opening the PR. |
 | playwright-assistant-smoke | Open PR only             | Do not merge. Stop after opening the PR. |
 | preview-owner-acceptance   | Manual verification gate | Record pass; no production re-enable     |
 | plan-closure               | Open PR only             | Do not merge. Stop after opening the PR. |
-
-Repo default: **Open PR only** ([planning-standards.md](../standards/planning-standards.md#repo-default-when-no-plan-slice-applies)).
 
 ## Repository topology (default)
 
@@ -209,40 +300,38 @@ Integration branch: **`main`**. Each implementation slice branches from latest `
 
 ## Agent prompts (copy/paste for Cursor)
 
-### design-review
+### theming-gate
 
 ```text
 @.cursor/plans/2026-12-16-assistant-03-1-conversational-ux-refinement.plan.md
 
-Run slice design-review only. Do not start ux-refinement or playwright-assistant-smoke.
+Run slice theming-gate only. Do not start assistant-ui-adoption or playwright-assistant-smoke.
 
-Authority: Manual verification gate — complete Design review record only; no implementation PR.
+Authority: Manual verification gate — complete Theming gate record only; no implementation PR; do not npm install @assistant-ui/react.
 
-Topology: N/A (manual gate). Review against current origin/main unless recording a specific commit in Design review record.
+Prerequisites: Phase 3 milestone complete.
 
-Prerequisites: Phase 3 milestone complete (03 Verification record signed and 03 plan archived).
+Deliverables: signed lightweight Theming gate record; compatibility decisions B1–B4 already owner-approved in plan.
 
-Deliverables: signed Design review record with accepted direction for transcript viewport, scroll, composer, citation/evidence hierarchy. Confirm non-goals (no API/RAG/stateless contract changes).
-
-Verification: use /impeccable critique or polish as appropriate against DESIGN.md and docs/assistant/prior-art.md; document verdict in plan record.
+Verification: confirm DESIGN.md + assistant-ui primitive approach in plan record notes; no pre-integration polish cycle.
 ```
 
-### ux-refinement
+### assistant-ui-adoption
 
 ```text
 @.cursor/plans/2026-12-16-assistant-03-1-conversational-ux-refinement.plan.md
 
-Implement slice ux-refinement only. Do not change POST /api/assistant/generate, generation service, retrieval, ingest, or database schema.
+Implement slice assistant-ui-adoption only per Integration architecture. Do not change POST /api/assistant/generate, generation service, retrieval, ingest, or database schema. Do not adopt assistant-cloud or @assistant-ui/ai-sdk.
 
 Authority: Open PR only — open PR; do not merge.
 
 Topology: start from latest origin/main; branch represents only this slice; PR base must be main.
 
-Prerequisites: design-review pass recorded in Design review record.
+Prerequisites: theming-gate pass recorded.
 
-Deliverables: presentation fixes per accepted design review (transcript viewport, scrolling, composer, citation/evidence hierarchy). Mark ux-refinement completed in plan frontmatter in this PR.
+Deliverables: assistant-ui LocalRuntime + adapter to postAssistantGenerate; portfolio-themed Thread; custom grounded assistant message; remove legacy bespoke transcript/composer components; mark assistant-ui-adoption completed in plan frontmatter in this PR.
 
-Verification: lint, typecheck, test, format:check, build; manual desktop + 375px; DevTools spot-check one POST per turn unchanged.
+Verification: lint, typecheck, test, format:check, build; adapter test for stateless { question }; manual desktop + 375px; DevTools one POST per turn.
 ```
 
 ### playwright-assistant-smoke
@@ -250,7 +339,7 @@ Verification: lint, typecheck, test, format:check, build; manual desktop + 375px
 ```text
 @.cursor/plans/2026-12-16-assistant-03-1-conversational-ux-refinement.plan.md
 
-Implement slice playwright-assistant-smoke only — OR combine with ux-refinement in one PR when scope and reviewability warrant (owner V5).
+Implement slice playwright-assistant-smoke only — OR combine with assistant-ui-adoption in one PR when scope and reviewability warrant (owner V5).
 
 Authority: Open PR only — open PR; do not merge.
 
@@ -272,13 +361,11 @@ Run slice preview-owner-acceptance only.
 
 Authority: Manual verification gate — complete Preview owner acceptance record; do not re-enable production.
 
-Topology: N/A (manual gate). Test protected Vercel Preview deployment; record commit tested from origin/main.
+Prerequisites: assistant-ui-adoption and playwright-assistant-smoke merged on main.
 
-Prerequisites: ux-refinement and playwright-assistant-smoke merged on main.
+Deliverables: signed Preview owner acceptance record; mark preview-owner-acceptance completed in frontmatter when pass (docs-only PR allowed).
 
-Deliverables: signed Preview owner acceptance record on protected Vercel Preview; mark preview-owner-acceptance completed in frontmatter when pass (docs-only PR allowed).
-
-Verification: complete Preview owner acceptance record checklist; desktop + 375px on Preview; confirm playwright-assistant-smoke green on recorded commit.
+Verification: complete checklist including stateless POST spot-check; desktop + 375px on Preview.
 ```
 
 ### plan-closure
@@ -303,8 +390,8 @@ Verification: npm run validate:plans.
 
 ## Resumption checklist (Phase 3.1)
 
-1. Confirm Phase 3 **milestone complete** — do not start 3.1 before merged 03 `plan-closure`.
-2. Run `design-review` → record accepted direction.
-3. `ux-refinement` PR(s) → `playwright-assistant-smoke` on `main`.
+1. Confirm Phase 3 **milestone complete**.
+2. Run `theming-gate` → record accepted direction + blocker disposition.
+3. `assistant-ui-adoption` PR(s) → `playwright-assistant-smoke` on `main`.
 4. `preview-owner-acceptance` on protected Preview.
 5. `plan-closure` → archive; then Phase 4 `reopening-checklist` is unblocked ([04 plan](./2026-10-30-assistant-04-production-reopening.plan.md)).
