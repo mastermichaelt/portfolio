@@ -91,7 +91,7 @@ PortfolioChatModelAdapter.run:
        - Primary readable text: answer.answer_text (or equivalent public prose field)
        - Structured payload: AssistantPublicAnswer + AssistantPublicUsage on **native message metadata**
          (no parallel client store for answer envelope)
-  4. Map errors to assistant-ui error UX (no silent fallback generation)
+  4. Map failures to assistant-ui **native error message** UX (no silent fallback); **Phase 3 parity:** user question remains in thread; **no usage footer** on error ([03 Verification record](./archive/2026-10-29-assistant-03-conversational-ui.plan.md#verification-record) error row)
 ```
 
 **Preferred runtime:** [`LocalRuntime`](https://www.assistant-ui.com/docs/runtimes/custom/local) + single `ChatModelAdapter`. **Do not** introduce `ExternalStoreRuntime` or any parallel message/answer store — grounded payload lives on assistant-ui **message metadata** only.
@@ -113,7 +113,7 @@ assistant-ui enables edit, regenerate, and branching by default. **Owner-approve
 
 **Request lifecycle (behaviour, not bespoke infrastructure):** After adoption, in-flight `postAssistantGenerate` calls must abort on runtime cancel; cleared or superseded threads must not apply late responses. Implement via assistant-ui lifecycle + adapter — **do not** retain `transcript-request-guard` or custom epoch refs for parity.
 
-Adapter contract tests (required): assert `postAssistantGenerate` receives **only** the current question string when the thread contains multiple user/assistant pairs; add cases for abort-on-reset and ignored stale responses (migrate coverage from `tests/assistant-single-flight.test.ts`).
+Adapter contract tests (required): assert `postAssistantGenerate` receives **only** the current question string when the thread contains multiple user/assistant pairs; add cases for abort-on-reset and ignored stale responses (migrate coverage from `tests/assistant-single-flight.test.ts`). Error adapter mapping: surfaced via assistant-ui error state without usage metadata on failed turns.
 
 ### Presentation layering
 
@@ -202,16 +202,17 @@ Complete before `assistant-ui-adoption` implementation PRs. **Lightweight gate**
 
 ## Preview owner acceptance record
 
-Complete after `assistant-ui-adoption` and `playwright-assistant-smoke` are on `main`. Validates **deployed** protected Preview with **live generation** (**roadmap V4a**). **Exit requires satisfactory usability** (thread-first layout, scroll/composer ergonomics, readable grounded answers) — not functional correctness alone. Resolve subjective design gaps here via owner judgment; optional **additional Open PR only** polish PRs on `main` before `plan-closure` when Preview finds gaps — still Phase 3.1, not Phase 4.
+Complete after `assistant-ui-adoption` and `playwright-assistant-smoke` are on `main`. Validates **deployed** protected Preview with **live generation** ([roadmap **V4** (a) — protected Preview live generation](./2026-10-30-assistant-roadmap.plan.md#resolved-owner-decisions-2026-12-16--verification-and-phasing)). **Exit requires satisfactory usability** (thread-first layout, scroll/composer ergonomics, readable grounded answers) — not functional correctness alone. Resolve subjective design gaps here via owner judgment; optional **additional Open PR only** polish PRs on `main` before `plan-closure` when Preview finds gaps — still Phase 3.1, not Phase 4.
 
-| Check                                                                                            | Environment    | Pass? | Notes / date |
-| ------------------------------------------------------------------------------------------------ | -------------- | ----- | ------------ |
-| Protected Preview URL; Assistant in nav; `/assistant` composer                                   | Vercel Preview | ☐     |              |
-| **Usability:** thread viewport, scroll follow, sticky composer feel acceptable (desktop + 375px) | Preview        | ☐     |              |
-| Live generate with citations (smoke question)                                                    | Preview        | ☐     |              |
-| Grounded citation/evidence **readable**; hierarchy/density **owner-acceptable** on Preview       | Preview        | ☐     |              |
-| Stateless disclaimer visible; DevTools shows one POST per turn with `{ question }` only          | Preview        | ☐     |              |
-| `npm run test:e2e` assistant spec green locally / CI                                             | Local / CI     | ☐     |              |
+| Check                                                                                                                                                            | Environment      | Pass? | Notes / date |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ----- | ------------ |
+| Protected Preview URL; Assistant in nav; `/assistant` composer                                                                                                   | Vercel Preview   | ☐     |              |
+| **Usability:** thread viewport, scroll follow, sticky composer feel acceptable (desktop + 375px)                                                                 | Preview          | ☐     |              |
+| Live generate with citations (smoke question)                                                                                                                    | Preview          | ☐     |              |
+| Grounded citation/evidence **readable**; hierarchy/density **owner-acceptable** on Preview                                                                       | Preview          | ☐     |              |
+| Stateless disclaimer visible; DevTools shows one POST per turn with `{ question }` only                                                                          | Preview          | ☐     |              |
+| **Error path (Phase 3 parity):** failed generate → assistant-ui error UX; **user question retained**; **no usage footer** (manual: simulated failure or offline) | Preview or Local | ☐     |              |
+| `npm run test:e2e` assistant spec green locally / CI                                                                                                             | Local / CI       | ☐     |              |
 
 **Sign-off:** ☐ Pass — owner: __________ — date: __________ — Preview deployment URL (no secrets): __________ — commit tested: __________
 
@@ -252,7 +253,8 @@ Complete after `assistant-ui-adoption` and `playwright-assistant-smoke` are on `
 - Dependency: `@assistant-ui/react` (MIT) only — **no** `assistant-cloud`, `@assistant-ui/ai-sdk`, or `ai` without **explicit owner approval** recorded in session/plan.
 - `/assistant` uses assistant-ui Thread + Composer for enabled public surface; maintenance view unchanged.
 - `postAssistantGenerate` remains the only generate client; adapter unit tests enforce stateless POST body and request lifecycle (abort on clear/cancel; no stale UI updates).
-- Grounded claims, citations, abstention, usage footer, evaluation disclosure behave as before functionally (rendering may differ visually per DESIGN.md).
+- Grounded claims, citations, abstention, usage footer on **success only**, evaluation disclosure behave as before functionally (rendering may differ visually per DESIGN.md).
+- **Error path (roadmap V3 — do not weaken Phase 3):** assistant-ui native error presentation; **user question retained** in thread; **no usage footer** on error — parity with [03 Verification record error row](./archive/2026-10-29-assistant-03-conversational-ui.plan.md#verification-record) (manual verify on adoption PR; re-checked on Preview acceptance).
 - `npm run lint`, `typecheck`, `test`, `format:check`, `build` green.
 - No parallel legacy transcript implementation left in tree.
 
