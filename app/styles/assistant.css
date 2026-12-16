@@ -21,8 +21,35 @@
   min-height: min(70vh, 40rem);
 }
 
-.assistant-shell--chat:has(.assistant-transcript) {
+.assistant-shell--chat:has(.assistant-transcript),
+.assistant-shell--chat:has(.assistant-aui-viewport) {
   max-height: min(70vh, 40rem);
+}
+
+.assistant-aui-thread {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  gap: var(--gap-lg);
+}
+
+.assistant-aui-viewport {
+  flex: 1 1 auto;
+}
+
+.assistant-aui-composer-footer {
+  flex-shrink: 0;
+}
+
+.assistant-message-prose--user p {
+  margin: 0;
+  color: var(--fg);
+  line-height: 1.55;
+}
+
+.assistant-cancel {
+  min-height: 44px;
 }
 
 .assistant-transcript {
@@ -199,7 +226,8 @@
 }
 
 @media (max-width: 600px) {
-  .assistant-shell--chat:has(.assistant-transcript) {
+  .assistant-shell--chat:has(.assistant-transcript),
+  .assistant-shell--chat:has(.assistant-aui-viewport) {
     min-height: calc(100dvh - 11rem);
     max-height: calc(100dvh - 11rem);
   }
