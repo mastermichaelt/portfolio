@@ -7,7 +7,7 @@ todos:
     status: completed
   - id: assistant-ui-adoption
     content: "PR: @assistant-ui/react integration — replace bespoke transcript/composer shell; retain generate client, grounded rendering, evaluation/maintenance behaviour; delete legacy assistant UI components"
-    status: pending
+    status: completed
   - id: playwright-assistant-smoke
     content: "PR: e2e /assistant smoke — mocked POST /api/assistant/generate; no live DATABASE_URL or OpenAI in CI (roadmap O3, moved from Phase 4)"
     status: pending

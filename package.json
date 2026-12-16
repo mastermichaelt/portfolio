@@ -50,6 +50,7 @@
     "renovate:freshness-poll": "renovate-workflow freshness-poll"
   },
   "dependencies": {
+    "@assistant-ui/react": "^0.15.40",
     "@gsap/react": "^2.1.2",
     "drizzle-orm": "^0.45.4",
     "gsap": "^3.15.1",
