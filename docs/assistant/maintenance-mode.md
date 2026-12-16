@@ -2,7 +2,7 @@
 
 Disable **public** grounded generation on `/assistant` and `POST /api/assistant/generate` without touching Neon retrieval data, evaluation history, or operator scripts.
 
-**Production policy (roadmap O2):** Keep public assistant **off** until Phase 4 operational acceptance and explicit operator re-enable — [04 production reopening](../../.cursor/plans/2026-10-30-assistant-04-production-reopening.plan.md). Set `ASSISTANT_PUBLIC_ENABLED=true` only on environments where you intend to exercise the full visitor surface.
+**Production policy (roadmap O2):** On **production**, keep public assistant **off** (`ASSISTANT_PUBLIC_ENABLED` omitted or `false`) through Phase 4 **`operational-acceptance` part 1** ([pre-reopen readiness](../../.cursor/plans/2026-10-30-assistant-04-production-reopening.plan.md#operational-acceptance-record)). Re-enable requires **separate operator approval** and explicit `ASSISTANT_PUBLIC_ENABLED=true` redeploy; the slice marks **`completed` only after part 2** post-enable verification — [production reopening sequence](../../.cursor/plans/2026-10-30-assistant-04-production-reopening.plan.md#production-reopening-sequence). Set `true` on local/preview where you exercise the full visitor surface.
 
 ## Flag
 
@@ -74,7 +74,7 @@ open http://localhost:3000/assistant
 3. **Preview:** set `ASSISTANT_PUBLIC_ENABLED=true` **and** the same assistant `DATABASE_URL`, `OPENAI_API_KEY`, and `OPENAI_PROJECT_ID` (if applicable) as Production — shared Neon corpus; see [assistant-database.md](./assistant-database.md#hosted-environments-vercel-preview-and-production).
 4. Redeploy Preview (or wait for the next deployment) so functions receive new env values.
 
-**Re-open public generation:** set `ASSISTANT_PUBLIC_ENABLED=true` for the target environment and redeploy. See [2026-10-30-assistant-04-production-reopening.plan.md](../../.cursor/plans/2026-10-30-assistant-04-production-reopening.plan.md).
+**Re-open public generation (production):** After pre-reopen readiness is recorded and the operator explicitly approves, set production `ASSISTANT_PUBLIC_ENABLED=true` and redeploy; complete part 2 post-enable verification before marking `operational-acceptance` complete. Full checklist: [04 production reopening](../../.cursor/plans/2026-10-30-assistant-04-production-reopening.plan.md).
 
 ## API contract (maintenance active)
 
