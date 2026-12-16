@@ -199,6 +199,8 @@ Complete after `ux-refinement` and `playwright-assistant-smoke` are on `main`. V
 | preview-owner-acceptance   | Manual verification gate | Record pass; no production re-enable     |
 | plan-closure               | Open PR only             | Do not merge. Stop after opening the PR. |
 
+Repo default: **Open PR only** ([planning-standards.md](../standards/planning-standards.md#repo-default-when-no-plan-slice-applies)).
+
 ## Repository topology (default)
 
 Integration branch: **`main`**. Each implementation slice branches from latest `origin/main`; PR base **`main`**.
@@ -215,6 +217,8 @@ Integration branch: **`main`**. Each implementation slice branches from latest `
 Run slice design-review only. Do not start ux-refinement or playwright-assistant-smoke.
 
 Authority: Manual verification gate — complete Design review record only; no implementation PR.
+
+Topology: N/A (manual gate). Review against current origin/main unless recording a specific commit in Design review record.
 
 Prerequisites: Phase 3 milestone complete (03 Verification record signed and 03 plan archived).
 
@@ -268,9 +272,13 @@ Run slice preview-owner-acceptance only.
 
 Authority: Manual verification gate — complete Preview owner acceptance record; do not re-enable production.
 
+Topology: N/A (manual gate). Test protected Vercel Preview deployment; record commit tested from origin/main.
+
 Prerequisites: ux-refinement and playwright-assistant-smoke merged on main.
 
 Deliverables: signed Preview owner acceptance record on protected Vercel Preview; mark preview-owner-acceptance completed in frontmatter when pass (docs-only PR allowed).
+
+Verification: complete Preview owner acceptance record checklist; desktop + 375px on Preview; confirm playwright-assistant-smoke green on recorded commit.
 ```
 
 ### plan-closure
