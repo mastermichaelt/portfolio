@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useRef } from "react";
+
 import { AuiIf, MessagePrimitive, useAuiState } from "@assistant-ui/react";
 
 import { abstentionMessage } from "@/lib/assistant/ui/attribution-copy";
@@ -9,9 +11,20 @@ import { AssistantMessageBody } from "@/components/assistant/AssistantMessageBod
 import { AssistantUsageFooter } from "@/components/assistant/AssistantUsageFooter";
 
 function PortfolioAssistantMessageSuccess() {
+  const focusRef = useRef<HTMLDivElement>(null);
   const payload = useAuiState((state) =>
     readPortfolioGroundedMetadata(state.message.metadata?.custom),
   );
+  const shouldFocus = useAuiState(
+    (state) =>
+      state.message.isLast && state.message.status?.type === "complete",
+  );
+
+  useEffect(() => {
+    if (shouldFocus && payload) {
+      focusRef.current?.focus();
+    }
+  }, [shouldFocus, payload]);
 
   if (!payload) {
     return null;
@@ -20,7 +33,12 @@ function PortfolioAssistantMessageSuccess() {
   const { answer, usage } = payload;
 
   return (
-    <>
+    <div
+      ref={focusRef}
+      tabIndex={-1}
+      className="assistant-answer-focus"
+      aria-live="polite"
+    >
       {answer.abstained ? (
         <div
           className="assistant-callout assistant-callout--abstain"
@@ -32,7 +50,7 @@ function PortfolioAssistantMessageSuccess() {
       ) : null}
       <AssistantMessageBody claims={answer.claims} />
       <AssistantUsageFooter usage={usage} />
-    </>
+    </div>
   );
 }
 

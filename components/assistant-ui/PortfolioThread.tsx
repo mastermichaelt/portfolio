@@ -11,9 +11,8 @@ import {
 
 import type { EvaluationDisclosureConfig } from "@/lib/assistant/evaluation/disclosure-copy";
 
-import { AssistantSuggestedQuestions } from "@/components/assistant/AssistantSuggestedQuestions";
-
 import { PortfolioAssistantMessage } from "./PortfolioAssistantMessage";
+import { PortfolioSuggestedQuestions } from "./PortfolioSuggestedQuestions";
 import { PortfolioComposerFooter } from "./PortfolioComposerFooter";
 import { PortfolioComposerSend } from "./PortfolioComposerSend";
 import { PortfolioUserMessage } from "./PortfolioUserMessage";
@@ -44,8 +43,7 @@ export function PortfolioThread({
             citations when evidence supports them.
           </p>
         </header>
-        <AssistantSuggestedQuestions
-          disabled={false}
+        <PortfolioSuggestedQuestions
           onSelect={(value) => {
             aui.thread.composer().setText(value);
             aui.thread.composer().send();
@@ -53,7 +51,10 @@ export function PortfolioThread({
         />
       </ThreadPrimitive.Empty>
 
-      <ThreadPrimitive.Viewport className="assistant-transcript assistant-aui-viewport">
+      <ThreadPrimitive.Viewport
+        className="assistant-transcript assistant-aui-viewport"
+        aria-label="Conversation"
+      >
         <ThreadPrimitive.Messages components={messageComponents} />
       </ThreadPrimitive.Viewport>
 
