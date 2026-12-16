@@ -4,7 +4,7 @@ overview: Phase 3.1 — adopt MIT assistant-ui for the /assistant conversational
 todos:
   - id: theming-gate
     content: "Manual gate — DESIGN.md theming + grounded-message UX sign-off (citations/evidence/stateless copy) before assistant-ui integration PRs"
-    status: pending
+    status: completed
   - id: assistant-ui-adoption
     content: "PR: @assistant-ui/react integration — replace bespoke transcript/composer shell; retain generate client, grounded rendering, evaluation/maintenance behaviour; delete legacy assistant UI components"
     status: pending
@@ -189,14 +189,14 @@ Delete unreferenced legacy files when migration lands, including:
 
 Complete before `assistant-ui-adoption` implementation PRs. **Lightweight gate** — confirm integration policy, official LocalRuntime approach, and [DESIGN.md](../../DESIGN.md) alignment; **do not** run extensive design discovery pre-integration. **Subjective** visual choices are decided on **protected Preview**, not in this gate ([Preview owner acceptance](#preview-owner-acceptance-record)).
 
-| Item                                                                                                                  | Pass? | Notes / date     |
-| --------------------------------------------------------------------------------------------------------------------- | ----- | ---------------- |
-| Integration architecture + [compatibility decisions](#compatibility-decisions-owner-approved-2026-12-16) acknowledged | ☐     | Owner 2026-12-16 |
-| Use assistant-ui Thread/Composer **interaction patterns** + portfolio tokens (not a bespoke chat shell)               | ☐     |                  |
-| Grounded message uses metadata + existing citation helpers (functional parity, not pixel parity)                      | ☐     |                  |
-| Non-goals confirmed (no API/RAG/assistant-cloud/AI SDK runtime/streaming/tools)                                       | ☐     |                  |
+| Item                                                                                                                  | Pass? | Notes / date                                                                                                                                                                                                                                                                                                                                                                 |
+| --------------------------------------------------------------------------------------------------------------------- | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Integration architecture + [compatibility decisions](#compatibility-decisions-owner-approved-2026-12-16) acknowledged | ☑     | Owner 2026-12-16; B1–B4 recorded in plan; LocalRuntime + `PortfolioChatModelAdapter` approach verified against slice spec (no install this gate)                                                                                                                                                                                                                             |
+| Use assistant-ui Thread/Composer **interaction patterns** + portfolio tokens (not a bespoke chat shell)               | ☑     | 2026-12-16 — [`DESIGN.md`](../../DESIGN.md): semantic CSS + role tokens, hairlines/no elevation, amber focus rings; **B4**: extend [`app/styles/assistant.css`](../../app/styles/assistant.css) + portfolio primitives only — no Tailwind utility surface, no shadcn theme. Subjective spacing/hierarchy deferred to `preview-owner-acceptance` (no pre-integration polish). |
+| Grounded message uses metadata + existing citation helpers (functional parity, not pixel parity)                      | ☑     | 2026-12-16 — **B1** native message metadata for `AssistantPublicAnswer` + usage; retain [`lib/assistant/ui/*`](../../lib/assistant/ui/) helpers + custom Assistant message part per plan presentation layering; functional parity with Phase 3, not pixel parity                                                                                                             |
+| Non-goals confirmed (no API/RAG/assistant-cloud/AI SDK runtime/streaming/tools)                                       | ☑     | 2026-12-16 — Locked constraints unchanged: stateless `{ question }` POST, no generation/ingest changes, no `assistant-cloud` / `@assistant-ui/ai-sdk` / `ai`; `package.json` on reviewed commit has no `@assistant-ui/react` (expected until adoption PR)                                                                                                                    |
 
-**Sign-off:** ☐ Pass — reviewer: __________ — date: __________ — commit reviewed: __________
+**Sign-off:** ☑ Pass — reviewer: Michael T (owner) — date: 2026-12-16 — commit reviewed: `74567fdbaa1e1d385d41f16ce913534fa4d8bc6f` (`origin/main`)
 
 ---
 
