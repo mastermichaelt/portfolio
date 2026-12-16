@@ -24,11 +24,11 @@ isProject: false
 
 ## Reconciliation baseline
 
-| Field                              | Value                                                                                                                                                                                                  |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Reconciliation date**            | 2026-12-16                                                                                                                                                                                             |
-| **Reconciliation baseline commit** | `97c79cf2072131038b43e7db010d6ea677c3bbce` — merge of [PR #182](https://github.com/mastermichaelt/portfolio/pull/182) (fail-closed `ASSISTANT_PUBLIC_ENABLED`, nav visibility, Preview operating docs) |
-| **Prerequisite**                   | **Phase 3 milestone complete** — [03 Verification record](./2026-10-29-assistant-03-conversational-ui.plan.md#verification-record) signed off **and** 03 plan archived via merged **`plan-closure`**   |
+| Field                              | Value                                                                                                                                                                                                        |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Reconciliation date**            | 2026-12-16                                                                                                                                                                                                   |
+| **Reconciliation baseline commit** | `97c79cf2072131038b43e7db010d6ea677c3bbce` — merge of [PR #182](https://github.com/mastermichaelt/portfolio/pull/182) (fail-closed `ASSISTANT_PUBLIC_ENABLED`, nav visibility, Preview operating docs)       |
+| **Prerequisite**                   | **Phase 3 milestone complete** — [03 Verification record](./archive/2026-10-29-assistant-03-conversational-ui.plan.md#verification-record) signed off **and** 03 plan archived via merged **`plan-closure`** |
 
 **Relationship to Phase 3:** Phase 3 owns **functional** verification (stateless contract, grounding, abstention, live generate path) and closure. Phase 3.1 owns **presentation-only** gaps (owner **V2–V3**, [roadmap](./2026-10-30-assistant-roadmap.plan.md#resolved-owner-decisions-2026-12-16--verification-and-phasing)) — **not** a backlog for functional defects deferred from Phase 3. Citation/evidence **density and hierarchy** are decided only in **`design-review`**, not in Phase 3 sign-off.
 
