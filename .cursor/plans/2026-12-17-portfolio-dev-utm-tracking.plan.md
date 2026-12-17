@@ -16,7 +16,7 @@ todos:
     status: completed
   - id: posthog-dashboard-acquisition
     content: "portfolio: DEV.to acquisition on Product Health 1976872 + docs; MCP verification"
-    status: pending
+    status: completed
   - id: plan-closure
     content: "Docs-only archive after dashboard + host-scope slices"
     status: pending
@@ -25,7 +25,7 @@ isProject: false
 
 # Portfolio DEV.to outbound link tracking (active)
 
-Hub UTM injection, portfolio `site_landing`, and DEV re-sync are complete ([editorial-workflow#48](https://github.com/multipliers-dev/editorial-workflow/pull/48), [portfolio#190](https://github.com/mastermichaelt/portfolio/pull/190)). Remaining work is PostHog host isolation on shared project `423501`, then portfolio acquisition tiles on [Product Health `1976872`](https://us.posthog.com/project/423501/dashboard/1976872).
+Hub UTM injection, portfolio `site_landing`, and DEV re-sync are complete ([editorial-workflow#48](https://github.com/multipliers-dev/editorial-workflow/pull/48), [portfolio#190](https://github.com/mastermichaelt/portfolio/pull/190)). PostHog host isolation is complete, and portfolio acquisition tiles are live on [Product Health `1976872`](https://us.posthog.com/project/423501/dashboard/1976872). Remaining work is review and merge of the acquisition slice, then plan closure.
 
 **Do not change:** hub UTM injection, `site_landing` capture semantics, or DEV reconciliation.
 
@@ -104,6 +104,13 @@ Both products emit `site_landing` into project `423501`. Acquisition reporting m
 - `insight-query` spot-check per tile; docs in `README.md` / `docs/architecture/overview.md`.
 - Prerequisites: `codenames-acquisition-host-scope` complete; portfolio #190 deployed; DEV re-sync done.
 - Mark `posthog-dashboard-acquisition` `completed` in plan frontmatter in the same PR as docs.
+
+### Live verification — `posthog-dashboard-acquisition` (2026-12-17)
+
+- Created exactly four insights on dashboard `1976872` via the PostHog connector; IDs and short IDs recorded in [the analytics runbook](../../docs/analytics-workflow.md#live-verification-record--posthog-dashboard-acquisition-2026-12-17).
+- `execute-sql` on `system.insights` and `insight-get` confirm the saved host, environment, and UTM predicates. The funnel uses global host and production filters on both steps and an ordered 14-day conversion window.
+- `dashboard-get` confirms nine tiles total; all five original query definitions and layouts and the dashboard-wide filters are unchanged.
+- `insight-query` succeeded on all four new short IDs. No qualifying DEV landing traffic was present at verification; this is query/configuration verification, not a positive production click-through test.
 
 ---
 
