@@ -34,9 +34,9 @@ New portfolio acquisition insights must use:
 
 Global filter on these tiles: `analytics_environment = production`, last 30 days.
 
-## Acquisition section (DEV.to) — create on `1976872`
+## Acquisition section (DEV.to) — live on `1976872`
 
-Mirror Codenames dashboard `1601255` dev.to structure with portfolio host + production-exact filters. Attach new insights to dashboard **`1976872`** only (no new dashboard).
+The four insights mirror Codenames dashboard `1601255` dev.to structure with portfolio host + production-exact filters and are attached to dashboard **`1976872`** only.
 
 | Tile                                  | Query type | Series / steps                                               | Breakdown      | Math               |
 | ------------------------------------- | ---------- | ------------------------------------------------------------ | -------------- | ------------------ |
@@ -50,7 +50,7 @@ Mirror Codenames dashboard `1601255` dev.to structure with portfolio host + prod
 1. `analytics_environment` exact `production`
 2. `$host` exact `michaeltruong.ai`
 
-**Funnel:** apply the same `$host` and `analytics_environment` filters to **both** steps (on funnel-level properties and/or each step as needed so preview excludes Codenames traffic).
+**Funnel:** the global `$host` and `analytics_environment` filters apply to **both** steps. `utm_source = devto` applies only to `site_landing`; the ordered 14-day conversion window matches the Codenames funnel. This is directional attribution, not proof that a particular landing caused an outbound click.
 
 **Date range:** last 30 days (match existing Product Health tiles).
 
@@ -61,14 +61,19 @@ After creating or updating insights (PostHog MCP `insight-create` / `insight-upd
 1. `execute-sql` — `system.insights` saved `query` contains `michaeltruong.ai` and `production` for each new id; dashboard `1976872` still lists exactly five legacy insight ids above plus four new ones.
 2. `insight-query` per new `short_id` — runs without error (counts may be **0** until portfolio production serves `site_landing` with dev.to UTMs).
 
-Record insight ids and short ids in this table when live:
+### Live verification record — `posthog-dashboard-acquisition` (2026-12-17)
 
-| Tile                                  | id        | short_id  |
-| ------------------------------------- | --------- | --------- |
-| dev.to landing visitors               | _pending_ | _pending_ |
-| dev.to landings by link placement     | _pending_ | _pending_ |
-| dev.to landings by article            | _pending_ | _pending_ |
-| dev.to → outbound click (directional) | _pending_ | _pending_ |
+| Tile                                  | id         | short_id   |
+| ------------------------------------- | ---------- | ---------- |
+| dev.to landing visitors               | `15612709` | `nprWQGYj` |
+| dev.to landings by link placement     | `15612719` | `QQQRtwio` |
+| dev.to landings by article            | `15612720` | `DvaHO6FI` |
+| dev.to → outbound click (directional) | `15612721` | `iudn6icS` |
+
+- **Mutation:** four insights created via the PostHog connector (ChatGPT), attached only to dashboard `1976872`.
+- **Saved queries:** `execute-sql` on `system.insights` returned all four saved IDs with the portfolio host, production, and DEV source present; `insight-get` confirmed exact predicates, breakdowns, math, and funnel steps.
+- **Dashboard:** `dashboard-get` returned the five original insights plus four new ones, with original query definitions, layouts, and dashboard-wide filters unchanged.
+- **Execution:** `insight-query` succeeded for all four short IDs. Unique landing visitors = 0; breakdowns and funnel returned no rows at verification. A positive production click-through remains to be observed.
 
 ## Deployment gate
 
