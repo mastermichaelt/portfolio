@@ -52,6 +52,8 @@ Pages should keep depending on the repository interface so persistence is a swap
 
 Client-side PostHog (`$pageview`, `site_landing` with optional `utm_*` params from the URL, and `outbound_link` clicks) is initialized from `instrumentation-client.ts` when `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` is set. It does not go through `PortfolioRepository` and is not part of the content/storage abstraction.
 
+Shared PostHog project **`423501`** also receives Codenames events. Portfolio dashboards filter **`analytics_environment = production`** and, for acquisition tiles, **`$host = michaeltruong.ai`**. Operator runbook: [analytics-workflow.md](../analytics-workflow.md). Product Health dashboard: [`1976872`](https://us.posthog.com/project/423501/dashboard/1976872).
+
 ## Agent-native workflow
 
 Development standards, staged plans, and design-review tooling live under `.cursor/`. They shape how the site is built and reviewed; they are not imported by the production app. See [AGENTS.md](../../AGENTS.md) and [README.md](../../README.md).
