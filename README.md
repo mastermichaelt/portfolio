@@ -67,6 +67,7 @@ Code is open for learning and reference; portfolio copy and visual identity are 
 ## Documentation
 
 - [Architecture overview](docs/architecture/overview.md)
+- [Analytics workflow (PostHog)](docs/analytics-workflow.md)
 - [Design system](docs/design-system.md)
 - [Agent handbook](AGENTS.md)
 

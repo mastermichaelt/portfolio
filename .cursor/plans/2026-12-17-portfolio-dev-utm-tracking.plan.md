@@ -13,7 +13,7 @@ todos:
     status: completed
   - id: codenames-acquisition-host-scope
     content: "codenames-ai-guesser: verify/fix 1601255 + weekly review host isolation before portfolio prod deploy"
-    status: pending
+    status: completed
   - id: posthog-dashboard-acquisition
     content: "portfolio: DEV.to acquisition on Product Health 1976872 + docs; MCP verification"
     status: pending
@@ -41,7 +41,16 @@ Repo default: **Open PR only** ([planning-standards.md](../standards/planning-st
 
 ## Deployment gate
 
-Do **not** ship portfolio [#190](https://github.com/mastermichaelt/portfolio/pull/190) to production until **`codenames-acquisition-host-scope`** completes or PostHog MCP proves acquisition insights on Codenames [`1601255`](https://us.posthog.com/project/423501/dashboard/1601255) already filter to Codenames hosts.
+Portfolio [#190](https://github.com/mastermichaelt/portfolio/pull/190) `site_landing` may ship to production after **`codenames-acquisition-host-scope`** completes. **Cleared 2026-12-17** — live verification below.
+
+### Live verification — `codenames-acquisition-host-scope` (2026-12-17)
+
+| Check       | Result                                                                                                                                                                                                                                                                                          |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Mutation    | Four insights on dashboard [`1601255`](https://us.posthog.com/project/423501/dashboard/1601255) updated via PostHog connector (ChatGPT); tile ids unchanged (`9718853`, `9718857`, `9718858`, `9718859`)                                                                                        |
+| Saved query | Each includes `$host` ∈ `codenames-ai.com`, `www.codenames-ai.com`; `utm_source=devto` and production OR-missing preserved                                                                                                                                                                      |
+| Execution   | PostHog MCP read-back: `insight-query` on `3aiYUCxZ` → **7** aggregated unique landers (matches pre-update while portfolio host absent from live traffic)                                                                                                                                       |
+| Docs        | [codenames-ai-guesser `docs/analytics-workflow.md`](https://github.com/multipliers-dev/codenames-ai-guesser/blob/main/docs/analytics-workflow.md) live verification record; weekly-review Acquisition host scope in [PR #683](https://github.com/multipliers-dev/codenames-ai-guesser/pull/683) |
 
 ## Shared PostHog project 423501 — host isolation
 
