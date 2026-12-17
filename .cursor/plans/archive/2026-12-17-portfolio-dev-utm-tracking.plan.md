@@ -1,6 +1,6 @@
 ---
 name: Portfolio DEV UTM tracking
-overview: Hub UTM + site_landing + DEV re-sync shipped; Codenames host-scope prerequisite; portfolio Product Health acquisition tiles on 1976872.
+overview: Hub UTM, portfolio site_landing, DEV re-sync, Codenames host isolation, and portfolio Product Health acquisition tiles shipped; archived 2026-12-17.
 todos:
   - id: hub-trackable-host
     content: "editorial-workflow: Portfolio trackable host (#48)"
@@ -19,13 +19,26 @@ todos:
     status: completed
   - id: plan-closure
     content: "Docs-only archive after dashboard + host-scope slices"
-    status: pending
+    status: completed
 isProject: false
 ---
 
-# Portfolio DEV.to outbound link tracking (active)
+# Shipped
 
-Hub UTM injection, portfolio `site_landing`, and DEV re-sync are complete ([editorial-workflow#48](https://github.com/multipliers-dev/editorial-workflow/pull/48), [portfolio#190](https://github.com/mastermichaelt/portfolio/pull/190)). PostHog host isolation is complete, and portfolio acquisition tiles are live on [Product Health `1976872`](https://us.posthog.com/project/423501/dashboard/1976872). Remaining work is review and merge of the acquisition slice, then plan closure.
+**Archived 2026-12-17.** All implementation slices are merged and all plan todos are completed.
+
+- [Editorial Workflow #48](https://github.com/multipliers-dev/editorial-workflow/pull/48): registered the portfolio host for DEV.to UTM injection; re-synced the migration draft (5288632) and published networking-card article (5171339).
+- [Portfolio #190](https://github.com/mastermichaelt/portfolio/pull/190): added once-per-load `site_landing` with optional query-string UTMs; Vercel deployment succeeded.
+- [Codenames #683](https://github.com/multipliers-dev/codenames-ai-guesser/pull/683) and [Portfolio #192](https://github.com/mastermichaelt/portfolio/pull/192): isolated Codenames acquisition by host in dashboard `1601255` and the fortnightly review workflow; plan gate cleared. Portfolio #191 was closed as superseded, without merging.
+- [Portfolio #193](https://github.com/mastermichaelt/portfolio/pull/193): added four portfolio acquisition insights to dashboard `1976872`; all five legacy tiles and dashboard-wide filters unchanged; saved predicates and query execution verified. CI and plan validation passed.
+
+**Remaining observation (not a blocking execution slice):** Positive DEV.to attribution requires a reader landing on the production portfolio with `utm_source=devto` and, for the directional funnel, clicking an outbound link. The four queries executed successfully but had no qualifying traffic at verification. No positive end-to-end attribution is claimed.
+
+Operational reference: [Portfolio analytics workflow](../../../docs/analytics-workflow.md) and [Product Health dashboard](https://us.posthog.com/project/423501/dashboard/1976872).
+
+# Portfolio DEV.to outbound link tracking
+
+Hub UTM injection, portfolio `site_landing`, and DEV re-sync are complete ([editorial-workflow#48](https://github.com/multipliers-dev/editorial-workflow/pull/48), [portfolio#190](https://github.com/mastermichaelt/portfolio/pull/190)). PostHog host isolation is complete, and portfolio acquisition tiles are live on [Product Health `1976872`](https://us.posthog.com/project/423501/dashboard/1976872). The acquisition slice merged in [portfolio#193](https://github.com/mastermichaelt/portfolio/pull/193). This plan is historical.
 
 **Do not change:** hub UTM injection, `site_landing` capture semantics, or DEV reconciliation.
 
@@ -37,7 +50,7 @@ Hub UTM injection, portfolio `site_landing`, and DEV re-sync are complete ([edit
 | posthog-dashboard-acquisition    | Open PR only          | Do not merge. Stop after opening the PR. |
 | plan-closure                     | Open PR only          | Do not merge. Stop after opening the PR. |
 
-Repo default: **Open PR only** ([planning-standards.md](../standards/planning-standards.md#repo-default-when-no-plan-slice-applies)).
+Repo default: **Open PR only** ([planning-standards.md](../../standards/planning-standards.md#repo-default-when-no-plan-slice-applies)).
 
 ## Deployment gate
 
@@ -107,7 +120,7 @@ Both products emit `site_landing` into project `423501`. Acquisition reporting m
 
 ### Live verification — `posthog-dashboard-acquisition` (2026-12-17)
 
-- Created exactly four insights on dashboard `1976872` via the PostHog connector; IDs and short IDs recorded in [the analytics runbook](../../docs/analytics-workflow.md#live-verification-record--posthog-dashboard-acquisition-2026-12-17).
+- Created exactly four insights on dashboard `1976872` via the PostHog connector; IDs and short IDs recorded in [the analytics runbook](../../../docs/analytics-workflow.md#live-verification-record--posthog-dashboard-acquisition-2026-12-17).
 - `execute-sql` on `system.insights` and `insight-get` confirm the saved host, environment, and UTM predicates. The funnel uses global host and production filters on both steps and an ordered 14-day conversion window.
 - `dashboard-get` confirms nine tiles total; all five original query definitions and layouts and the dashboard-wide filters are unchanged.
 - `insight-query` succeeded on all four new short IDs. No qualifying DEV landing traffic was present at verification; this is query/configuration verification, not a positive production click-through test.
@@ -138,7 +151,7 @@ After `codenames-acquisition-host-scope` and `posthog-dashboard-acquisition` mer
 ### codenames-acquisition-host-scope
 
 ```text
-@.cursor/plans/2026-12-17-portfolio-dev-utm-tracking.plan.md
+@.cursor/plans/archive/2026-12-17-portfolio-dev-utm-tracking.plan.md
 
 Implement slice codenames-acquisition-host-scope only. Do not start posthog-dashboard-acquisition, plan-closure, or portfolio dashboard work. Do not archive the plan.
 
@@ -154,7 +167,7 @@ Verification: insight-query shows Codenames host isolation; npm test as needed f
 ### posthog-dashboard-acquisition
 
 ```text
-@.cursor/plans/2026-12-17-portfolio-dev-utm-tracking.plan.md
+@.cursor/plans/archive/2026-12-17-portfolio-dev-utm-tracking.plan.md
 
 Implement slice posthog-dashboard-acquisition only. Do not start plan-closure. Prerequisites: codenames-acquisition-host-scope complete; portfolio #190 deployed; DEV re-sync done.
 
@@ -170,7 +183,7 @@ Verification: insight-query per new tile; existing five tiles unchanged; npm tes
 ### plan-closure
 
 ```text
-@.cursor/plans/2026-12-17-portfolio-dev-utm-tracking.plan.md
+@.cursor/plans/archive/2026-12-17-portfolio-dev-utm-tracking.plan.md
 
 Implement plan-closure only after codenames-acquisition-host-scope and posthog-dashboard-acquisition are merged.
 
