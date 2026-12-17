@@ -13,7 +13,7 @@ todos:
     status: completed
   - id: codenames-acquisition-host-scope
     content: "codenames-ai-guesser: verify/fix 1601255 + weekly review host isolation before portfolio prod deploy"
-    status: pending
+    status: completed
   - id: posthog-dashboard-acquisition
     content: "portfolio: DEV.to acquisition on Product Health 1976872 + docs; MCP verification"
     status: pending
