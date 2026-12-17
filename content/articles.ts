@@ -136,7 +136,7 @@ export const articles: Article[] = [
     relatedProjectSlug: "editorial-workflow",
     line: "evals",
   },
-  // Authority (5)
+  // Authority (6)
   {
     slug: "agent-plans-authority-handoffs",
     title: "The agent plan had every step except where to stop",
@@ -168,6 +168,16 @@ export const articles: Article[] = [
     year: 2026,
     tags: ["ai", "agents", "workflow", "governance"],
     url: "https://dev.to/michaeltruong/git-said-the-commit-succeeded-my-hooks-never-ran-49e2",
+    line: "authority",
+  },
+  {
+    slug: "migrating-ai-prototype-architecture-drift",
+    title: "Migrating an AI prototype without letting the architecture drift",
+    summary:
+      "Strict TypeScript application code still depended on JavaScript generation scripts until executable dependency checks could enforce boundaries while legacy violations were cleared.",
+    year: 2026,
+    tags: ["ai", "programming", "typescript", "webdev"],
+    url: "https://dev.to/michaeltruong/migrating-an-ai-prototype-without-letting-the-architecture-drift-3apo",
     line: "authority",
   },
   {

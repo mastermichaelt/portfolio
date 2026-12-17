@@ -40,6 +40,8 @@ export const PUBLISHED_ARTICLE_HUB_FILES = {
     "we-made-our-agent-plans-portable-then-we-had-to-make-them-verifiable.md",
   "hook-availability-was-split-from-product-enforcement-after-silent-skip":
     "hook-availability-was-split-from-product-enforcement-after-silent-skip.md",
+  "migrating-ai-prototype-architecture-drift":
+    "migrating-an-ai-prototype-without-letting-the-architecture-drift.md",
   "the-retrieval-pipeline-worked-the-product-question-remained":
     "the-retrieval-pipeline-worked-the-product-question-remained.md",
   "records-first-chart-second-the-sankey-disagreed":
