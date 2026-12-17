@@ -50,7 +50,7 @@ Pages should keep depending on the repository interface so persistence is a swap
 
 ## Analytics
 
-Client-side PostHog (pageviews + outbound link clicks) is initialized from `instrumentation-client.ts` when `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` is set. It does not go through `PortfolioRepository` and is not part of the content/storage abstraction.
+Client-side PostHog (`$pageview`, `site_landing` with optional `utm_*` params from the URL, and `outbound_link` clicks) is initialized from `instrumentation-client.ts` when `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` is set. It does not go through `PortfolioRepository` and is not part of the content/storage abstraction.
 
 ## Agent-native workflow
 
