@@ -203,7 +203,7 @@ export const articles: Article[] = [
     lineLead: true,
     argument: "You still have to define where agent work stops.",
   },
-  // Measurement (3)
+  // Measurement (4)
   {
     slug: "active-players-which-sessions-counted",
     title: "Active players looked real until we asked which sessions counted",
@@ -236,6 +236,17 @@ export const articles: Article[] = [
     year: 2026,
     tags: ["ai", "testing", "architecture"],
     url: "https://dev.to/michaeltruong/model-experiments-became-an-architectural-stress-test-3gc0",
+    relatedProjectSlug: "codenames-ai",
+    line: "measurement",
+  },
+  {
+    slug: "from-product-analytics-to-production-ai-observability",
+    title: "From product analytics to production AI observability",
+    summary:
+      "PostHog and pipeline KPIs already answered product questions; OpenTelemetry and Langfuse added trace layers without replacing them.",
+    year: 2026,
+    tags: ["ai", "analytics", "typescript"],
+    url: "https://dev.to/michaeltruong/from-product-analytics-to-production-ai-observability-4d4",
     relatedProjectSlug: "codenames-ai",
     line: "measurement",
   },

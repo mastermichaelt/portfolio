@@ -26,6 +26,8 @@ export const PUBLISHED_ARTICLE_HUB_FILES = {
     "schema-first-valid-json-wasnt-enough.md",
   "experiment-repos-need-first-class-retirement-semantics":
     "experiment-repos-need-first-class-retirement-semantics.md",
+  "from-product-analytics-to-production-ai-observability":
+    "from-product-analytics-to-production-ai-observability.md",
   "persist-game-state-not-ephemeral-ui-intent":
     "persist-game-state-not-ephemeral-ui-intent.md",
   "agent-portability-does-not-require-centralizing-methodology-behind-mcp":
