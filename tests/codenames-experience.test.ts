@@ -118,10 +118,10 @@ describe("codenames scroll experience content", () => {
     const expected = articles
       .filter((article) => article.relatedProjectSlug === "codenames-ai")
       .map((article) => article.url);
-    expect(expected).toHaveLength(6);
+    expect(expected).toHaveLength(7);
 
     const reports = codenamesExperience.doors.reasoning.reports;
-    expect(reports).toHaveLength(6);
+    expect(reports).toHaveLength(7);
     expect(new Set(reports.map((report) => report.url))).toEqual(
       new Set(expected),
     );
@@ -129,7 +129,9 @@ describe("codenames scroll experience content", () => {
     expect(
       reports.some((report) => /The board came back/i.test(report.title)),
     ).toBe(true);
-    expect(codenamesExperience.doors.reasoning.title).toBe("Six field reports");
+    expect(codenamesExperience.doors.reasoning.title).toBe(
+      "Seven field reports",
+    );
   });
 
   it("carries the corrected Solo description on the experience door", () => {
