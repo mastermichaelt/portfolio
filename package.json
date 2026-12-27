@@ -81,7 +81,7 @@
     "pg": "^8.23.1",
     "prettier": "^3.10.3",
     "qrcode": "^1.5.4",
-    "sharp": "^0.35.5",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"
