@@ -50,4 +50,13 @@ Historical detail remains in [archived scroll-craft baseline](../experiments/arc
 
 ## Adoption path
 
-New motion runtimes or registries enter production only through the asset-driven motion programme: Phase 1 evaluation → Phase 2 prototypes (**G1**) → Phase 3 production (**G2**) → optional Phase 5 promotion (**G3**). See [roadmap](../../.cursor/plans/2027-01-01-asset-driven-motion-roadmap.plan.md).
+New motion runtimes or registries enter production through the asset-driven motion programme:
+
+1. **Phase 1** — ecosystem evaluation ([motion-01](../../.cursor/plans/2027-01-01-motion-01-ecosystem-discovery.plan.md))
+2. **Phase 2** — isolated prototypes and **G1** direction record ([motion-02](../../.cursor/plans/2027-01-01-motion-02-visual-exploration.plan.md))
+3. **Phase 3** — production integration and **G2** merge gate ([motion-03](../../.cursor/plans/2027-01-01-motion-03-articles-production.plan.md))
+4. **Phase 5** — broader adoption **assessment** that precedes **G3** and informs whether to promote primitives ([motion-05](../../.cursor/plans/2027-01-01-motion-05-adoption-assessment.plan.md))
+
+**G3** is not executed inside Phase 5. Promotion of named primitives into [`docs/design-system.md`](../design-system.md) and [`AGENTS.md`](../../AGENTS.md) occurs only through **separately authorised follow-on PR(s)** after the assessment, per [roadmap human gates](../../.cursor/plans/2027-01-01-asset-driven-motion-roadmap.plan.md#human-approval-gates).
+
+See [roadmap](../../.cursor/plans/2027-01-01-asset-driven-motion-roadmap.plan.md) for phase order and gates.

@@ -28,6 +28,8 @@ isProject: false
 
 # Archived — paused indefinitely
 
+> **Superseded as operational guidance (2027-01-01).** Scroll-choreography, GSAP-as-default, and **Official GSAP AI Skills** instructions in this plan are **historical context only** — not current agent or engineering policy. **Current direction:** [asset-driven motion ADR](../../../docs/decisions/asset-driven-motion-design.md). **Active enhancement rules:** [client motion enhancement](../../../docs/decisions/client-motion-enhancement.md). The body below is preserved unchanged except for link repairs to relocated experiment docs.
+
 **Archived 2026-10-16.** The cinematic homepage redesign initiative is **paused indefinitely** by intentional product/design decision—not because the engineering path failed.
 
 | Slice / artifact            | Outcome                                                                                                                                                                                                                              |
@@ -101,7 +103,7 @@ The **gsap-skills** marketplace plugin is installed in Cursor (cache under `~/.c
 | **gsap-plugins**                     | Only if design needs ScrollSmoother, SplitText, etc. (all free on npm post-Webflow)                       |
 | **gsap-frameworks** / **gsap-utils** | Secondary; Next.js specifics usually covered by gsap-react + repo patterns                                |
 
-**Repo authority still wins for product constraints:** [AGENTS.md § Scroll runtime](AGENTS.md) (ScrollTrigger as single scroll runtime; SSR resolved floor; reduced-motion / focus / print escapes per [scroll-craft baseline](docs/experiments/scroll-craft-baseline.md)). Official skills inform API usage; portfolio patterns in [`components/projects/codenames-choreography.ts`](components/projects/codenames-choreography.ts) and [`components/home/MethodReveal.tsx`](components/home/MethodReveal.tsx) inform architecture.
+**Repo authority still wins for product constraints:** [AGENTS.md § Scroll runtime](AGENTS.md) (ScrollTrigger as single scroll runtime; SSR resolved floor; reduced-motion / focus / print escapes per [archived scroll-craft baseline](../../../docs/experiments/archive/scroll-craft-baseline.md)). Official skills inform API usage; portfolio patterns in [`components/projects/codenames-choreography.ts`](components/projects/codenames-choreography.ts) and [`components/home/MethodReveal.tsx`](components/home/MethodReveal.tsx) inform architecture.
 
 **Visual direction:** Impeccable (`/impeccable`, in-repo [`.cursor/skills/impeccable/`](.cursor/skills/impeccable/)) for typography and layout; GSAP skills for motion implementation.
 
@@ -166,7 +168,7 @@ Home styles: [`app/styles/home.css`](app/styles/home.css) (breakpoint `--home2-b
 
 ## Existing GSAP usage and animation architecture
 
-**Policy (authoritative):** [AGENTS.md § Scroll runtime](AGENTS.md) — **GSAP ScrollTrigger is the single production scroll runtime**; scroll-craft is **retired** ([`docs/experiments/scroll-craft-baseline.md`](docs/experiments/scroll-craft-baseline.md)).
+**Policy (authoritative):** [AGENTS.md § Scroll runtime](AGENTS.md) — **GSAP ScrollTrigger is the single production scroll runtime**; scroll-craft is **retired** ([`docs/experiments/archive/scroll-craft-baseline.md`](../../../docs/experiments/archive/scroll-craft-baseline.md)).
 
 ### Homepage (`MethodReveal`)
 
@@ -419,7 +421,7 @@ Docs-only slices (`creative-three-concepts`, `plan-closure`) and the **human gat
 **Tools and references**
 
 - **Impeccable** ([`.cursor/skills/impeccable/`](.cursor/skills/impeccable/)): use `/impeccable` **live** or shape/finish flows to produce **three genuinely distinct** directions (Impeccable’s “three variants / three axes” discipline — not three shades of the same layout). Ground in [PRODUCT.md](PRODUCT.md), [DESIGN.md](DESIGN.md), [docs/design-system.md](docs/design-system.md).
-- **scroll-craft methodology** ([docs/experiments/scroll-craft-baseline.md](docs/experiments/scroll-craft-baseline.md)): use **runtime-agnostic** creative constraints only — scope containment, SSR-resolved floor before arming, portfolio **hard** reduced-motion floor, no load-bearing copy hidden in CSS-only cues, keyboard `:focus-within` and print settles for any armed hide, pin discipline on mobile (Codenames: mobile = native document). **Do not** reintroduce the retired engine, `data-sc-*` devices, or vendored scroll-craft assets.
+- **scroll-craft methodology** ([docs/experiments/archive/scroll-craft-baseline.md](../../../docs/experiments/archive/scroll-craft-baseline.md)): use **runtime-agnostic** creative constraints only — scope containment, SSR-resolved floor before arming, portfolio **hard** reduced-motion floor, no load-bearing copy hidden in CSS-only cues, keyboard `:focus-within` and print settles for any armed hide, pin discipline on mobile (Codenames: mobile = native document). **Do not** reintroduce the retired engine, `data-sc-*` devices, or vendored scroll-craft assets.
 - **GSAP skills:** read **gsap-scrolltrigger**, **gsap-react**, **gsap-timeline** while storyboarding scroll beats (verify global install per section above).
 - **Polish reference:** webfueled.dev — scroll pacing, transition confidence, typographic restraint vs spectacle; adapt to portfolio amber budget and evidence tone.
 

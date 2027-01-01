@@ -3,7 +3,7 @@
 > **Historical — superseded (2027-01-01).** scroll-craft was a 2026 integration
 > spike only. The vendored engine and its production footprint were removed in 2026;
 > GSAP ScrollTrigger consumers on `main` are scheduled for retirement in
-> [motion phase 0](../../.cursor/plans/2027-01-01-motion-00-scroll-retirement.plan.md).
+> [motion phase 0](../../../.cursor/plans/2027-01-01-motion-00-scroll-retirement.plan.md).
 >
 > **Current direction:** [asset-driven motion ADR](../../decisions/asset-driven-motion-design.md).
 > **Active methodology:** [client motion enhancement](../../decisions/client-motion-enhancement.md)
@@ -11,6 +11,9 @@
 >
 > Engine-specific mechanics below (`--sc-p`, `data-sc-*`, `html.sc-ready`, `mount(root)`)
 > are provenance only. Do not reintroduce the engine or its devices.
+>
+> **Link note:** Paths to removed experiment files (`ScrollCraftMethodReveal`, `scrollcraft.css`,
+> scroll-craft e2e/tests, `public/vendor/scrollcraft`) are **historical** — not live repo links.
 
 Integration-only spike. It establishes whether [scroll-craft](https://github.com/nateherkai/scroll-craft)
 can coexist with this portfolio's architecture, and it deliberately does **not**
@@ -25,14 +28,14 @@ exploration afterwards, not a scroll-driven homepage.
 
 ## 1. The integration boundary
 
-| Layer                 | Decision                                                                                                                                                                                                                 |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Engine                | Vendored verbatim to [`public/vendor/scrollcraft/scrollcraft.js`](../../public/vendor/scrollcraft/scrollcraft.js), hash-pinned. Provenance: [`vendor/scrollcraft/PROVENANCE.md`](../../vendor/scrollcraft/PROVENANCE.md) |
-| Delivery              | `<Script src="/vendor/scrollcraft/scrollcraft.js" strategy="afterInteractive">`. **Served, never imported**                                                                                                              |
-| Mount                 | [`components/experiments/ScrollCraftMethodReveal.tsx`](../../components/experiments/ScrollCraftMethodReveal.tsx) calls `ScrollCraft.mount(root)` against one element                                                     |
-| Scope                 | `[data-scrollcraft-scope]`, authored on the existing `.home2-method` section. Nothing else is reachable                                                                                                                  |
-| Styling               | [`app/styles/scrollcraft.css`](../../app/styles/scrollcraft.css), a hand-scoped subset of the engine's device rules. The upstream stylesheet is **not** vendored                                                         |
-| Repository interfaces | Untouched. Nothing in `domain/`, `repositories/`, `lib/` or `content/` knows scroll-craft exists                                                                                                                         |
+| Layer                 | Decision                                                                                                                                         |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Engine                | Vendored verbatim to `public/vendor/scrollcraft/scrollcraft.js` (removed), hash-pinned. Provenance: `vendor/scrollcraft/PROVENANCE.md` (removed) |
+| Delivery              | `<Script src="/vendor/scrollcraft/scrollcraft.js" strategy="afterInteractive">`. **Served, never imported**                                      |
+| Mount                 | `components/experiments/ScrollCraftMethodReveal.tsx` (removed) called `ScrollCraft.mount(root)` against one element                              |
+| Scope                 | `[data-scrollcraft-scope]`, authored on the existing `.home2-method` section. Nothing else is reachable                                          |
+| Styling               | `app/styles/scrollcraft.css` (removed), a hand-scoped subset of the engine's device rules. The upstream stylesheet is **not** vendored           |
+| Repository interfaces | Untouched. Nothing in `domain/`, `repositories/`, `lib/` or `content/` knows scroll-craft exists                                                 |
 
 The engine is a leaf of one page, not an architectural dependency. Three
 properties make that true, and all three are asserted by tests:
@@ -79,14 +82,14 @@ letter-spacing }`, plus `::selection`, `:root { caret-color / accent-color }`,
 `:focus-visible`, `html { scroll-behavior: smooth }` and scrollbar theming.
 
 Importing it would replace this portfolio's typography and both themes, and it
-would outrank [`app/styles/`](../../app/styles) simply by loading later. So it is
+would outrank [`app/styles/`](../../../app/styles) simply by loading later. So it is
 not vendored. `app/styles/scrollcraft.css` carries the device rules this slice
 needs, expressed in this portfolio's own tokens, and records what was refused.
 
 **Consequence for the design exploration:** scroll-craft's design floor is not
 available here. Its _devices_ are. Any scroll-craft guidance that assumes
 `--sc-canvas`, `.sc-display`, `.sc-wrap`, `.sc-section` or `.sc-copy` has to be
-re-expressed in [`app/styles/tokens.css`](../../app/styles/tokens.css) terms.
+re-expressed in [`app/styles/tokens.css`](../../../app/styles/tokens.css) terms.
 
 ### 3.2 `data-sc-cue` cannot carry portfolio copy (blocking for that device)
 
@@ -106,13 +109,13 @@ neither property.
 
 ### 3.3 The two reduced-motion contracts disagree, and this repo's wins
 
-|                      | scroll-craft                                                                                   | this portfolio                                                                                                                            |
-| -------------------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Policy               | "Fewer and gentler, not zero." Cues still fade; translation collapses; clips are never fetched | A hard duration floor: `animation-duration / transition-duration: 0.01ms !important` on `*` ([`base.css:118`](../../app/styles/base.css)) |
-| Effect on this slice | a 220ms opacity fade                                                                           | instant, position-free appearance                                                                                                         |
+|                      | scroll-craft                                                                                   | this portfolio                                                                                                                               |
+| -------------------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Policy               | "Fewer and gentler, not zero." Cues still fade; translation collapses; clips are never fetched | A hard duration floor: `animation-duration / transition-duration: 0.01ms !important` on `*` ([`base.css:118`](../../../app/styles/base.css)) |
+| Effect on this slice | a 220ms opacity fade                                                                           | instant, position-free appearance                                                                                                            |
 
 The portfolio's floor is `!important` on `*`, so it wins, and
-[`tests/reduced-motion.test.ts`](../../tests/reduced-motion.test.ts) asserts it
+[`tests/reduced-motion.test.ts`](../../../tests/reduced-motion.test.ts) asserts it
 verbatim. `app/styles/scrollcraft.css` therefore contains no
 `prefers-reduced-motion` block and no `!important`: fighting the floor to restore
 upstream's 220ms would break a documented contract to make the motion _less_
@@ -202,7 +205,7 @@ HTML file. But all three of its findings are inert here:
 It also samples **per act**, so a page with one flow act gets 7 frames over the
 whole document rather than dense coverage of the interaction. The reveal's
 behaviour is therefore asserted in
-[`e2e/scrollcraft-method-reveal.spec.ts`](../../e2e/scrollcraft-method-reveal.spec.ts)
+`e2e/scrollcraft-method-reveal.spec.ts` (removed)
 instead, including its intermediate cascade state.
 
 ### 3.9 The engine has no unmount, and Next.js navigation destroys its DOM (defect found and fixed)
@@ -383,7 +386,7 @@ viewport per act — not for the method section in its current form.
 | Accessibility / reading order                 | ARIA table roles, `aria-labelledby`, six `role="row"` children and the ordinal sequence `01–04` asserted unchanged                                                                       |
 | Keyboard access                               | e2e tabs out of the header into the section and asserts the landed row is at opacity 1 (§3.5); removing the `:focus-within` rule fails it                                                |
 | Cross-route containment                       | e2e asserts `/projects`, `/articles`, `/about`, `/ecosystem` carry no scope element, no `data-sc-*`, no engine global and no script tag                                                  |
-| Engine integrity                              | `tests/scrollcraft-engine-integrity.test.ts` pins the sha256 and asserts the boundary rules                                                                                              |
+| Engine integrity                              | `tests/scrollcraft-engine-integrity.test.ts` (removed) pinned the sha256 and asserted the boundary rules                                                                                 |
 
 Not verified: a real phone. Headless Chrome cannot reproduce iOS touch scrolling
 or its video decoder. This slice loads no video, which removes the failure mode
