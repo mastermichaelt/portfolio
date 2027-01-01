@@ -14,6 +14,8 @@ The portfolio experimented with scroll-linked storytelling in three layers:
 
 Those approaches prioritized scroll progress as the primary navigation and comprehension model. Maintenance cost, accessibility edge cases, mobile pin discipline, and weak comprehension return relative to engineering effort led to retiring **bespoke scroll choreography as the default architecture**.
 
+The scroll-craft retrospective also surfaced an **abstraction-level mistake**: animation infrastructure was selected first and visual quality was pursued through bespoke choreography, instead of starting from compelling visual treatments.
+
 The portfolio is evolving toward **asset-driven motion**: curated visual assets, reusable motion primitives, and **explicit user-driven navigation**, with AI used for composition, integration, adaptation, and verification—not as a substitute for legible substance.
 
 Reference quality bar (not a spec): [dev-2026-yearbook](https://github.com/levelksk/dev-2026-yearbook) — provenance-first art, coherent metaphor, explicit paths, simple technology, strong human review.
@@ -25,6 +27,18 @@ Reference quality bar (not a spec): [dev-2026-yearbook](https://github.com/level
 Production experiences should present **substance first**; motion supports relationships, emphasis, or navigation—it does not gate reading.
 
 Phases 1–2 remain **independent evaluation stages** for ecosystems and visual direction. **Do not** prematurely standardize React Bits, Motion, Lottie, Rive, or another stack in this ADR.
+
+### 1a. Component-first, engine-second
+
+Durable evaluation and delivery principles (detail in [motion-01](../../.cursor/plans/2027-01-01-motion-01-ecosystem-discovery.plan.md) and [motion-02](../../.cursor/plans/2027-01-01-motion-02-visual-exploration.plan.md)):
+
+- **Prefer visually validated reusable components and curated assets** over bespoke animation infrastructure.
+- **Select the visual experience before selecting** its underlying animation engine.
+- **Use AI primarily** for adaptation, composition, integration, and verification of **proven** visual implementations—not for inventing entire motion systems from scratch.
+- **Validate aesthetic quality** (rendered browser evidence) before investing in production-grade engineering.
+- **Bespoke implementation** requires **demonstrated unmet needs** after evaluating existing components—not as the default starting point.
+
+This ADR does **not** mandate a specific component collection or runtime.
 
 ### 2. Retire scroll choreography as architectural default
 

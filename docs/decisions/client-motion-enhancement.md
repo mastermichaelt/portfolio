@@ -6,6 +6,8 @@
 
 Use this document when adding **optional** client-side motion on production routes. It does **not** prescribe a library, scroll-linked storytelling, or pin/scrub choreography.
 
+Programme evaluation is **component-first, engine-second** ([asset-driven motion ADR](./asset-driven-motion-design.md) §1a): prefer proven visual components and assets before bespoke infrastructure.
+
 ## Layering
 
 - **Server-resolved markup** in `app/` carries copy, hierarchy, and evidence structure.

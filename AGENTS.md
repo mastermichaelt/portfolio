@@ -96,7 +96,7 @@ Do not blur hook infrastructure with formatting ergonomics or CI. Each layer ans
 
 ### Motion design (asset-driven)
 
-**Direction:** [docs/decisions/asset-driven-motion-design.md](docs/decisions/asset-driven-motion-design.md) — curated assets, reusable motion primitives, explicit user-driven navigation. **Bespoke scroll choreography** (scroll-craft, ScrollTrigger pin/scrub case studies, archived homepage cinematic scroll acts) is **retired as architectural default**, not as a ban on all animation.
+**Direction:** [docs/decisions/asset-driven-motion-design.md](docs/decisions/asset-driven-motion-design.md) — curated assets, reusable motion primitives, explicit user-driven navigation; **component-first, engine-second** evaluation in Phases 1–2. **Bespoke scroll choreography** (scroll-craft, ScrollTrigger pin/scrub case studies, archived homepage cinematic scroll acts) is **retired as architectural default**, not as a ban on all animation.
 
 **Enhancement rules:** [docs/decisions/client-motion-enhancement.md](docs/decisions/client-motion-enhancement.md) — SSR floor, reduced motion, keyboard/print escapes, scope containment, no scroll hijacking by default. `domain/`, `repositories/`, and `content/` stay unaware of animation runtimes.
 
