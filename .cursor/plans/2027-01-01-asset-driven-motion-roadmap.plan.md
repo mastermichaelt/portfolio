@@ -17,7 +17,7 @@ isProject: false
 
 **Created:** 2027-01-01 (filename date = plan authorship).
 
-**Current phase:** **Awaiting G0** — planning artefacts delivered on [PR #205](https://github.com/mastermichaelt/portfolio/pull/205); **`plan-review` slice complete** in frontmatter; **G0** (human acceptance + merge of that PR) not satisfied until merge.
+**Current phase:** **Phase 0 — scroll retirement** — **G0 satisfied** ([PR #205](https://github.com/mastermichaelt/portfolio/pull/205) merged); **`phase-0-adr`** delivers direction record and audit inventory; remaining slices are implementation (home, Codenames, remove-gsap).
 
 **G0 vs `plan-review`:** The **`plan-review` todo** marks delivery of roadmap + child plans only. **G0** is the human gate accepting programme structure and merging the plan-only PR. Do not treat `plan-review: completed` as G0 satisfied.
 
@@ -66,7 +66,7 @@ Evolve the portfolio from **bespoke scroll choreography** toward **curated visua
 
 - Substance readable immediately; motion supports navigation or relationships.
 - Preserve **TEAM Portability** on `/articles`, canonical inventory (**26** articles; band counts **6 / 4 / 6 / 4 / 6** per [`tests/article-lines.test.ts`](../../tests/article-lines.test.ts)), and repository layering.
-- Record why **scroll choreography as architectural default** was retired ([scroll-craft baseline](../../docs/experiments/scroll-craft-baseline.md) retained as methodology only).
+- Record why **scroll choreography as architectural default** was retired ([ADR](../../docs/decisions/asset-driven-motion-design.md); [client motion enhancement](../../docs/decisions/client-motion-enhancement.md); [archived scroll-craft baseline](../../docs/experiments/archive/scroll-craft-baseline.md) for provenance only).
 
 ### Non-goals
 
@@ -99,7 +99,7 @@ Phase 0 exit + Phase 1 exit → Phase 2 → G1 → Phase 3 → G2 → Phase 4 (o
 
 | Phase | Name                           | Status                                                      | Implementation                                                     |
 | ----- | ------------------------------ | ----------------------------------------------------------- | ------------------------------------------------------------------ |
-| **0** | Scroll retirement & baseline   | **Queued** (starts after **G0**)                            | [motion-00](./2027-01-01-motion-00-scroll-retirement.plan.md)      |
+| **0** | Scroll retirement & baseline   | **In progress** (`phase-0-adr` + implementation slices)     | [motion-00](./2027-01-01-motion-00-scroll-retirement.plan.md)      |
 | **1** | Ecosystem & asset discovery    | Not started (`phase-1-ecosystem-brief` after `phase-0-adr`) | [motion-01](./2027-01-01-motion-01-ecosystem-discovery.plan.md)    |
 | **2** | Isolated visual exploration    | Not started                                                 | [motion-02](./2027-01-01-motion-02-visual-exploration.plan.md)     |
 | **3** | Articles production            | Not started                                                 | [motion-03](./2027-01-01-motion-03-articles-production.plan.md)    |
@@ -110,14 +110,14 @@ Phase 0 exit + Phase 1 exit → Phase 2 → G1 → Phase 3 → G2 → Phase 4 (o
 
 Entry/exit detail: child **Parent plan** tables. Summaries only:
 
-| Phase | Entry                                                             | Exit                                                                                                  |
-| ----- | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| **0** | **G0** — plan-only PR merged (human acceptance)                   | Choreography removed; GSAP deps gone when unused; retirement visuals; ADR on `main`                   |
-| **1** | **`phase-0-adr` on `main`** (may overlap Phase 0 tail; docs-only) | Evaluation doc with labelled shortlists; no root prod deps (Phase 1 exit independent of Phase 0 tail) |
-| **2** | **Phase 0 exit and Phase 1 exit**                                 | Isolated prototypes + **G1** direction record                                                         |
-| **3** | G1 + direction record                                             | Production `/articles` + **G2** (acceptance in child plan—**not deferrable** to Phase 4)              |
-| **4** | **G2**                                                            | Optional infra merged; does not redefine Phase 3 acceptance                                           |
-| **5** | **G2**                                                            | Adoption assessment doc; informs **G3**                                                               |
+| Phase | Entry                                                             | Exit                                                                                                                                                                                   |
+| ----- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **0** | **G0** — plan-only PR merged (human acceptance)                   | [Phase 0 exit checklist](./2027-01-01-motion-00-scroll-retirement.plan.md#phase-0-exit-checklist): choreography removed; GSAP deps gone when unused; retirement visuals; ADR on `main` |
+| **1** | **`phase-0-adr` on `main`** (may overlap Phase 0 tail; docs-only) | Evaluation doc with labelled shortlists; no root prod deps (Phase 1 exit independent of Phase 0 tail)                                                                                  |
+| **2** | **Phase 0 exit and Phase 1 exit**                                 | Isolated prototypes + **G1** direction record                                                                                                                                          |
+| **3** | G1 + direction record                                             | Production `/articles` + **G2** (acceptance in child plan—**not deferrable** to Phase 4)                                                                                               |
+| **4** | **G2**                                                            | Optional infra merged; does not redefine Phase 3 acceptance                                                                                                                            |
+| **5** | **G2**                                                            | Adoption assessment doc; informs **G3**                                                                                                                                                |
 
 ## Human approval gates
 
@@ -162,11 +162,11 @@ Roadmap `plan-closure` runs only when:
 
 ## What we are working on now
 
-|             |                                                                                                                                                              |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Now**     | **G0 pending** — [PR #205](https://github.com/mastermichaelt/portfolio/pull/205) plan review; `plan-review` delivery slice done                              |
-| **Next**    | After G0 merge: [motion-00](./2027-01-01-motion-00-scroll-retirement.plan.md) `phase-0-adr`; then Phase 0 implementation + optional Phase 1 research overlap |
-| **Blocked** | Phase 2 until **Phase 0 and Phase 1** exit; Phases 3–5 per gates                                                                                             |
+|             |                                                                                                                                                       |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Now**     | [motion-00](./2027-01-01-motion-00-scroll-retirement.plan.md) **`phase-0-adr`** and remaining Phase 0 implementation slices                           |
+| **Next**    | After `phase-0-adr` merge: optional [motion-01](./2027-01-01-motion-01-ecosystem-discovery.plan.md) docs-only overlap; home/Codenames/remove-gsap PRs |
+| **Blocked** | Phase 2 until **Phase 0 and Phase 1** exit; Phases 3–5 per gates                                                                                      |
 
 ## Recommended execution authority
 

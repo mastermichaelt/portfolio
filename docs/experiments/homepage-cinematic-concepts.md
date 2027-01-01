@@ -1,10 +1,10 @@
 # Homepage cinematic concepts
 
-**Status:** **Historical research only** — initiative **paused indefinitely** (archived 2026-10-16). Concept D — Singularity Wake was the recorded direction; exploration did not meet the desired visual quality. **Not active work.**  
+**Status:** **Superseded — historical research only** (archived 2026-10-16; direction retired 2027-01-01). Concept D — Singularity Wake did not meet the desired visual quality. **Do not use as implementation or agent guidance.** Current direction: [asset-driven motion ADR](../decisions/asset-driven-motion-design.md).  
 **Plan (archived):** [`.cursor/plans/archive/2026-10-15-homepage-cinematic-redesign.plan.md`](../../.cursor/plans/archive/2026-10-15-homepage-cinematic-redesign.plan.md)  
 **Prototype (unmerged):** branch `feat/home-hero-visual-prototype` / PR [#66](https://github.com/mastermichaelt/portfolio/pull/66) — closed without merge; `/experiments/home-hero-prototype` is not on `main`.  
-**Polish references:** [webfueled.dev](https://webfueled.dev) (scroll confidence, typographic scale over cinematic stills); [GetLayers — New Era](https://www.getlayers.ai/layer/new-era) (particle/WebGL scroll spectacle — see inspection below)  
-**Motion runtime (implementation):** GSAP + ScrollTrigger only ([`AGENTS.md`](../../AGENTS.md)); R3F/three/shaders as render layers synced to ScrollTrigger timelines, never a second scroll system.
+**Polish references (creative mood only):** [webfueled.dev](https://webfueled.dev); [GetLayers — New Era](https://www.getlayers.ai/layer/new-era) (inspection below).  
+**Motion runtime described in this doc:** Obsolete scroll-choreography model (GSAP ScrollTrigger pin/scrub + optional R3F). Not the portfolio standard after the ADR above.
 
 ## Replacement scope (creative canvas)
 
@@ -19,7 +19,7 @@ Engineering background informs **tone and narrative** (judgment, craft, live sys
 
 ## Methodology constraints (all concepts)
 
-Inherited from [scroll-craft baseline](scroll-craft-baseline.md) (runtime-agnostic only):
+Historical constraints (superseded for implementation by [client motion enhancement](../decisions/client-motion-enhancement.md); originally from [archived scroll-craft baseline](archive/scroll-craft-baseline.md)):
 
 | Constraint            | Creative implication                                                                                                                            |
 | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |

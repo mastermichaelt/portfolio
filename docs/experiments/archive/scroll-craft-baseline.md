@@ -1,22 +1,16 @@
 # scroll-craft integration baseline
 
-> **Status: retired (2026-10-02).** scroll-craft was an integration spike only.
-> The portfolio has since converged on **GSAP ScrollTrigger as its single scroll
-> runtime** (the Codenames case study, then the homepage method reveal), and the
-> vendored engine, its hand-scoped stylesheet (`app/styles/scrollcraft.css`), its
-> type shim and its integrity test were removed. The homepage reveal now lives in
-> [`components/home/MethodReveal.tsx`](../../components/home/MethodReveal.tsx) with
-> its escapes in [`app/styles/home.css`](../../app/styles/home.css); the Codenames
-> choreography in [`components/projects/codenames-choreography.ts`](../../components/projects/codenames-choreography.ts).
+> **Historical — superseded (2027-01-01).** scroll-craft was a 2026 integration
+> spike only. The vendored engine and its production footprint were removed in 2026;
+> GSAP ScrollTrigger consumers on `main` are scheduled for retirement in
+> [motion phase 0](../../.cursor/plans/2027-01-01-motion-00-scroll-retirement.plan.md).
 >
-> This document is kept as the **methodology record**: the a11y-escape discipline,
-> scope containment, reduced-motion contract and SSR-resolved/arm-on-mount model
-> below are runtime-agnostic and still govern every scroll device on the site.
-> The engine-specific mechanics (`--sc-p`, `data-sc-*`, `html.sc-ready`,
-> `mount(root)`, the no-unmount leak) describe the retired engine and are retained
-> for context, not as current behaviour. GSAP's `useGSAP` reverts and rebuilds on
-> every mount, which is precisely what removed the mount-once compromise §3.9
-> documents as the engine's sharpest edge.
+> **Current direction:** [asset-driven motion ADR](../../decisions/asset-driven-motion-design.md).
+> **Active methodology:** [client motion enhancement](../../decisions/client-motion-enhancement.md)
+> (runtime-agnostic rules extracted from this spike—not scroll-craft implementation patterns).
+>
+> Engine-specific mechanics below (`--sc-p`, `data-sc-*`, `html.sc-ready`, `mount(root)`)
+> are provenance only. Do not reintroduce the engine or its devices.
 
 Integration-only spike. It establishes whether [scroll-craft](https://github.com/nateherkai/scroll-craft)
 can coexist with this portfolio's architecture, and it deliberately does **not**

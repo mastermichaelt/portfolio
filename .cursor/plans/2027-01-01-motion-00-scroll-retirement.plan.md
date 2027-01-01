@@ -4,7 +4,7 @@ overview: Retire bespoke GSAP scroll choreography; restore conventional homepage
 todos:
   - id: phase-0-adr
     content: "PR: ADR + AGENTS/README/homepage-cinematic banner; scroll choreography default rejected"
-    status: pending
+    status: completed
   - id: phase-0-home-baseline
     content: "PR: remove MethodReveal; static home method; e2e; before/after renders"
     status: pending
@@ -24,15 +24,17 @@ isProject: false
 
 ## Parent plan
 
-|                    |                                                                                                         |
-| ------------------ | ------------------------------------------------------------------------------------------------------- |
-| **Parent roadmap** | [2027-01-01-asset-driven-motion-roadmap.plan.md](./2027-01-01-asset-driven-motion-roadmap.plan.md)      |
-| **Phase**          | **0** — Scroll retirement & production baseline                                                         |
-| **Entry criteria** | **G0** — plan-only PR merged to `main` (not `plan-review` delivery alone)                               |
-| **Dependencies**   | None for `phase-0-adr`; home/Codenames slices need ADR                                                  |
-| **Exit criteria**  | All slices below done; GSAP removed when unused; retirement visuals in PRs; roadmap Phase 0 row updated |
+|                    |                                                                                                                 |
+| ------------------ | --------------------------------------------------------------------------------------------------------------- |
+| **Parent roadmap** | [2027-01-01-asset-driven-motion-roadmap.plan.md](./2027-01-01-asset-driven-motion-roadmap.plan.md)              |
+| **Phase**          | **0** — Scroll retirement & production baseline                                                                 |
+| **Entry criteria** | **G0** — plan-only PR merged to `main` (not `plan-review` delivery alone)                                       |
+| **Dependencies**   | None for `phase-0-adr`; home/Codenames slices need ADR                                                          |
+| **Exit criteria**  | All slices below done; [Phase 0 exit checklist](#phase-0-exit-checklist) satisfied; roadmap Phase 0 row updated |
 
 ## Current-state evidence (audit)
+
+Primary production consumers — see [inventory](#scrollcraft-and-choreography-inventory-phase-0-adr-audit) for full disposition after `phase-0-adr`.
 
 | Asset                                                                                                      | Role                                                                        |
 | ---------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
@@ -41,9 +43,46 @@ isProject: false
 | [`components/projects/CodenamesCaseExperience.tsx`](../../components/projects/CodenamesCaseExperience.tsx) | Client arm + SSR markup                                                     |
 | [`app/styles/codenames-case.css`](../../app/styles/codenames-case.css)                                     | Large choreography-specific stylesheet (re-measure at slice start: `wc -l`) |
 | [`e2e/home-method-reveal.spec.ts`](../../e2e/home-method-reveal.spec.ts)                                   | GSAP contracts                                                              |
-| [`e2e/happy-path.spec.ts`](../../e2e/happy-path.spec.ts)                                                   | Codenames scroll states                                                     |
+| [`e2e/happy-path.spec.ts`](../../e2e/happy-path.spec.ts)                                                   | Codenames scroll experience assertions                                      |
 
-**Keep:** `.fade-in` in [`app/styles/components.css`](../../app/styles/components.css); [`tests/codenames-experience.test.ts`](../../tests/codenames-experience.test.ts) (content); theme/focus motion.
+**Keep:** `.fade-in` in [`app/styles/components.css`](../../app/styles/components.css); [`tests/codenames-experience.test.ts`](../../tests/codenames-experience.test.ts) (content); theme/focus motion; [`docs/decisions/client-motion-enhancement.md`](../../docs/decisions/client-motion-enhancement.md).
+
+## Scrollcraft and choreography inventory (`phase-0-adr` audit)
+
+Recorded 2027-01-01. **Disposition** assigns removal to Phase 0 implementation slices; this ADR slice does not delete code.
+
+| Location                                                                                                                                       | Kind              | Disposition                                                        |
+| ---------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- | ------------------------------------------------------------------ |
+| [`components/home/MethodReveal.tsx`](../../components/home/MethodReveal.tsx)                                                                   | Active production | **Remove** — `phase-0-home-baseline`                               |
+| [`app/(site)/page.tsx`](<../../app/(site)/page.tsx>) (`MethodReveal`, `data-method-reveal`)                                                    | Active production | **Remove / simplify** — `phase-0-home-baseline`                    |
+| [`app/styles/home.css`](../../app/styles/home.css) (method reveal escapes)                                                                     | Active stylesheet | **Simplify** after static method — `phase-0-home-baseline`         |
+| [`components/projects/codenames-choreography.ts`](../../components/projects/codenames-choreography.ts)                                         | Active production | **Delete** — `phase-0-codenames-baseline`                          |
+| [`components/projects/CodenamesCaseExperience.tsx`](../../components/projects/CodenamesCaseExperience.tsx)                                     | Active production | **Refactor** to conventional layout — `phase-0-codenames-baseline` |
+| [`app/styles/codenames-case.css`](../../app/styles/codenames-case.css) (pin/frame comments)                                                    | Active stylesheet | **Reduce** — `phase-0-codenames-baseline`                          |
+| `gsap`, `@gsap/react` in [`package.json`](../../package.json)                                                                                  | Dependencies      | **Remove** when zero imports — `phase-0-remove-gsap`               |
+| [`e2e/home-method-reveal.spec.ts`](../../e2e/home-method-reveal.spec.ts)                                                                       | Active test       | **Replace** with static home tests — `phase-0-home-baseline`       |
+| [`e2e/happy-path.spec.ts`](../../e2e/happy-path.spec.ts) (`codenames-ai scroll experience…`)                                                   | Active test       | **Update** for conventional case — `phase-0-codenames-baseline`    |
+| [`e2e/accessibility.spec.ts`](../../e2e/accessibility.spec.ts)                                                                                 | Active test       | **Keep** (axe); re-verify after retirement slices                  |
+| [`tests/reduced-motion.test.ts`](../../tests/reduced-motion.test.ts), [`tests/signature-motion.test.ts`](../../tests/signature-motion.test.ts) | Active test       | **Keep** (global motion floor / theme)                             |
+| [`tests/codenames-experience.test.ts`](../../tests/codenames-experience.test.ts)                                                               | Active test       | **Keep** (content contract)                                        |
+| [`docs/experiments/archive/scroll-craft-baseline.md`](../../docs/experiments/archive/scroll-craft-baseline.md)                                 | Historical doc    | **Archived** — superseded; ADR + `client-motion-enhancement`       |
+| [`docs/experiments/homepage-cinematic-concepts.md`](../../docs/experiments/homepage-cinematic-concepts.md)                                     | Historical doc    | **Banner retired** — ADR reference                                 |
+| [`.cursor/plans/archive/2026-10-15-homepage-cinematic-redesign.plan.md`](./archive/2026-10-15-homepage-cinematic-redesign.plan.md)             | Historical plan   | **Keep** in archive unchanged                                      |
+| `.gitignore` `/scrollcraft/`                                                                                                                   | Config            | **Keep** (local skill workspace; not production)                   |
+| No `vendor/scrollcraft`, `public/vendor/scrollcraft`, scroll-craft e2e/tests on `main`                                                         | Absent            | **N/A** — already removed                                          |
+
+**Active guidance updated in `phase-0-adr`:** [`AGENTS.md`](../../AGENTS.md), [`README.md`](../../README.md), [`docs/decisions/asset-driven-motion-design.md`](../../docs/decisions/asset-driven-motion-design.md), [`docs/decisions/client-motion-enhancement.md`](../../docs/decisions/client-motion-enhancement.md).
+
+## Phase 0 exit checklist
+
+Phase 0 is complete when **all** of the following hold (implementation slices—not the ADR PR alone):
+
+1. **No Scrollcraft-specific production or experimental implementation** on `main` (engine, `data-sc-*`, vendored assets — already absent; remaining GSAP choreography consumers removed).
+2. **No unused choreography dependencies** — `gsap` / `@gsap/react` removed from root `package.json` when import graph is empty.
+3. **No active agent guidance** recommending scroll-choreography as default ([`AGENTS.md`](../../AGENTS.md) aligned with ADR).
+4. **No obsolete tests** enforcing retired scroll-animation behaviour (`home-method-reveal` GSAP contracts; Codenames pin/scrub e2e expectations).
+5. **Historical references** clearly marked superseded (archived scroll-craft baseline, homepage cinematic concepts, archived plans).
+6. **Preserved:** canonical content and evidence hierarchy on home and Codenames; WCAG axe gate; reduced-motion floor; responsive behaviour verified with before/after renders per [M3](./2027-01-01-asset-driven-motion-roadmap.plan.md#cross-phase-decisions-locked-at-roadmap-level).
 
 ## Recommended execution authority
 
@@ -73,15 +112,15 @@ Integration branch **`main`**. Each slice: fresh branch from `origin/main`; PR b
 
 **Agent instruction:** Do not merge. Stop after opening the PR.
 
-**Goal:** `docs/decisions/asset-driven-motion-design.md`:
+**Goal:** Land durable direction and audit inventory:
 
-- Retired: **scroll choreography as architectural default** (scroll-craft → GSAP pin/scrub).
-- **GSAP:** remove from `package.json` only when no consumers (`phase-0-remove-gsap`); future use via vetted components allowed with evidence—not banned outright.
-- Retain runtime-agnostic rules from [`docs/experiments/scroll-craft-baseline.md`](../../docs/experiments/scroll-craft-baseline.md).
+- [`docs/decisions/asset-driven-motion-design.md`](../../docs/decisions/asset-driven-motion-design.md) — asset-driven motion; retire scroll choreography default; GSAP not permanently banned.
+- [`docs/decisions/client-motion-enhancement.md`](../../docs/decisions/client-motion-enhancement.md) — runtime-agnostic rules (extracted from archived scroll-craft baseline, not engine patterns).
+- Archive [`scroll-craft-baseline.md`](../../docs/experiments/archive/scroll-craft-baseline.md); [inventory](#scrollcraft-and-choreography-inventory-phase-0-adr-audit) and [exit checklist](#phase-0-exit-checklist) in this plan.
 
 **Files:** [`AGENTS.md`](../../AGENTS.md) (replace § Scroll runtime), [`README.md`](../../README.md), banner [`docs/experiments/homepage-cinematic-concepts.md`](../../docs/experiments/homepage-cinematic-concepts.md).
 
-**Acceptance:** Docs-only merge-safe.
+**Acceptance:** Docs-only merge-safe; no production code or dependency removal.
 
 ---
 
@@ -181,9 +220,9 @@ Authority: Open PR only — implement and open the PR; do not merge.
 
 Topology: start from latest origin/main; branch represents only this slice; PR base must be main.
 
-Deliverables: ADR; update AGENTS.md, README, banner homepage-cinematic-concepts. Mark phase-0-adr completed in motion-00 plan frontmatter in this PR.
+Deliverables: ADR + client-motion-enhancement; archive scroll-craft-baseline; scrollcraft/choreography inventory and Phase 0 exit checklist in motion-00 plan; update AGENTS.md, README, homepage-cinematic banner; update roadmap G0/phase status. Mark phase-0-adr completed in motion-00 plan frontmatter in this PR.
 
-Verification: format:check; roadmap Plan validation section if plan frontmatter edited.
+Verification: format:check; npm run validate:plans -- --repo-root /absolute/path/to/portfolio from cursor-team-marketplace; PR diff docs/plans only.
 ```
 
 ### phase-0-home-baseline

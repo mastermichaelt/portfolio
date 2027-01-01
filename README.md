@@ -10,7 +10,7 @@ Looking for the open-source engineering work? See [multipliers-dev/renovate-work
 
 - Next.js 16 (App Router), React 19, TypeScript
 - Tailwind CSS + layered brand tokens (`app/styles/`)
-- GSAP ScrollTrigger for scroll choreography (homepage method reveal, Codenames case study)
+- Transitional GSAP ScrollTrigger on homepage method reveal and Codenames case study (retiring in [motion phase 0](.cursor/plans/2027-01-01-motion-00-scroll-retirement.plan.md); direction: [asset-driven motion ADR](docs/decisions/asset-driven-motion-design.md))
 - Vitest + Playwright; ESLint + Prettier; Husky pre-commit
 - Deployed on Vercel; optional client-side PostHog analytics
 
@@ -42,14 +42,14 @@ Full command reference: [AGENTS.md](AGENTS.md).
 
 ## Routes
 
-| Route              | Purpose                                                                  |
-| ------------------ | ------------------------------------------------------------------------ |
-| `/`                | Homepage — two systems, career ledger, supporting work, selected writing |
-| `/projects`        | Case-study index                                                         |
-| `/projects/[slug]` | Case-study detail (Codenames AI includes scroll-driven narrative)        |
-| `/articles`        | DEV.to archive (external links)                                          |
-| `/ecosystem`       | Read-only workflow canvases over static ecosystem data                   |
-| `/about`           | Identity rail + numbered practice record                                 |
+| Route              | Purpose                                                                    |
+| ------------------ | -------------------------------------------------------------------------- |
+| `/`                | Homepage — two systems, career ledger, supporting work, selected writing   |
+| `/projects`        | Case-study index                                                           |
+| `/projects/[slug]` | Case-study detail (Codenames AI — choreography retiring in motion phase 0) |
+| `/articles`        | DEV.to archive (external links)                                            |
+| `/ecosystem`       | Read-only workflow canvases over static ecosystem data                     |
+| `/about`           | Identity rail + numbered practice record                                   |
 
 ## Agent-native development
 
@@ -67,6 +67,7 @@ Code is open for learning and reference; portfolio copy and visual identity are 
 ## Documentation
 
 - [Architecture overview](docs/architecture/overview.md)
+- [Asset-driven motion (ADR)](docs/decisions/asset-driven-motion-design.md)
 - [Analytics workflow (PostHog)](docs/analytics-workflow.md)
 - [Design system](docs/design-system.md)
 - [Agent handbook](AGENTS.md)
