@@ -94,37 +94,17 @@ Do not blur hook infrastructure with formatting ergonomics or CI. Each layer ans
 - Pages and UI should depend on `PortfolioRepository`, not on concrete storage adapters.
 - Staged multi-PR plans live under `.cursor/plans/`. Product roadmap stubs under `docs/plans/` are not execution plans unless promoted.
 
-### Scroll runtime (GSAP ScrollTrigger)
+### Motion design (asset-driven)
 
-**GSAP ScrollTrigger is the single production scroll runtime.** The Codenames AI
-case study (`/projects/codenames-ai`) and the homepage "two systems, one method"
-reveal both run on `gsap` + `@gsap/react`'s `useGSAP`, with `gsap.matchMedia()`
-for per-breakpoint and reduced-motion branches. `useGSAP` reverts every tween,
-ScrollTrigger and matchMedia branch on unmount and rebuilds on remount, so a
-client-side revisit gets the full experience with nothing left driving detached
-DOM.
+**Direction:** [docs/decisions/asset-driven-motion-design.md](docs/decisions/asset-driven-motion-design.md) — curated assets, reusable motion primitives, explicit user-driven navigation; **component-first, engine-second** evaluation in Phases 1–2. **Bespoke scroll choreography** (scroll-craft, ScrollTrigger pin/scrub case studies, archived homepage cinematic scroll acts) is **retired as architectural default**, not as a ban on all animation.
 
-- Scroll choreography is a **client** concern layered over server-rendered,
-  resolved markup. The SSR document is the floor the page degrades to with no JS
-  and under reduced motion; `PortfolioRepository`, `domain/`, `repositories/` and
-  `lib/` are unaware of the runtime.
-- Any device that hides content needs the escapes authored alongside it: a no-JS
-  settled state (do not hide in CSS — let the runtime apply the armed state so a
-  blocked runtime leaves content readable), a reduced-motion branch that never
-  arms, a `:focus-within` keyboard rescue, and an `@media print` settle. GSAP
-  writes the armed state as an inline style, so the focus/print escapes use
-  `!important` in CSS to override it (see `app/styles/home.css`).
-- `prefers-reduced-motion` stays governed by the global floor in
-  `app/styles/base.css`; matchMedia branches gate on
-  `(prefers-reduced-motion: no-preference)` so they never arm under reduce.
+**Enhancement rules:** [docs/decisions/client-motion-enhancement.md](docs/decisions/client-motion-enhancement.md) — SSR floor, reduced motion, keyboard/print escapes, scope containment, no scroll hijacking by default. `domain/`, `repositories/`, and `content/` stay unaware of animation runtimes.
 
-scroll-craft (the vendored `nateherkai/scroll-craft` engine) was an earlier
-homepage experiment, now **retired**: its runtime was migrated to GSAP and the
-engine, its hand-scoped stylesheet, type shim and integrity test were removed.
-The methodology it surfaced — the a11y-escape discipline above, scope
-containment, and the SSR-resolved/arm-on-mount contract — is retained as
-documentation in
-[docs/experiments/scroll-craft-baseline.md](docs/experiments/scroll-craft-baseline.md).
+**Programme:** [.cursor/plans/2027-01-01-asset-driven-motion-roadmap.plan.md](.cursor/plans/2027-01-01-asset-driven-motion-roadmap.plan.md). Phase 0 retires remaining GSAP consumers on production routes; **do not** add new scroll-choreography patterns in agent guidance.
+
+**GSAP (transitional on `main` until Phase 0 slices merge):** `components/home/MethodReveal.tsx` and `components/projects/codenames-choreography.ts` still use `gsap` + `@gsap/react` until [motion-00](.cursor/plans/2027-01-01-motion-00-scroll-retirement.plan.md) home/Codenames/remove-gsap slices land. **Future GSAP or other runtimes** require Phase 1–2 evidence and governance—not prohibited outright.
+
+**Historical only:** [docs/experiments/archive/scroll-craft-baseline.md](docs/experiments/archive/scroll-craft-baseline.md), [homepage cinematic concepts](docs/experiments/homepage-cinematic-concepts.md), [archived cinematic plan](.cursor/plans/archive/2026-10-15-homepage-cinematic-redesign.plan.md).
 
 ### Impeccable (design review)
 

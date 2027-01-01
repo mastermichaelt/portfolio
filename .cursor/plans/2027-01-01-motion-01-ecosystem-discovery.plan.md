@@ -1,6 +1,6 @@
 ---
 name: Motion phase 1 — ecosystem discovery
-overview: Portfolio-scoped research on motion runtimes, component sources, and asset pipelines—shortlists only; no production dependencies.
+overview: Component-first ecosystem discovery—collections, assets, effects, then engines; browser-evaluated shortlists; no production dependencies.
 todos:
   - id: phase-1-ecosystem-brief
     content: "PR: docs/experiments/motion-ecosystem-evaluation.md + asset governance template"
@@ -13,17 +13,49 @@ isProject: false
 
 # Motion phase 1 — ecosystem & asset discovery
 
+**Methodology:** **Component-first, engine-second** ([ADR §1a](../../docs/decisions/asset-driven-motion-design.md); roadmap [M6](../../.cursor/plans/2027-01-01-asset-driven-motion-roadmap.plan.md#cross-phase-decisions-locked-at-roadmap-level)).
+
 ## Parent plan
 
-|                    |                                                                                                                                       |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
-| **Parent roadmap** | [2027-01-01-asset-driven-motion-roadmap.plan.md](./2027-01-01-asset-driven-motion-roadmap.plan.md)                                    |
-| **Phase**          | **1** — Ecosystem & asset discovery                                                                                                   |
-| **Entry criteria** | **`phase-0-adr` merged to `main`** for `phase-1-ecosystem-brief` (may overlap remaining Phase 0 slices; docs-only per roadmap **M4**) |
-| **Dependencies**   | ADR on `main` before starting research; **Phase 2** requires full [motion-00](./2027-01-01-motion-00-scroll-retirement.plan.md) exit  |
-| **Exit criteria**  | Evaluation doc merged; labelled **candidate** shortlists; governance template; no root prod deps added                                |
+|                    |                                                                                                                                                                             |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Parent roadmap** | [2027-01-01-asset-driven-motion-roadmap.plan.md](./2027-01-01-asset-driven-motion-roadmap.plan.md)                                                                          |
+| **Phase**          | **1** — Ecosystem & asset discovery                                                                                                                                         |
+| **Entry criteria** | **`phase-0-adr` merged to `main`** for `phase-1-ecosystem-brief` (may overlap remaining Phase 0 slices; docs-only per roadmap **M4**)                                       |
+| **Dependencies**   | ADR on `main` before starting research; **Phase 2** requires full [motion-00](./2027-01-01-motion-00-scroll-retirement.plan.md) exit                                        |
+| **Exit criteria**  | Evaluation doc merged; **component-first** investigation complete; labelled **candidate** shortlists with browser-reviewed examples; governance template; no root prod deps |
 
-**Elaboration:** **Research-ready** — do not select winning stack here.
+**Elaboration:** **Research-ready** — component-first, engine-second per [ADR §1a](../../docs/decisions/asset-driven-motion-design.md). Do not select winning stack here.
+
+## Component-first investigation order
+
+Investigate in **priority order** (engines last):
+
+1. **Component collections** — React Bits, Magic UI, Motion Primitives, Aceternity UI (and peers surfaced during research).
+2. **Visual asset libraries** — LottieFiles, Rive Community, public-domain / museum collections.
+3. **Specialised visual effects** — shaders, canvas patterns, Codrops-style references.
+4. **Underlying animation engines** — Motion, GSAP, native CSS / View Transitions / Web Animations.
+
+Evaluate **working examples in rendered browsers**, not documentation, popularity, or feature matrices alone. **Adoption metrics** are supporting evidence, not a substitute for visual fit and interaction quality.
+
+### Shortlist record (per candidate example)
+
+For each shortlisted example, capture:
+
+| Field                    | Content                                                   |
+| ------------------------ | --------------------------------------------------------- |
+| Live demonstration URL   | Runnable demo or official preview                         |
+| Source URL               | Component repo, asset page, or pattern origin             |
+| Visual characteristics   | Aesthetic, motion temperament, density                    |
+| Interaction quality      | Navigation, input, mobile behaviour observed              |
+| TEAM Portability         | Fit for `/articles` band model and canonical inventory    |
+| Runtime and dependencies | What the example actually runs on                         |
+| Customisation effort     | Integration surface, theming, content swap                |
+| Accessibility            | Reduced motion, keyboard, contrast notes from observation |
+| Performance              | Load, jank, mobile impression                             |
+| Licensing                | Including Commons Clause and commercial-use flags         |
+
+Outputs remain **candidates, not decisions** until **G1** ([motion-02](./2027-01-01-motion-02-visual-exploration.plan.md)).
 
 ## Asset and component governance
 
@@ -67,17 +99,17 @@ Repo default: **Open PR only** ([planning-standards.md](../standards/planning-st
 
 **Agent instruction:** Do not merge. Stop after opening the PR.
 
-**Goal:** [`docs/experiments/motion-ecosystem-evaluation.md`](../../docs/experiments/motion-ecosystem-evaluation.md):
+**Goal:** [`docs/experiments/motion-ecosystem-evaluation.md`](../../docs/experiments/motion-ecosystem-evaluation.md) structured per [Component-first investigation order](#component-first-investigation-order):
 
-**Rows (minimum):** React Bits, Motion, Motion Primitives, Magic UI, Aceternity UI, Paper Shaders, LottieFiles, Rive, Codrops patterns, View Transition API, native CSS, public-domain collections.
+**Required coverage:** tiers 1–4 above (component collections through engines). Include additional peers only when browser review surfaces strong visual fit.
 
-**Columns:** Visual fit for `/articles`, Next App Router, TypeScript, **licence** (incl. Commons Clause), a11y/reduced-motion, bundle, maintenance, agent/registry ergonomics.
+**Evaluation method:** Open live demos/previews; record findings using the [shortlist record](#shortlist-record-per-candidate-example) table. Do not rank primarily on GitHub stars, npm downloads, or doc completeness.
 
-**Outputs:** Shortlists (engines, component sources, asset pipelines) labelled **candidates, not decisions**; notes from **live previews actually opened**.
+**Outputs:** Separate labelled shortlists for **components**, **assets**, **effects**, and **engines** — all **candidates, not decisions**; cross-links from each shortlist entry to observed demo URLs.
 
-**Optional gitignored:** `.agent-runs/motion-ecosystem/` for bundle sniff tests.
+**Optional gitignored:** `.agent-runs/motion-ecosystem/` for screenshots, bundle sniff tests, or review notes.
 
-**Acceptance:** No changes to [`package.json`](../../package.json) dependencies; no `/articles` route changes.
+**Acceptance:** Investigation follows component-first order; each shortlisted example has demo + source URLs and TEAM Portability notes; React Bits **MIT + Commons Clause** called out; no changes to [`package.json`](../../package.json) dependencies; no `/articles` route changes.
 
 ---
 
@@ -115,9 +147,9 @@ Authority: Open PR only — implement and open the PR; do not merge.
 
 Topology: start from latest origin/main; PR base must be main.
 
-Deliverables: motion-ecosystem-evaluation.md + governance field template; React Bits Commons Clause called out. Mark phase-1-ecosystem-brief completed in motion-01 plan frontmatter in this PR.
+Deliverables: motion-ecosystem-evaluation.md (component-first tiers 1–4, browser-reviewed shortlists, per-example record fields) + governance field template; React Bits Commons Clause called out. Follow ADR §1a and roadmap M6. Mark phase-1-ecosystem-brief completed in motion-01 plan frontmatter in this PR.
 
-Verification: format:check; docs-only.
+Verification: format:check; docs-only; confirm investigation order and shortlist fields in evaluation doc.
 ```
 
 ### plan-closure
