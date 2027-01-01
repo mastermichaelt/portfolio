@@ -30,7 +30,7 @@ Phases 1–2 remain **independent evaluation stages** for ecosystems and visual 
 
 ### 1a. Component-first, engine-second
 
-Durable evaluation and delivery principles (detail in [motion-01](../../.cursor/plans/2027-01-01-motion-01-ecosystem-discovery.plan.md) and [motion-02](../../.cursor/plans/2027-01-01-motion-02-visual-exploration.plan.md)):
+Durable evaluation and delivery principles (detail in [motion-01 § investigation order](../../.cursor/plans/2027-01-01-motion-01-ecosystem-discovery.plan.md#component-first-investigation-order) and [motion-02 § exploration methodology](../../.cursor/plans/2027-01-01-motion-02-visual-exploration.plan.md#exploration-methodology-component-first)):
 
 - **Prefer visually validated reusable components and curated assets** over bespoke animation infrastructure.
 - **Select the visual experience before selecting** its underlying animation engine.
@@ -38,7 +38,7 @@ Durable evaluation and delivery principles (detail in [motion-01](../../.cursor/
 - **Validate aesthetic quality** (rendered browser evidence) before investing in production-grade engineering.
 - **Bespoke implementation** requires **demonstrated unmet needs** after evaluating existing components—not as the default starting point.
 
-This ADR does **not** mandate a specific component collection or runtime.
+This ADR does **not** mandate a specific component collection or runtime. Execution detail lives in [motion-01](../../.cursor/plans/2027-01-01-motion-01-ecosystem-discovery.plan.md#component-first-investigation-order) (discovery order) and [motion-02](../../.cursor/plans/2027-01-01-motion-02-visual-exploration.plan.md#exploration-methodology-component-first) (prototype methodology); roadmap **[M6](../../.cursor/plans/2027-01-01-asset-driven-motion-roadmap.plan.md#cross-phase-decisions-locked-at-roadmap-level)**.
 
 ### 2. Retire scroll choreography as architectural default
 
@@ -94,7 +94,7 @@ These survive runtime retirement and apply to any future client motion:
 ### Negative / trade-offs
 
 - Short-term loss of scroll “spectacle” on homepage and Codenames until asset-driven replacements ship.
-- Phase 0 implementation PRs must supply before/after rendered evidence ([motion-00 M3](../../.cursor/plans/2027-01-01-asset-driven-motion-roadmap.plan.md)).
+- Phase 0 implementation PRs must supply before/after rendered evidence ([roadmap M3](../../.cursor/plans/2027-01-01-asset-driven-motion-roadmap.plan.md#cross-phase-decisions-locked-at-roadmap-level)).
 
 ### Follow-up (Phase 0 implementation slices—not this ADR PR)
 

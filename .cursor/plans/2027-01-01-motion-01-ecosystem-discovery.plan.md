@@ -13,6 +13,8 @@ isProject: false
 
 # Motion phase 1 — ecosystem & asset discovery
 
+**Methodology:** **Component-first, engine-second** ([ADR §1a](../../docs/decisions/asset-driven-motion-design.md); roadmap [M6](../../.cursor/plans/2027-01-01-asset-driven-motion-roadmap.plan.md#cross-phase-decisions-locked-at-roadmap-level)).
+
 ## Parent plan
 
 |                    |                                                                                                                                                                             |

@@ -103,7 +103,7 @@ The **gsap-skills** marketplace plugin is installed in Cursor (cache under `~/.c
 | **gsap-plugins**                     | Only if design needs ScrollSmoother, SplitText, etc. (all free on npm post-Webflow)                       |
 | **gsap-frameworks** / **gsap-utils** | Secondary; Next.js specifics usually covered by gsap-react + repo patterns                                |
 
-**Repo authority still wins for product constraints:** [AGENTS.md § Scroll runtime](AGENTS.md) (ScrollTrigger as single scroll runtime; SSR resolved floor; reduced-motion / focus / print escapes per [archived scroll-craft baseline](../../../docs/experiments/archive/scroll-craft-baseline.md)). Official skills inform API usage; portfolio patterns in [`components/projects/codenames-choreography.ts`](components/projects/codenames-choreography.ts) and [`components/home/MethodReveal.tsx`](components/home/MethodReveal.tsx) inform architecture.
+**Historical repo policy (2026; superseded 2027-01-01):** At authorship, [AGENTS.md § Scroll runtime](../../../AGENTS.md) was treated as the product-constraint authority (ScrollTrigger as single scroll runtime; SSR resolved floor; reduced-motion / focus / print escapes per [archived scroll-craft baseline](../../../docs/experiments/archive/scroll-craft-baseline.md)). **Superseded by** [asset-driven motion ADR](../../../docs/decisions/asset-driven-motion-design.md) and [client motion enhancement](../../../docs/decisions/client-motion-enhancement.md). Official GSAP skills below informed API usage only; references to [`codenames-choreography.ts`](../../../components/projects/codenames-choreography.ts) and [`MethodReveal.tsx`](../../../components/home/MethodReveal.tsx) describe **transitional** architecture on `main` at that time—not current policy.
 
 **Visual direction:** Impeccable (`/impeccable`, in-repo [`.cursor/skills/impeccable/`](.cursor/skills/impeccable/)) for typography and layout; GSAP skills for motion implementation.
 
@@ -168,7 +168,7 @@ Home styles: [`app/styles/home.css`](app/styles/home.css) (breakpoint `--home2-b
 
 ## Existing GSAP usage and animation architecture
 
-**Policy (authoritative):** [AGENTS.md § Scroll runtime](AGENTS.md) — **GSAP ScrollTrigger is the single production scroll runtime**; scroll-craft is **retired** ([`docs/experiments/archive/scroll-craft-baseline.md`](../../../docs/experiments/archive/scroll-craft-baseline.md)).
+**Historical policy (2026; superseded 2027-01-01):** This plan recorded [AGENTS.md § Scroll runtime](../../../AGENTS.md) as authoritative — **GSAP ScrollTrigger as the single production scroll runtime**; scroll-craft already **retired** ([`docs/experiments/archive/scroll-craft-baseline.md`](../../../docs/experiments/archive/scroll-craft-baseline.md)). **Superseded by** [asset-driven motion ADR](../../../docs/decisions/asset-driven-motion-design.md) (scroll-choreography default retired; **component-first, engine-second** for Phases 1–2).
 
 ### Homepage (`MethodReveal`)
 
