@@ -33,12 +33,20 @@ isProject: false
 | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Experience**    | Coherent direction; meaningful motion; desktop + mobile; light + dark; substantive content without interaction in first paint                                                                                                                            |
 | **Accessibility** | [`e2e/accessibility.spec.ts`](../../e2e/accessibility.spec.ts) clean on `/articles`; new controls covered; [`tests/reduced-motion.test.ts`](../../tests/reduced-motion.test.ts) for new classes; keyboard band index → content; focus during transitions |
-| **Performance**   | Baseline captured **before** implementation starts; post-change LCP/CLS/INP + JS weight on `/articles` documented; lazy/off-viewport motion                                                                                                              |
+| **Performance**   | **Baseline + regression thresholds** recorded **before** coding (see below); post-change LCP/CLS/INP + JS weight measured against those thresholds; lazy/off-viewport motion                                                                             |
 | **Responsive**    | E2e at mobile + desktop for new layout                                                                                                                                                                                                                   |
 | **Visual**        | **G2:** operator before/after captures attached to PR                                                                                                                                                                                                    |
 | **Integrity**     | **26** articles; bands **6/4/6/4/6**; lifecycle questions, leads, `#line-*`, DEV CTA; [`groupArticleLines`](../../lib/article-lines.ts) semantics                                                                                                        |
 
-**Baseline:** Record current `/articles` metrics before coding (attachment or `docs/`). Phase 4 may automate capture later.
+## Performance regression thresholds (before implementation)
+
+**Order of work:** capture baseline → **define and merge threshold doc** (or PR description section agreed with operator) → only then begin production integration coding.
+
+1. **Baseline capture** — current `/articles` LCP, CLS, INP (lab or field-consistent method), total JS weight, and critical bundle hints; store in `docs/` or attach to the production PR thread.
+2. **Thresholds** — explicit max regression per metric (e.g. CLS must not worsen beyond baseline + agreed delta; LCP/INP budgets stated in ms; JS weight ceiling). Thresholds are **acceptance criteria**, not post-hoc commentary.
+3. **Verification** — production PR documents measured values **against** thresholds; failures block merge even if Phase 4 infra does not exist.
+
+Phase 4 may later automate capture; it **does not** establish Phase 3 thresholds retroactively.
 
 ## Preserved architecture (production)
 
@@ -68,7 +76,7 @@ Repo default: **Open PR only** ([planning-standards.md](../standards/planning-st
 
 - Production `/articles` ships only after full acceptance and G2—cannot defer to Phase 4.
 
-**Agent instruction:** Do not merge until production merge gate + **G2** documented. Stop after opening the PR when waiting on G2 evidence. Open PR when ready for review; update PR body if acceptance evidence lands in follow-up commits **before** merge.
+**Agent instruction:** Do not merge until production merge gate + **G2** documented. **Do not start implementation** until baseline and regression thresholds are recorded. Stop after opening the PR when waiting on G2 evidence. Open PR when ready for review; update PR body if acceptance evidence lands in follow-up commits **before** merge.
 
 **Verification:**
 
@@ -96,7 +104,9 @@ Plus manual: Lighthouse or equivalent on `/articles`; G2 attachments.
 
 **Prerequisite:** `phase-3-articles-production` merged with G2.
 
-**Goal:** Archive plan; roadmap Phase 3 **complete**.
+**Goal:** Archive to `.cursor/plans/archive/2027-01-01-motion-03-articles-production.plan.md`; roadmap Phase 3 **complete**.
+
+**Reference hygiene:** Point sibling links at archive path; keep production evidence (G2 captures, threshold doc) under `docs/` or PR history—not only in archived plan.
 
 **Acceptance:** Docs-only; `phase-3-articles-production` completed in frontmatter.
 
@@ -116,9 +126,9 @@ Authority: Open PR only — open PR for review; do not merge until production me
 
 Topology: start from latest origin/main; PR base must be main.
 
-Deliverables: production /articles per approved direction; governed asset promotion; preserve 26-article TEAM IA. Mark phase-3-articles-production completed in motion-03 plan frontmatter in the same PR that merges (not before).
+Deliverables: baseline + regression thresholds before coding; production /articles per approved direction; governed asset promotion; preserve 26-article TEAM IA. Mark phase-3-articles-production completed in motion-03 plan frontmatter in the merging PR only.
 
-Verification: full merge gate table in plan; axe; e2e; performance vs baseline; G2 renders in PR.
+Verification: full merge gate table; thresholds satisfied; axe; e2e; performance vs thresholds; G2 renders in PR.
 ```
 
 ### plan-closure
@@ -134,5 +144,5 @@ Topology: start from latest origin/main; PR base must be main.
 
 Deliverables: # Shipped; archive motion-03 plan.
 
-Verification: G2 satisfied; plan-validator if needed.
+Verification: G2 satisfied; roadmap Plan validation section if needed.
 ```

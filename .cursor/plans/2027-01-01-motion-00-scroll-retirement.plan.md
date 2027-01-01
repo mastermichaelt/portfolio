@@ -28,20 +28,20 @@ isProject: false
 | ------------------ | ------------------------------------------------------------------------------------------------------- |
 | **Parent roadmap** | [2027-01-01-asset-driven-motion-roadmap.plan.md](./2027-01-01-asset-driven-motion-roadmap.plan.md)      |
 | **Phase**          | **0** — Scroll retirement & production baseline                                                         |
-| **Entry criteria** | **G0** — roadmap + children merged                                                                      |
+| **Entry criteria** | **G0** — plan-only PR merged to `main` (not `plan-review` delivery alone)                               |
 | **Dependencies**   | None for `phase-0-adr`; home/Codenames slices need ADR                                                  |
 | **Exit criteria**  | All slices below done; GSAP removed when unused; retirement visuals in PRs; roadmap Phase 0 row updated |
 
 ## Current-state evidence (audit)
 
-| Asset                                                                                                      | Role                            |
-| ---------------------------------------------------------------------------------------------------------- | ------------------------------- |
-| [`components/home/MethodReveal.tsx`](../../components/home/MethodReveal.tsx)                               | Homepage ScrollTrigger stagger  |
-| [`components/projects/codenames-choreography.ts`](../../components/projects/codenames-choreography.ts)     | Pin/scrub beats                 |
-| [`components/projects/CodenamesCaseExperience.tsx`](../../components/projects/CodenamesCaseExperience.tsx) | Client arm + SSR markup         |
-| [`app/styles/codenames-case.css`](../../app/styles/codenames-case.css)                                     | Choreography layout (~1341 LOC) |
-| [`e2e/home-method-reveal.spec.ts`](../../e2e/home-method-reveal.spec.ts)                                   | GSAP contracts                  |
-| [`e2e/happy-path.spec.ts`](../../e2e/happy-path.spec.ts)                                                   | Codenames scroll states         |
+| Asset                                                                                                      | Role                                                                        |
+| ---------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| [`components/home/MethodReveal.tsx`](../../components/home/MethodReveal.tsx)                               | Homepage ScrollTrigger stagger                                              |
+| [`components/projects/codenames-choreography.ts`](../../components/projects/codenames-choreography.ts)     | Pin/scrub beats                                                             |
+| [`components/projects/CodenamesCaseExperience.tsx`](../../components/projects/CodenamesCaseExperience.tsx) | Client arm + SSR markup                                                     |
+| [`app/styles/codenames-case.css`](../../app/styles/codenames-case.css)                                     | Large choreography-specific stylesheet (re-measure at slice start: `wc -l`) |
+| [`e2e/home-method-reveal.spec.ts`](../../e2e/home-method-reveal.spec.ts)                                   | GSAP contracts                                                              |
+| [`e2e/happy-path.spec.ts`](../../e2e/happy-path.spec.ts)                                                   | Codenames scroll states                                                     |
 
 **Keep:** `.fade-in` in [`app/styles/components.css`](../../app/styles/components.css); [`tests/codenames-experience.test.ts`](../../tests/codenames-experience.test.ts) (content); theme/focus motion.
 
@@ -97,7 +97,7 @@ Integration branch **`main`**. Each slice: fresh branch from `origin/main`; PR b
 
 **Prerequisite:** `phase-0-adr` merged.
 
-**Goal:** Remove [`MethodReveal.tsx`](../../components/home/MethodReveal.tsx); method section settled without ScrollTrigger; simplify [`app/styles/home.css`](../../app/styles/home.css) if needed.
+**Goal:** Remove [`MethodReveal.tsx`](../../components/home/MethodReveal.tsx) and all homepage integration: [`app/(site)/page.tsx`](<../../app/(site)/page.tsx>) (import, `<MethodReveal />`, `data-method-reveal` attributes and related comments); method section settled without ScrollTrigger; simplify [`app/styles/home.css`](../../app/styles/home.css) if needed.
 
 **Retirement verification (required in PR):** Before/after captures (wide + narrow; light + dark if relevant)—**visual comprehension** and hierarchy of “two systems, one method,” not only DOM visibility.
 
@@ -159,9 +159,11 @@ Integration branch **`main`**. Each slice: fresh branch from `origin/main`; PR b
 
 **Prerequisites:** Implementation slices merged and marked `completed`.
 
-**Goal:** `# Shipped`; archive to `.cursor/plans/archive/2027-01-01-motion-00-scroll-retirement.plan.md`; update roadmap Phase 0 **complete**.
+**Goal:** `# Shipped`; move plan to `.cursor/plans/archive/2027-01-01-motion-00-scroll-retirement.plan.md`; update [roadmap](./2027-01-01-asset-driven-motion-roadmap.plan.md) Phase 0 **complete**.
 
-**Acceptance:** Docs-only; phase todos verified complete.
+**Reference hygiene:** Update active cross-links in roadmap and sibling plans from `.cursor/plans/2027-01-01-motion-00-scroll-retirement.plan.md` to the **archive** path. Keep durable records under `docs/decisions/` (e.g. asset-driven-motion ADR)—do not rely on archived plan text alone.
+
+**Acceptance:** Docs-only; phase todos verified complete; validation per [roadmap Plan validation](./2027-01-01-asset-driven-motion-roadmap.plan.md#plan-validation).
 
 ---
 
@@ -181,7 +183,7 @@ Topology: start from latest origin/main; branch represents only this slice; PR b
 
 Deliverables: ADR; update AGENTS.md, README, banner homepage-cinematic-concepts. Mark phase-0-adr completed in motion-00 plan frontmatter in this PR.
 
-Verification: format:check; plan-validator if plan frontmatter edited.
+Verification: format:check; roadmap Plan validation section if plan frontmatter edited.
 ```
 
 ### phase-0-home-baseline
@@ -195,7 +197,7 @@ Authority: Open PR only — implement and open the PR; do not merge.
 
 Topology: start from latest origin/main; branch represents only this slice; PR base must be main.
 
-Deliverables: remove MethodReveal; static method section; e2e; before/after rendered evidence (comprehension). Mark phase-0-home-baseline completed in motion-00 plan frontmatter in this PR.
+Deliverables: remove MethodReveal and wiring in app/(site)/page.tsx; static method section; e2e; before/after rendered evidence (comprehension). Mark phase-0-home-baseline completed in motion-00 plan frontmatter in this PR.
 
 Verification: npm test, npm run test:e2e (home), npm run build.
 ```
@@ -246,5 +248,5 @@ Topology: start from latest origin/main; PR base must be main.
 
 Deliverables: # Shipped; archive motion-00 plan; mark plan-closure completed; set roadmap Phase 0 complete in narrative.
 
-Verification: plan-validator if roadmap frontmatter updated.
+Verification: roadmap Plan validation section if roadmap frontmatter updated.
 ```

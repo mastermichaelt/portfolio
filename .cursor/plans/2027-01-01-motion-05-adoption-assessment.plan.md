@@ -79,7 +79,9 @@ Repo default: **Open PR only** ([planning-standards.md](../standards/planning-st
 
 **Prerequisites:** `phase-5-adoption-assessment` merged.
 
-**Goal:** Archive motion-05 plan; roadmap Phase 5 **complete**.
+**Goal:** Archive to `.cursor/plans/archive/2027-01-01-motion-05-adoption-assessment.plan.md`; roadmap Phase 5 **complete**.
+
+**Reference hygiene:** Update active links to archive path; keep `docs/decisions/motion-adoption-assessment.md` (or chosen path) as the durable G3 input.
 
 **Acceptance:** Docs-only.
 
@@ -116,5 +118,5 @@ Topology: start from latest origin/main; PR base must be main.
 
 Deliverables: archive motion-05 plan; roadmap Phase 5 complete; note G3 may follow separately.
 
-Verification: plan-validator if needed.
+Verification: roadmap Plan validation section if needed.
 ```

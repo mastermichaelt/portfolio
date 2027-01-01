@@ -18,13 +18,13 @@ isProject: false
 
 ## Parent plan
 
-|                    |                                                                                                    |
-| ------------------ | -------------------------------------------------------------------------------------------------- |
-| **Parent roadmap** | [2027-01-01-asset-driven-motion-roadmap.plan.md](./2027-01-01-asset-driven-motion-roadmap.plan.md) |
-| **Phase**          | **2** — Isolated visual exploration                                                                |
-| **Entry criteria** | Phase 1 exit                                                                                       |
-| **Dependencies**   | [motion-01](./2027-01-01-motion-01-ecosystem-discovery.plan.md)                                    |
-| **Exit criteria**  | Prototypes runnable locally; **G1** recorded; direction doc merged; no prod `/articles` change     |
+|                    |                                                                                                                                            |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Parent roadmap** | [2027-01-01-asset-driven-motion-roadmap.plan.md](./2027-01-01-asset-driven-motion-roadmap.plan.md)                                         |
+| **Phase**          | **2** — Isolated visual exploration                                                                                                        |
+| **Entry criteria** | **Phase 0 exit and Phase 1 exit** (roadmap **M4** — Phase 1 research may overlap Phase 0, but Phase 2 does not start until both complete)  |
+| **Dependencies**   | [motion-00](./2027-01-01-motion-00-scroll-retirement.plan.md) and [motion-01](./2027-01-01-motion-01-ecosystem-discovery.plan.md) complete |
+| **Exit criteria**  | Prototypes runnable locally; **G1** recorded; direction doc merged; no prod `/articles` change                                             |
 
 **Elaboration:** Define **2–4 candidate directions** (illustrated atlas, field-report archive, discipline explorer, curated art + transitions, etc.) — **none predetermined**. Compare against current UI including **challenges to hairlines, elevation, typography-only** layouts using side-by-side evidence. [`docs/design-system.md`](../../docs/design-system.md) is a baseline for comparison, not a veto.
 
@@ -113,7 +113,9 @@ Repo default: **Open PR only** ([planning-standards.md](../standards/planning-st
 
 **Prerequisites:** `phase-2-direction-record` merged.
 
-**Goal:** Archive motion-02 plan; roadmap Phase 2 **complete**.
+**Goal:** Archive to `.cursor/plans/archive/2027-01-01-motion-02-visual-exploration.plan.md`; roadmap Phase 2 **complete**.
+
+**Reference hygiene:** Update links to archive path; preserve G1 direction record location (`docs/` path named in direction-record PR).
 
 **Acceptance:** Docs-only; phase todos complete.
 
@@ -126,7 +128,7 @@ Repo default: **Open PR only** ([planning-standards.md](../standards/planning-st
 ```text
 @.cursor/plans/2027-01-01-motion-02-visual-exploration.plan.md
 
-Implement slice phase-2-exploration only. No app/ routes; no production /articles.
+Implement slice phase-2-exploration only. Prerequisites: Phase 0 and Phase 1 exit per roadmap. No app/ routes; no production /articles.
 
 Authority: Open PR only — implement and open the PR; do not merge.
 
@@ -166,5 +168,5 @@ Topology: start from latest origin/main; PR base must be main.
 
 Deliverables: # Shipped; archive plan; roadmap Phase 2 complete.
 
-Verification: plan-validator if needed.
+Verification: roadmap Plan validation section if needed.
 ```

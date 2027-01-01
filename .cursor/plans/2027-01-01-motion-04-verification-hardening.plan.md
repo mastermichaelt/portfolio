@@ -15,13 +15,13 @@ isProject: false
 
 ## Parent plan
 
-|                    |                                                                                                    |
-| ------------------ | -------------------------------------------------------------------------------------------------- |
-| **Parent roadmap** | [2027-01-01-asset-driven-motion-roadmap.plan.md](./2027-01-01-asset-driven-motion-roadmap.plan.md) |
-| **Phase**          | **4** — Verification infrastructure                                                                |
-| **Entry criteria** | **G2** — [motion-03](./2027-01-01-motion-03-articles-production.plan.md) production merged         |
-| **Dependencies**   | Phase 3 exit                                                                                       |
-| **Exit criteria**  | Optional infra slice merged; roadmap Phase 4 complete                                              |
+|                    |                                                                                                                     |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| **Parent roadmap** | [2027-01-01-asset-driven-motion-roadmap.plan.md](./2027-01-01-asset-driven-motion-roadmap.plan.md)                  |
+| **Phase**          | **4** — Verification infrastructure                                                                                 |
+| **Entry criteria** | **G2** — [motion-03](./2027-01-01-motion-03-articles-production.plan.md) production merged                          |
+| **Dependencies**   | Phase 3 exit                                                                                                        |
+| **Exit criteria**  | Infra slice merged **or** [documented skip](#documented-skip-when-infra-is-not-justified); roadmap Phase 4 complete |
 
 **Elaboration:** **Provisional** scope until `/articles` ships. This phase **hardens repeatability**; it **must not** be where Phase 3 first proves a11y, performance, responsive behaviour, or visual quality.
 
@@ -31,6 +31,16 @@ isProject: false
 - Documented incremental budgets in `docs/`
 - Supplemental e2e: repeated interaction, off-viewport animation idle, theme toggle on `/articles`
 - Import guard for `experiments/**` if not landed in Phase 2
+
+## Documented skip (when infra is not justified)
+
+If repeatable scripts or extended e2e are **not** worth maintaining after G2:
+
+1. Open a **docs-only** PR recording rationale in `docs/decisions/motion-verification-infra-skip.md` (or equivalent durable path).
+2. Mark `phase-4-verification-infrastructure` todo **`cancelled`** in motion-04 frontmatter in that PR; cite the decision doc in `# Shipped` or PR body.
+3. Proceed to [plan-closure](#slice--plan-closure) without merging infra.
+
+**Constraints:** Skip does **not** relax [motion-03](./2027-01-01-motion-03-articles-production.plan.md) acceptance or thresholds. Skip does **not** block [roadmap programme closure](./2027-01-01-asset-driven-motion-roadmap.plan.md#programme-closure).
 
 ## Out of scope
 
@@ -75,11 +85,13 @@ Repo default: **Open PR only** ([planning-standards.md](../standards/planning-st
 
 **Agent instruction:** Do not merge. Stop after opening the PR.
 
-**Prerequisites:** `phase-4-verification-infrastructure` merged.
+**Prerequisites:** `phase-4-verification-infrastructure` **merged**, **or** documented skip completed (infra todo `cancelled` + decision doc merged).
 
-**Goal:** Archive motion-04 plan; roadmap Phase 4 **complete**.
+**Goal:** Archive to `.cursor/plans/archive/2027-01-01-motion-04-verification-hardening.plan.md`; roadmap Phase 4 **complete**.
 
-**Acceptance:** Docs-only; phase todo complete.
+**Reference hygiene:** Update active links to archive path; preserve skip decision under `docs/decisions/` when used.
+
+**Acceptance:** Docs-only; plan-closure todo complete.
 
 ---
 
@@ -96,7 +108,7 @@ Authority: Open PR only — implement and open the PR; do not merge.
 
 Topology: start from latest origin/main; PR base must be main.
 
-Deliverables: verification infra per plan; do not move Phase 3 acceptance criteria here. Mark phase-4-verification-infrastructure completed in motion-04 plan frontmatter in this PR.
+Deliverables: verification infra per plan; do not move Phase 3 acceptance criteria here. Mark phase-4-verification-infrastructure completed in motion-04 plan frontmatter in this PR. If infra is not justified, use plan § Documented skip instead (do not run this prompt).
 
 Verification: full CI.
 ```
@@ -105,14 +117,15 @@ Verification: full CI.
 
 ```text
 @.cursor/plans/2027-01-01-motion-04-verification-hardening.plan.md
+@.cursor/plans/2027-01-01-asset-driven-motion-roadmap.plan.md
 
-Execute motion-04 plan-closure after phase-4-verification-infrastructure merged.
+Execute motion-04 plan-closure after phase-4-verification-infrastructure merged OR after documented skip per plan § Documented skip (docs/decisions/motion-verification-infra-skip.md + phase-4-verification-infrastructure cancelled).
 
 Authority: Open PR only — docs-only archive PR.
 
 Topology: start from latest origin/main; PR base must be main.
 
-Deliverables: archive motion-04 plan; roadmap Phase 4 complete.
+Deliverables: archive motion-04 plan; roadmap Phase 4 complete; update cross-plan links to archive path.
 
-Verification: plan-validator if needed.
+Verification: roadmap Plan validation section.
 ```

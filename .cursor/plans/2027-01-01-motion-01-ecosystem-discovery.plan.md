@@ -15,13 +15,13 @@ isProject: false
 
 ## Parent plan
 
-|                    |                                                                                                        |
-| ------------------ | ------------------------------------------------------------------------------------------------------ |
-| **Parent roadmap** | [2027-01-01-asset-driven-motion-roadmap.plan.md](./2027-01-01-asset-driven-motion-roadmap.plan.md)     |
-| **Phase**          | **1** — Ecosystem & asset discovery                                                                    |
-| **Entry criteria** | Phase 0 exit (ADR on `main`; choreography retired)                                                     |
-| **Dependencies**   | [motion-00](./2027-01-01-motion-00-scroll-retirement.plan.md) complete                                 |
-| **Exit criteria**  | Evaluation doc merged; labelled **candidate** shortlists; governance template; no root prod deps added |
+|                    |                                                                                                                                       |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| **Parent roadmap** | [2027-01-01-asset-driven-motion-roadmap.plan.md](./2027-01-01-asset-driven-motion-roadmap.plan.md)                                    |
+| **Phase**          | **1** — Ecosystem & asset discovery                                                                                                   |
+| **Entry criteria** | **`phase-0-adr` merged to `main`** for `phase-1-ecosystem-brief` (may overlap remaining Phase 0 slices; docs-only per roadmap **M4**) |
+| **Dependencies**   | ADR on `main` before starting research; **Phase 2** requires full [motion-00](./2027-01-01-motion-00-scroll-retirement.plan.md) exit  |
+| **Exit criteria**  | Evaluation doc merged; labelled **candidate** shortlists; governance template; no root prod deps added                                |
 
 **Elaboration:** **Research-ready** — do not select winning stack here.
 
@@ -93,7 +93,9 @@ Repo default: **Open PR only** ([planning-standards.md](../standards/planning-st
 
 **Prerequisites:** `phase-1-ecosystem-brief` merged.
 
-**Goal:** Archive plan; roadmap Phase 1 **complete**.
+**Goal:** Move plan to `.cursor/plans/archive/2027-01-01-motion-01-ecosystem-discovery.plan.md`; roadmap Phase 1 **complete**.
+
+**Reference hygiene:** Point roadmap and siblings at archive path; retain `docs/experiments/motion-ecosystem-evaluation.md` as durable research output.
 
 **Acceptance:** Docs-only; `phase-1-ecosystem-brief` completed in frontmatter.
 
@@ -105,8 +107,9 @@ Repo default: **Open PR only** ([planning-standards.md](../standards/planning-st
 
 ```text
 @.cursor/plans/2027-01-01-motion-01-ecosystem-discovery.plan.md
+@.cursor/plans/2027-01-01-asset-driven-motion-roadmap.plan.md
 
-Implement slice phase-1-ecosystem-brief only. Do not add root production dependencies.
+Implement slice phase-1-ecosystem-brief only. Prerequisite: phase-0-adr merged (may overlap other Phase 0 slices). Do not start Phase 2. Do not add root production dependencies.
 
 Authority: Open PR only — implement and open the PR; do not merge.
 
@@ -130,5 +133,5 @@ Deliverables: archive motion-01 plan with # Shipped; mark plan-closure completed
 
 Topology: start from latest origin/main; PR base must be main.
 
-Verification: plan-validator if needed.
+Verification: roadmap Plan validation section if needed.
 ```

@@ -17,7 +17,9 @@ isProject: false
 
 **Created:** 2027-01-01 (filename date = plan authorship).
 
-**Current phase:** **Phase 0 queued** — [motion-00 scroll retirement](./2027-01-01-motion-00-scroll-retirement.plan.md) (not started until `plan-review` merges).
+**Current phase:** **Awaiting G0** — planning artefacts delivered on [PR #205](https://github.com/mastermichaelt/portfolio/pull/205); **`plan-review` slice complete** in frontmatter; **G0** (human acceptance + merge of that PR) not satisfied until merge.
+
+**G0 vs `plan-review`:** The **`plan-review` todo** marks delivery of roadmap + child plans only. **G0** is the human gate accepting programme structure and merging the plan-only PR. Do not treat `plan-review: completed` as G0 satisfied.
 
 ## Child phase plans
 
@@ -90,36 +92,38 @@ Evolve the portfolio from **bespoke scroll choreography** toward **curated visua
 ## Phase sequence
 
 ```text
-Phase 0 → Phase 1 → Phase 2 → G1 → Phase 3 → G2 → Phase 4 ∥ Phase 5 → G3
+G0 → Phase 0 (implementation)
+     └─ after phase-0-adr: Phase 1 docs-only MAY overlap (merge-safe)
+Phase 0 exit + Phase 1 exit → Phase 2 → G1 → Phase 3 → G2 → Phase 4 (optional/skip) ∥ Phase 5 → G3
 ```
 
-| Phase | Name                           | Status      | Implementation                                                     |
-| ----- | ------------------------------ | ----------- | ------------------------------------------------------------------ |
-| **0** | Scroll retirement & baseline   | **Queued**  | [motion-00](./2027-01-01-motion-00-scroll-retirement.plan.md)      |
-| **1** | Ecosystem & asset discovery    | Not started | [motion-01](./2027-01-01-motion-01-ecosystem-discovery.plan.md)    |
-| **2** | Isolated visual exploration    | Not started | [motion-02](./2027-01-01-motion-02-visual-exploration.plan.md)     |
-| **3** | Articles production            | Not started | [motion-03](./2027-01-01-motion-03-articles-production.plan.md)    |
-| **4** | Verification hardening (infra) | Not started | [motion-04](./2027-01-01-motion-04-verification-hardening.plan.md) |
-| **5** | Broader adoption assessment    | Not started | [motion-05](./2027-01-01-motion-05-adoption-assessment.plan.md)    |
+| Phase | Name                           | Status                                                      | Implementation                                                     |
+| ----- | ------------------------------ | ----------------------------------------------------------- | ------------------------------------------------------------------ |
+| **0** | Scroll retirement & baseline   | **Queued** (starts after **G0**)                            | [motion-00](./2027-01-01-motion-00-scroll-retirement.plan.md)      |
+| **1** | Ecosystem & asset discovery    | Not started (`phase-1-ecosystem-brief` after `phase-0-adr`) | [motion-01](./2027-01-01-motion-01-ecosystem-discovery.plan.md)    |
+| **2** | Isolated visual exploration    | Not started                                                 | [motion-02](./2027-01-01-motion-02-visual-exploration.plan.md)     |
+| **3** | Articles production            | Not started                                                 | [motion-03](./2027-01-01-motion-03-articles-production.plan.md)    |
+| **4** | Verification hardening (infra) | Not started                                                 | [motion-04](./2027-01-01-motion-04-verification-hardening.plan.md) |
+| **5** | Broader adoption assessment    | Not started                                                 | [motion-05](./2027-01-01-motion-05-adoption-assessment.plan.md)    |
 
 ### Phase gate summaries
 
 Entry/exit detail: child **Parent plan** tables. Summaries only:
 
-| Phase | Entry                                              | Exit                                                                                     |
-| ----- | -------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| **0** | **G0** — roadmap + children merged (`plan-review`) | Choreography removed; GSAP deps gone when unused; retirement visuals; ADR on `main`      |
-| **1** | Phase 0 exit                                       | Evaluation doc with labelled shortlists; no root prod deps                               |
-| **2** | Phase 1 exit                                       | Isolated prototypes + **G1** direction record                                            |
-| **3** | G1 + direction record                              | Production `/articles` + **G2** (acceptance in child plan—**not deferrable** to Phase 4) |
-| **4** | **G2**                                             | Optional infra merged; does not redefine Phase 3 acceptance                              |
-| **5** | **G2**                                             | Adoption assessment doc; informs **G3**                                                  |
+| Phase | Entry                                                             | Exit                                                                                                  |
+| ----- | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| **0** | **G0** — plan-only PR merged (human acceptance)                   | Choreography removed; GSAP deps gone when unused; retirement visuals; ADR on `main`                   |
+| **1** | **`phase-0-adr` on `main`** (may overlap Phase 0 tail; docs-only) | Evaluation doc with labelled shortlists; no root prod deps (Phase 1 exit independent of Phase 0 tail) |
+| **2** | **Phase 0 exit and Phase 1 exit**                                 | Isolated prototypes + **G1** direction record                                                         |
+| **3** | G1 + direction record                                             | Production `/articles` + **G2** (acceptance in child plan—**not deferrable** to Phase 4)              |
+| **4** | **G2**                                                            | Optional infra merged; does not redefine Phase 3 acceptance                                           |
+| **5** | **G2**                                                            | Adoption assessment doc; informs **G3**                                                               |
 
 ## Human approval gates
 
 | Gate   | When                                      | Authority                                                                                                                                    |
 | ------ | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| **G0** | `plan-review` merged                      | Accept programme structure                                                                                                                   |
+| **G0** | Plan-only PR **merged** to `main`         | Accept programme structure (**not** the same as `plan-review` delivery slice alone)                                                          |
 | **G1** | After Phase 2                             | Choose one visual direction; archive others                                                                                                  |
 | **G2** | **Before merge** of Phase 3 production PR | Production acceptance + rendered sign-off ([motion-03 merge gate](./2027-01-01-motion-03-articles-production.plan.md#production-merge-gate)) |
 | **G3** | **After Phase 5**                         | Promote named primitives into [`docs/design-system.md`](../../docs/design-system.md) / [`AGENTS.md`](../../AGENTS.md) via follow-on PR(s)    |
@@ -128,11 +132,13 @@ Entry/exit detail: child **Parent plan** tables. Summaries only:
 
 ## Cross-phase decisions (locked at roadmap level)
 
-| ID     | Decision                                                                                                                                                                        |
-| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **M1** | Phase 3 production `/articles` **does not merge** without full production acceptance + **G2** ([motion-03](./2027-01-01-motion-03-articles-production.plan.md)).                |
-| **M2** | Phase 2 prototypes live **outside** the Next `app/` tree; import guard prevents `experiments/**` → production ([motion-02](./2027-01-01-motion-02-visual-exploration.plan.md)). |
-| **M3** | Phase 0 home/Codenames slices require **before/after rendered evidence** (comprehension, not text-only) ([motion-00](./2027-01-01-motion-00-scroll-retirement.plan.md)).        |
+| ID     | Decision                                                                                                                                                                                                                                                                       |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **M1** | Phase 3 production `/articles` **does not merge** without full production acceptance + **G2** ([motion-03](./2027-01-01-motion-03-articles-production.plan.md)).                                                                                                               |
+| **M2** | Phase 2 prototypes live **outside** the Next `app/` tree; import guard prevents `experiments/**` → production ([motion-02](./2027-01-01-motion-02-visual-exploration.plan.md)).                                                                                                |
+| **M3** | Phase 0 home/Codenames slices require **before/after rendered evidence** (comprehension, not text-only) ([motion-00](./2027-01-01-motion-00-scroll-retirement.plan.md)).                                                                                                       |
+| **M4** | After **`phase-0-adr` merges**, [motion-01](./2027-01-01-motion-01-ecosystem-discovery.plan.md) `phase-1-ecosystem-brief` may run in parallel with remaining Phase 0 slices (docs-only). **Phase 2** remains blocked until **both** Phase 0 and Phase 1 exit criteria are met. |
+| **M5** | [motion-04](./2027-01-01-motion-04-verification-hardening.plan.md) may use a **documented skip** without weakening Phase 3 acceptance or blocking roadmap `plan-closure`.                                                                                                      |
 
 Unresolved until **G1/G2** (document in child plans when decided): band navigation model; chosen motion stack; illustration sources.
 
@@ -140,14 +146,15 @@ Unresolved until **G1/G2** (document in child plans when decided): band navigati
 
 Roadmap `plan-closure` runs only when:
 
-1. Child plans **00–05** each merged **`plan-closure`** (archived with `# Shipped` where applicable).
+1. Child plans **00–05** each merged **`plan-closure`** (archived with `# Shipped`; cross-references updated per child closure slices). **Phase 4** may close via **documented skip** without an infrastructure PR.
 2. **G2** satisfied for `/articles`.
 3. Phase 5 assessment merged ( **G3** may still be open in separate PRs).
 4. No duplicate orchestration authority in active `.cursor/plans/`.
+5. Durable decision records remain under `docs/decisions/` (not only in archived plans).
 
 ## Execution rules
 
-1. **One active implementation phase** — at most one child plan owns new production PRs at a time (Phase 1 docs-only may overlap Phase 0 tail if merge-safe).
+1. **One active production phase** — at most one child plan owns new **production** PRs at a time. **`phase-1-ecosystem-brief`** (docs-only) may overlap remaining Phase 0 slices **after `phase-0-adr` merges** ([M4](#cross-phase-decisions-locked-at-roadmap-level)). Phase 2 does not start until Phase 0 **and** Phase 1 exit criteria are met.
 2. **Roadmap stays concise** — slices, files, and verification live in child plans.
 3. **Progressive elaboration** — Phases 3–5 remain provisional until upstream gates pass; do not over-specify in roadmap.
 4. **Default Open PR only** — per [planning-standards.md](../standards/planning-standards.md).
@@ -155,11 +162,11 @@ Roadmap `plan-closure` runs only when:
 
 ## What we are working on now
 
-|             |                                                                                                |
-| ----------- | ---------------------------------------------------------------------------------------------- |
-| **Now**     | **Plan-only** — commit roadmap + motion-00…05 (`plan-review`); no implementation               |
-| **Next**    | Phase 0 — [motion-00](./2027-01-01-motion-00-scroll-retirement.plan.md) `phase-0-adr` after G0 |
-| **Blocked** | Phases 2–5 until prior phase exit criteria                                                     |
+|             |                                                                                                                                                              |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Now**     | **G0 pending** — [PR #205](https://github.com/mastermichaelt/portfolio/pull/205) plan review; `plan-review` delivery slice done                              |
+| **Next**    | After G0 merge: [motion-00](./2027-01-01-motion-00-scroll-retirement.plan.md) `phase-0-adr`; then Phase 0 implementation + optional Phase 1 research overlap |
+| **Blocked** | Phase 2 until **Phase 0 and Phase 1** exit; Phases 3–5 per gates                                                                                             |
 
 ## Recommended execution authority
 
@@ -186,7 +193,7 @@ Repo default: **Open PR only** ([planning-standards.md](../standards/planning-st
 
 **Goal:** Commit roadmap + motion-00…05 child plans; remove superseded monolithic plan if present.
 
-**Acceptance:** `plan-validator` passes; no production code changes.
+**Acceptance:** Plan validation passes (see [Plan validation](#plan-validation)); no production code changes.
 
 ---
 
@@ -200,9 +207,27 @@ Repo default: **Open PR only** ([planning-standards.md](../standards/planning-st
 
 **Agent instruction:** Do not merge. Stop after opening the PR.
 
-**Goal:** Archive roadmap with `# Shipped`; update references.
+**Goal:** Move roadmap to `.cursor/plans/archive/2027-01-01-asset-driven-motion-roadmap.plan.md` with `# Shipped`.
 
-**Acceptance:** Child plans 00–05 archived; G2 satisfied; no duplicate orchestration authority.
+**Reference hygiene:** After child archives, update any remaining active links across repo docs (README, AGENTS.md, decisions) from `.cursor/plans/2027-01-01-motion-*.plan.md` and parent roadmap path to **archive** paths. Durable decisions stay in `docs/decisions/` and experiment docs—not only in archived plans.
+
+**Acceptance:** Child plans 00–05 archived (Phase 4 may use documented skip per [motion-04](./2027-01-01-motion-04-verification-hardening.plan.md)); G2 satisfied; cross-references point at archive paths; `docs/decisions/` preserved.
+
+---
+
+## Plan validation
+
+**Authoritative checks** (same as CI **Validate plans** on pull requests):
+
+1. From a [cursor-team-marketplace](https://github.com/multipliers-dev/cursor-team-marketplace) checkout:
+
+```bash
+npm run validate:plans -- --repo-root /absolute/path/to/portfolio
+```
+
+2. On PRs: GitHub Actions [`.github/workflows/validate-plans.yml`](../../.github/workflows/validate-plans.yml) (reusable workflow `plan-validator` **0.1.0**, `allow_empty: true`).
+
+Local agents: use (1) before plan PRs; confirm CI green on the branch. Do not use unresolved `npm exec … @<pin>` placeholders.
 
 ---
 
@@ -221,7 +246,7 @@ Topology: start from latest origin/main; branch represents only planning files; 
 
 Deliverables: add/update .cursor/plans/2027-01-01-asset-driven-motion-roadmap.plan.md and child plans 2027-01-01-motion-00-scroll-retirement.plan.md through 2027-01-01-motion-05-adoption-assessment.plan.md; remove superseded monolithic plan if present; mark plan-review completed in roadmap frontmatter in the same PR.
 
-Verification: npm exec --yes --package=@multipliers-dev/plan-validator@<pin> -- plan-validator --repo-root "$(pwd)"; no production code changes.
+Verification: npm run validate:plans -- --repo-root "$(pwd)" from cursor-team-marketplace checkout (see roadmap Plan validation); confirm Validate plans CI on PR; no production code changes.
 ```
 
 ### plan-closure
@@ -239,5 +264,5 @@ Prerequisites: motion-00…05 plan-closure merged; phase-3 production shipped wi
 
 Deliverables: # Shipped on roadmap; move to .cursor/plans/archive/2027-01-01-asset-driven-motion-roadmap.plan.md; mark plan-closure completed; update references.
 
-Verification: plan-validator passes; no active child plan duplicates orchestration authority.
+Verification: npm run validate:plans -- --repo-root "$(pwd)" from cursor-team-marketplace; no active child plan duplicates orchestration authority.
 ```
